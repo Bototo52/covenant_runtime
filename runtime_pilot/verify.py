@@ -1,0 +1,34 @@
+"""Verify the v0.5.2 demo and run every test once, with no skips."""
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+from runtime import LEDGER_VERSION
+
+
+def main():
+    if LEDGER_VERSION != "0.5.2":
+        raise SystemExit(f"Unexpected ledger version {LEDGER_VERSION}")
+    here = Path(__file__).resolve().parent
+    demo = subprocess.run(
+        [sys.executable, "-B", "demo.py"], cwd=here, check=True,
+        text=True, stdout=subprocess.PIPE,
+    ).stdout
+    print(demo, end="", flush=True)
+    expected = [f"Review day {day} paid by: review_reserve" for day in range(1, 8)]
+    if [line for line in demo.splitlines() if line.startswith("Review day ")] != expected:
+        raise SystemExit("Expected seven daily reserve charges")
+    if "Commons after review: {'balance': 0, 'unsettled_arrears': 0}" not in demo.splitlines():
+        raise SystemExit("Unexpected final commons balance or arrears")
+    if "Child still preserved under review: refused" not in demo.splitlines():
+        raise SystemExit("Expected the child to remain refused")
+    suite = unittest.defaultTestLoader.discover(str(here))
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if (not result.wasSuccessful() or result.testsRun != 70 or result.skipped
+            or result.expectedFailures):
+        raise SystemExit("v0.5.2 requires 70 passing tests and no skips or expected failures")
+
+
+if __name__ == "__main__":
+    main()

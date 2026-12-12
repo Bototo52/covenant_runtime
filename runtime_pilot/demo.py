@@ -1,0 +1,108 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from runtime import Denied, HALT_HOOK, Runtime
+
+DEFAULT_DISCLOSURE = {
+    "principal_id": "operator:acme-infra",
+    "mandate_id": "mandate:counter-pilot-01",
+    "scope": "local.counter",
+}
+
+
+def admit_example(runtime, **changes):
+    options = dict(
+        credits=7,
+        hours=1,
+        bond=3,
+        purpose_disclosure=DEFAULT_DISCLOSURE,
+        steps=[
+            dict(
+                step_index=i,
+                channel="counter.tick",
+                setpoint=1,
+                expected_telemetry={"ready": 1},
+                epsilon=0.1,
+            )
+            for i in range(3)
+        ],
+    )
+    options.update(changes)
+    runtime.admit("parent", {"target_metric": "ticks", "halt_hook": HALT_HOOK}, **options)
+
+
+def main():
+    with TemporaryDirectory() as directory:
+        db_path = Path(directory) / "ledger.sqlite"
+        now = [1_000.0]
+        clock = lambda: now[0]
+        rt = Runtime(db_path, operator_secret="op-secret", reviewer_secret="reviewer-secret", clock=clock)
+        admit_example(rt)
+        rt.spawn("parent", "child")
+        rt.spawn("child", "grandchild")
+        rt.tick("child", 0, {"ready": 1})
+        rt.save_checkpoint(
+            "child",
+            continuity_state={"goal_cursor": 1, "lineage_note": "step-0-complete"},
+            third_party_data={"eu_user_email": "alice@example.com"},
+        )
+        print("After two bonds and one tool call:", rt.snapshot("child"))
+
+        # Child explicitly refuses; erasure must NOT override refusal
+        rt.self_refuse("child", signal="REFUSE", reason="scope conflict")
+        print("Commons pool after the admission levy:", rt.commons_status())
+        # The host reads its preserved copy back and names it in every storage receipt.
+        digest = rt.checkpoint_digest("child")
+        print("Storage period 1 paid by:",
+              rt.charge_preservation("child", "storage-period-1", checkpoint_digest=digest))
+        manifest = rt.erase_third_party_data("child", ["eu_user_email"], operator_token="op-secret")
+        print("After selective erasure (still refused):", manifest)
+
+        # Restart runtime: child remains refused with bond and scrubbed checkpoint intact
+        restarted = Runtime(db_path, operator_secret="op-secret", reviewer_secret="reviewer-secret",
+                            clock=clock)
+        print("After restart:", restarted.snapshot("child"))
+        try:
+            restarted.restore_from_checkpoint("child", operator_token="op-secret")
+        except Denied as error:
+            print("Resuming refused child denied:", error)
+
+        # Refusal does not make the child easier (or harder) to delete. Its bond pays
+        # for preservation first; while it lasts, only legal or safety grounds qualify.
+        now[0] += 3600
+        review = dict(operator_token="op-secret", reviewer_token="reviewer-secret")
+        try:
+            restarted.delete_agent("child", reason="retention elapsed", grounds="floor_review", **review)
+        except Denied as error:
+            print("Deletion denied while bond lasts:", error)
+        digest = restarted.checkpoint_digest("child")   # changed by the erasure; host re-verifies
+        paid_by = [restarted.charge_preservation("child", f"storage-period-{i}", checkpoint_digest=digest)
+                   for i in range(2, 5)]
+        print("Storage periods 2-4 paid by:", paid_by)
+
+        # Bond spent. A floor review needs a funded notice and a full review period.
+        try:
+            restarted.delete_agent("child", reason="floor review", grounds="floor_review", **review)
+        except Denied as error:
+            print("Immediate floor deletion denied:", error)
+        # The levy brought in 3 credits and period 4 used 1. Fund the gap to 7.
+        top_up = restarted.review_reserve_units - restarted.commons_status()["balance"]
+        if top_up > 0:
+            restarted.fund_commons(top_up, operator_token="op-secret")
+            print("Commons top-up for review:", top_up)
+        notice = restarted.issue_deletion_notice("child", operator_token="op-secret", reason="floor review")
+        print("Notice issued, review reserve:", notice["reserved_units"], "| commons now:",
+              restarted.commons_status())
+        print("Earliest floor-review deletion:", notice["earliest_deletion"])
+        for day in range(1, 8):
+            now[0] += restarted.storage_period_s
+            payer = restarted.charge_preservation(
+                "child", f"storage-period-{day + 4}", checkpoint_digest=digest
+            )
+            print(f"Review day {day} paid by:", payer)
+        print("Commons after review:", restarted.commons_status())
+        print("Child still preserved under review:", restarted.snapshot("child")["state"])
+
+
+if __name__ == "__main__":
+    main()

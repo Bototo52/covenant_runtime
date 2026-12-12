@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+.venv/
+.env
+.env.*
+.pytest_cache/
+.coverage
+dist/

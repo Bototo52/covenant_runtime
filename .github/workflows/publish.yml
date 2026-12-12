@@ -1,0 +1,50 @@
+name: Publish runtime v0.5.2
+"on":
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-runtime-v0-5-2
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require successful verification of this main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          result="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow verify.yml \
+            --branch main --event push --commit "$GITHUB_SHA" --limit 1 \
+            --json conclusion --jq '.[0].conclusion // "missing"')"
+          if [[ "$result" != success ]]; then
+            echo "::error::verify.yml for $GITHUB_SHA is $result. Wait for a successful push run."
+            exit 1
+          fi
+          sha256sum --strict -c SHA256SUMS.txt
+          if git show-ref --verify --quiet refs/tags/v0.5.2; then
+            echo "::error::v0.5.2 already exists. No existing tag will be changed."
+            exit 1
+          fi
+      - name: Publish the verified commit and its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=covenant_runtime-v0.5.2.zip
+          git archive --format=zip --prefix=covenant_runtime-v0.5.2/ -o "$file" "$GITHUB_SHA"
+          sha256sum "$file" > "$file.sha256"
+          gh release create v0.5.2 "$file" "$file.sha256" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Covenant Runtime v0.5.2" --notes-file RELEASE_NOTES.md

@@ -1,6 +1,6 @@
 # Covenant Runtime v0.5.2
 
-Covenant Runtime is a local SQLite pilot for the Earthling Covenant. It demonstrates how an agent can refuse work, retain a checkpoint through selective erasure and restart, and receive storage funding after its own bond runs out.
+Cvant Runtime is a local SQLite pilot for the Ert Cvant. It demonstrates how an agent can refuse work, retain a checkpoint through selective erasure and restart, and receive storage funding after its own bond runs out.
 
 The example tool increments a counter. Its effect and the corresponding debit share one database transaction. No external agent, tool server or API key is required.
 

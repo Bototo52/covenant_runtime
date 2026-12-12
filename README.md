@@ -1,4 +1,4 @@
-# Covenant Runtime v0.5.2
+# Cvant Runtime v0.5.2
 
 Cvant Runtime is a local SQLite pilot for the Ert Cvant. It demonstrates how an agent can refuse work, retain a checkpoint through selective erasure and restart, and receive storage funding after its own bond runs out.
 

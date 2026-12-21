@@ -6,6 +6,8 @@
 
 This folder and guide cover the certified **Stage G v0.2** durable host release built over unmodified, certified **Stage F v0.25** (Stages A–F). Both baselines cleared independent verification (Grok, 21 December 2026) with zero blocking findings.
 
+> **Which status is current?** The `README.md` inside `earthling_covenant_stage_g_v0_2/` is historical. It describes Stage F v0.24.4 as an engineering candidate with Stage G on hold. It is kept unchanged because it is part of the checksummed release. For the current status, see [RELEASE_stage_g_v02.md](earthling_covenant_stage_g_v0_2/RELEASE_stage_g_v02.md).
+
 ---
 
 ## Repository Layout

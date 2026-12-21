@@ -1,0 +1,82 @@
+test_a_panel_whose_order_cut_c_may_not_review_c (__main__.ContributorBar.test_a_panel_whose_order_cut_c_may_not_review_c) ... FAIL
+test_operating_paid_from_exception_supply_is_refused (__main__.OperatingSource.test_operating_paid_from_exception_supply_is_refused) ... 
+  test_operating_paid_from_exception_supply_is_refused (__main__.OperatingSource.test_operating_paid_from_exception_supply_is_refused) (tier='root') ... FAIL
+  test_operating_paid_from_exception_supply_is_refused (__main__.OperatingSource.test_operating_paid_from_exception_supply_is_refused) (tier='mid') ... FAIL
+test_an_exception_above_the_parent_changes_nothing_for_a (__main__.ParentShare.test_an_exception_above_the_parent_changes_nothing_for_a) ... FAIL
+test_every_grid_setting_accounts_for_the_cut_once (__main__.ParentShare.test_every_grid_setting_accounts_for_the_cut_once) ... 72 settings, 72 with both orders applied, 72 with an accounting mismatch
+   {'hold': '1/4', 'h': '0', 'r': '3/4', 'holder': '1/24', 'receiver': '23/24', 'extraction': '1', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '17/24', 'applied': 'A+root', 'problems': '0', 'bad': "holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '0', 'r': '7/8', 'holder': '1/44', 'receiver': '43/44', 'extraction': '1', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '8/11', 'applied': 'A+root', 'problems': '0', 'bad': "holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '0', 'r': '1', 'holder': '0', 'receiver': '1', 'extraction': '1', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '3/4', 'applied': 'A+root', 'problems': '0', 'bad': "holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '1/8', 'r': '3/4', 'holder': '3/22', 'receiver': '19/22', 'extraction': '1', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '27/44', 'applied': 'A+root', 'problems': '0', 'bad': "holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '1/8', 'r': '7/8', 'holder': '1/8', 'receiver': '7/8', 'extraction': '1', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '5/8', 'applied': 'A+root', 'problems': '0', 'bad': "holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '1/8', 'r': '1', 'holder': '1/8', 'receiver': '1', 'extraction': '9/8', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '5/8', 'applied': 'A+root', 'problems': '0', 'bad': "kept back differs from non-extraction; holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '1/4', 'r': '3/4', 'holder': '1/4', 'receiver': '3/4', 'extraction': '1', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '1/2', 'applied': 'A+root', 'problems': '0', 'bad': "holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '1/4', 'r': '7/8', 'holder': '1/4', 'receiver': '7/8', 'extraction': '9/8', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '1/2', 'applied': 'A+root', 'problems': '0', 'bad': "kept back differs from non-extraction; holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '1/4', 'r': '1', 'holder': '1/4', 'receiver': '1', 'extraction': '5/4', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '1/2', 'applied': 'A+root', 'problems': '0', 'bad': "kept back differs from non-extraction; holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '3/8', 'r': '3/4', 'holder': '1/4', 'receiver': '3/4', 'extraction': '1', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '1/2', 'applied': 'A+root', 'problems': '0', 'bad': "holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '3/8', 'r': '7/8', 'holder': '1/4', 'receiver': '7/8', 'extraction': '9/8', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '1/2', 'applied': 'A+root', 'problems': '0', 'bad': "kept back differs from non-extraction; holder's cut not accounted once"}
+   {'hold': '1/4', 'h': '3/8', 'r': '1', 'holder': '1/4', 'receiver': '1', 'extraction': '5/4', 'kept_back': '1/2', 'exception_cost': '1/2', 'loss': '1/2', 'realloc': '1/2', 'applied': 'A+root', 'problems': '0', 'bad': "kept back differs from non-extraction; holder's cut not accounted once"}
+FAIL
+
+======================================================================
+FAIL: test_a_panel_whose_order_cut_c_may_not_review_c (__main__.ContributorBar.test_a_panel_whose_order_cut_c_may_not_review_c)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/covenant_v019/kit/independent_review_v0_19/test_v019_review.py", line 64, in test_a_panel_whose_order_cut_c_may_not_review_c
+    self.assertTrue(out["root_panel_reviews_C"].startswith("refused"), out["root_panel_reviews_C"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : allowed
+
+======================================================================
+FAIL: test_operating_paid_from_exception_supply_is_refused (__main__.OperatingSource.test_operating_paid_from_exception_supply_is_refused) (tier='root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/covenant_v019/kit/independent_review_v0_19/test_v019_review.py", line 54, in test_operating_paid_from_exception_supply_is_refused
+    with self.assertRaises(InvariantError) as caught:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: InvariantError not raised
+
+======================================================================
+FAIL: test_operating_paid_from_exception_supply_is_refused (__main__.OperatingSource.test_operating_paid_from_exception_supply_is_refused) (tier='mid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/covenant_v019/kit/independent_review_v0_19/test_v019_review.py", line 54, in test_operating_paid_from_exception_supply_is_refused
+    with self.assertRaises(InvariantError) as caught:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: InvariantError not raised
+
+======================================================================
+FAIL: test_an_exception_above_the_parent_changes_nothing_for_a (__main__.ParentShare.test_an_exception_above_the_parent_changes_nothing_for_a)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/covenant_v019/kit/independent_review_v0_19/test_v019_review.py", line 34, in test_an_exception_above_the_parent_changes_nothing_for_a
+    self.assertEqual((without["kept_back_A"], without["loss_L"]), ("0", "0"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('1/6', '1/6') != ('0', '0')
+
+First differing element 0:
+'1/6'
+'0'
+
+- ('1/6', '1/6')
++ ('0', '0')
+
+======================================================================
+FAIL: test_every_grid_setting_accounts_for_the_cut_once (__main__.ParentShare.test_every_grid_setting_accounts_for_the_cut_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/covenant_v019/kit/independent_review_v0_19/test_v019_review.py", line 29, in test_every_grid_setting_accounts_for_the_cut_once
+    self.assertEqual([(str(r["hold"]), str(r["h"]), str(r["r"])) for r in bad], [], f"{len(bad)} of 72 settings")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('1/4', '0', '3/4'), ('1/4', '0', '7/8'),[1545 chars]/4')] != []
+
+First list contains 72 additional elements.
+First extra element 0:
+('1/4', '0', '3/4')
+
+Diff is 1813 characters long. Set self.maxDiff to None to see it. : 72 of 72 settings
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.378s
+
+FAILED (failures=5)

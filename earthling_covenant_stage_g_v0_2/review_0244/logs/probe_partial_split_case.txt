@@ -1,0 +1,28 @@
+ancestors {'root': ('root',), 'root/h0': ('root/h0', 'root'), 'root/h0/h1': ('root/h0/h1', 'root/h0', 'root'), 'root/h2': ('root/h2', 'root'), 'root/h2/h3': ('root/h2/h3', 'root/h2', 'root')}
+auto {'root/h0/h1:e0': '5/4', 'root/h0/h1:e1': '3/2', 'root/h2/h3:e2': '1'}
+unconfirmed ['root/h2/h3:e2']
+used {'L': '0'}
+ceilings {'root/h0': '3/2', 'root/h0/h1': '1', 'root/h2': '5/4', 'root/h2/h3': '3/2'}
+proposal root/h0 L {'root/h0/h1:e0': '5/4', 'root/h0/h1:e1': '5/4'}
+proposal root/h0/h1 L {'root/h0/h1:e0': '3/2', 'root/h0/h1:e1': '5/4'}
+proposal root/h2 L {'root/h2/h3:e2': '1/4'}
+proposal root/h2/h3 L {'root/h2/h3:e2': '1/4'}
+== Shipped v0.24.3, all orders: orders ['root/h0', 'root/h0/h1', 'root/h2', 'root/h2/h3']
+  joint group check 1: (cost, joint counted, solo debit, governing limit) per order
+     root/h0      ('1/4', '0', '1/4', '1')
+     root/h0/h1   ('1/4', '1/4', '0', '1')
+     root/h2      ('3/4', '0', '3/4', '5/4')
+     root/h2/h3   ('3/4', '3/4', '3/4', '3/2')
+     -> root/h0: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+     -> root/h2: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+     -> root/h2/h3: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  joint group check 2: (cost, joint counted, solo debit, governing limit) per order
+  applied ['root/h0/h1']
+  aside root/h0: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+  aside root/h2: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+  aside root/h2/h3: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+== Re-settled without the orders split off for disagreement: orders ['root/h0/h1', 'root/h2/h3']
+  joint group check 1: (cost, joint counted, solo debit, governing limit) per order
+     root/h2/h3   ('3/4', '3/4', '3/4', '3/2')
+  applied ['root/h0/h1', 'root/h2/h3']
+  loss L: used 0 + counted 3/4 = 3/4; lowest governing limit 3/2; strictly below: True

@@ -1,0 +1,184 @@
+--- a/stage_f/orders.py
++++ b/stage_f/orders.py
+@@ -133,8 +133,7 @@
+             self.ceilings[s.order.order_id] for m, s in self._standing.items()
+             if m in within and s.order.exception is not None and s.order.loss_id == use.loss])
+ 
+-    def _over_budget(self, uses: Mapping[str, Use], used: Mapping[str, Fraction],
+-                     record: bool = False) -> Dict[str, str]:
++    def _over_budget(self, uses: Mapping[str, Use], used: Mapping[str, Fraction]) -> Dict[str, str]:
+         """Group active exception uses by loss.
+ 
+         Separate branches that rely on different effective ceilings are referred together. The rest are referred
+@@ -152,21 +151,8 @@
+             rest = [(n, use) for n, use in group if n not in split]
+             together = sum((use.counted for _, use in rest), ZERO)
+             if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in rest):
+-                if record:
+-                    # Save only the ceiling on this loss and physically withheld/displaced claims,
+-                    # after solo approval, overdue-cut, and physical attribution checks have passed.
+-                    for n, use in rest:
+-                        # An inherited limit can block the entire order without
+-                        # becoming a new limit on its other claimants.
+-                        bound = self.ceilings[use.order_id]
+-                        if used.get(loss, ZERO) + use.counted < bound:
+-                            continue
+-                        for k, _ in use.reviewed:
+-                            self.protections[loss, k] = min(bound, self.protections.get((loss, k), bound))
+                 for n, _ in rest:
+-                    out[n] = (f"its exception does not cover what it would cost: the ceiling for loss "
+-                              f"{loss!r} would be reached; referred for review" if self._solo else
+-                              f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review")
++                    out[n] = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"
+         return out
+ 
+     def _competing(self, left: Mapping[str, Standing], tops: Sequence[str], paid: Table) -> Dict[str, str]:
+@@ -206,7 +192,7 @@
+         self.protections = {}
+         reasons = dict(aside)
+         self._solo = True
+-        for n in sorted(standing, key=lambda h: -len(self.ancestors[h])):
++        for n in sorted(standing, key=lambda h: (-len(self.ancestors[h]), h)):
+             candidate = standing[n]
+             single = self._resolve({n: candidate}, {})
+             if n in single.applied:
+@@ -241,7 +227,6 @@
+         while True:
+             self._standing = dict(left)
+             paid = dict(self.auto)
+-            uses: Dict[str, Use] = {}
+             dropped: Dict[str, str] = {}
+             # Solve each independent top subtree against the immutable pre-order baseline self.auto so no sibling
+             # can consume supply withheld by another sibling's exception, regardless of holon name or traversal order.
+@@ -249,11 +234,10 @@
+             tops = [n for n in left if not any(a in left for a in self.ancestors[n][1:])]
+             for top in tops:
+                 members = [n for n in left if top in self.ancestors[n]]
+-                problems, result, mine = self._together(members, left, self.auto, self.loss_so_far)
++                problems, result = self._together(members, left, self.auto)
+                 dropped.update(problems)
+                 if not problems:
+                     subtree_results.append(result)
+-                    uses.update(mine)
+             for result in subtree_results:
+                 paid.update(result)
+             if dropped:
+@@ -263,11 +247,6 @@
+             if competing:
+                 drop(competing)
+                 continue
+-            if not self._solo:
+-                over = self._over_budget(uses, self.loss_so_far)   # siblings drawing on one loss count together
+-                if over:
+-                    drop(over)
+-                    continue
+             # Verify the final combined awards before committing: paired orders cannot repeat an overdue cut.
+             joint_overdue = self.overdue_cuts({n: s.order for n, s in left.items()}, paid)
+             if joint_overdue:
+@@ -282,7 +261,29 @@
+             if refused:
+                 drop(refused)
+                 continue
+-            final_over = self._over_budget(physical, self.loss_so_far, record=self._solo)
++            # An order answers for its full physical cost. Only the group
++            # check below uses the debit net of overlapping loss charges.
++            single_over = {
++                n: (f"its exception does not cover what it would cost: the ceiling for loss "
++                    f"{use.loss!r} would be reached; referred for review")
++                for n, use in physical.items()
++                if not self.loss_so_far.get(use.loss, ZERO) + use.cost < self._limit(n, use)
++            }
++            if single_over:
++                if self._solo:
++                    for n in single_over:
++                        use = physical[n]
++                        # An inherited limit can block the entire order without
++                        # becoming a new limit on its other claimants.
++                        bound = self.ceilings[use.order_id]
++                        if self.loss_so_far.get(use.loss, ZERO) + use.counted < bound:
++                            continue
++                        for k, _ in use.reviewed:
++                            self.protections[use.loss, k] = min(
++                                bound, self.protections.get((use.loss, k), bound))
++                drop(single_over)
++                continue
++            final_over = self._over_budget(physical, self.loss_so_far)
+             if final_over:
+                 drop(final_over)
+                 continue
+@@ -290,9 +291,9 @@
+                             MappingProxyType(additional))
+ 
+     def _together(
+-        self, members: Sequence[str], left: Mapping[str, Standing], paid: Table, used: Mapping[str, Fraction],
+-    ) -> Tuple[Dict[str, str], Dict[EntityKey, Fraction], Dict[str, Use]]:
+-        """Settle one order and all those below it. Return (reasons to set some aside, awards, exceptions used)."""
++        self, members: Sequence[str], left: Mapping[str, Standing], paid: Table,
++    ) -> Tuple[Dict[str, str], Dict[EntityKey, Fraction]]:
++        """Settle one order and all those below it. Return refusal reasons and proposed awards."""
+         f, top = self.faults, members[-1]
+         beyond = {k: v for k, v in paid.items() if k not in set(self.inside[top])}
+         asks = dict(left[top].asks)
+@@ -301,34 +302,25 @@
+                 asks[k] = min(asks[k], v)
+         assigned = self.divide(asks, beyond, {})
+         if f.orders_can_cancel:
+-            return {}, assigned, {}
++            return {}, assigned
+         names = " and ".join(sorted(left[n].order.order_id for n in members))
+         least = min(total(left[n].result, self.inside[n])
+                     + total(self.auto, [k for k in self.inside[top] if k not in set(self.inside[n])]) for n in members)
+         if total(assigned, self.inside[top]) < least:
+-            return {n: f"{names} together deliver less than either would alone" for n in members}, assigned, {}
++            return {n: f"{names} together deliver less than either would alone" for n in members}, assigned
+ 
+         own = {n: self._lost(n, left[n].result) for n in members}
+         live = [n for n in members if left[n].order.exception is not None and any(own[n])]
+-        spent = {} if self._solo else {n: f"its exception does not cover what it would cost: the ceiling for loss "
+-                    f"{left[n].order.loss_id!r} would be reached; referred for review" for n in live
+-                 if self._over_budget(self._provisional([n], left, own, self._hand_on([n], left, assigned, beyond, own)), used)}
+         result = self._hand_on(live, left, assigned, beyond, own)
+-        # Keep individual admissibility checks (`spent`), deferring group-level loss comparisons to settle()
+-        # once all top subtrees across the tree are assembled against the opening balance (Amendment 4 §3).
+-        if spent:
+-            return spent, assigned, {}
+         if f.withhold_without_exception:
+-            return {}, result, self._provisional(live, left, own, result)
++            return {}, result
+         lost = self._lost(top, result)
+         if lost[0] > self._covered(top, live, own, result, 0):
+-            return {n: f"{names} would deliver less than the automatic division" for n in members}, result, {}
++            return {n: f"{names} would deliver less than the automatic division" for n in members}, result
+         if lost[1] > self._covered(top, live, own, result, 1):
+             return {n: f"{names} would displace demonstrated continuity without an approved exception"
+-                    for n in members}, result, {}
+-        # These provisional uses protect existing authority and ceiling checks.
+-        # Only _account may issue the physical journal.
+-        return {}, result, self._provisional(live, left, own, result)
++                    for n in members}, result
++        return {}, result
+ 
+     def _hand_on(self, live: Sequence[str], left: Mapping[str, Standing], assigned: Table, beyond: Table,
+                  own: Mapping[str, Lost]) -> Dict[EntityKey, Fraction]:
+@@ -384,21 +376,6 @@
+         """How much of what n loses under `table` the exceptions in use inside it, and its own, answer for."""
+         below = sum((self._covered(m, live, own, table, kind) for m in self._nearest(n, live)), ZERO)
+         return max(below, min(self._lost(n, table)[kind], own[n][kind] + below)) if n in live else below
+-
+-    def _provisional(self, live: Sequence[str], left: Mapping[str, Standing], own: Mapping[str, Lost],
+-              table: Table) -> Dict[str, Use]:
+-        out: Dict[str, Use] = {}
+-        count: Dict[str, Fraction] = {}
+-        for n in live:                                         # children first
+-            order = left[n].order
+-            loss = order.loss_id
+-            lost = self._lost(n, table)
+-            alike = [m for m in live if left[m].order.loss_id == loss]
+-            below = sum((count[m] for m in self._nearest(n, alike)), ZERO)
+-            count[n] = max([below] + [min(lost[i], own[n][i] + below) for i in (0, 1)])
+-            out[n] = Use(order.order_id, loss, self._covered(n, live, own, table, 0),
+-                         max(min(lost[i], own[n][i]) for i in (0, 1)), count[n] - below, self._cuts(n, left[n]))
+-        return out
+ 
+     def _account(self, left, paid, applied):
+         """Compute the matched journal after admissibility, independently of solo awards."""

@@ -1,0 +1,1 @@
+PASS 242 {'trees': 4000, 'uses': 1917, 'protections': 1250, 'moves': 1205, 'groups': 1612, 'mixed_limits': 244}

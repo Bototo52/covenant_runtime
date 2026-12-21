@@ -1,0 +1,6 @@
+== v0.19
+root refused: B: tree allocation and Stage B-D settlement disagree
+mid refused: B: tree allocation and Stage B-D settlement disagree
+== v0.19 with the eligibility check removed (guard_removed.diff)
+root refused: B: tree allocation and Stage B-D settlement disagree
+mid refused: B: tree allocation and Stage B-D settlement disagree

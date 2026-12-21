@@ -1,0 +1,11 @@
+066 unlawful order takes a lawful one with it            DETECTED   interactions:test_an_unlawful_order_does_not_take_a_lawful_one_with_it
+180 continuing cut forgets who made it                   DETECTED   independence:test_the_deadline_runs_from_the_first_cut_not_yet_reviewed
+188 overdue review ignored                               DETECTED   independence:test_overdue_reason_survives_a_second_invalidity
+189 one round of grace too many                          DETECTED   independence:test_same_order_overdue_even_after_claimant_changes
+190 deadline counted from the latest cut                 DETECTED   independence:test_earliest_exception_cut_even_after_claimant_changes
+197 refiling same cut resets overdue deadline            DETECTED   independence:test_refiling_same_ordinary_cut_carries_deadline
+198 continued cut ignores shortage boundary              DETECTED   independence:test_genuine_recovery_starts_a_new_shortage_episode_while_keeping_prior_review_open
+199 joint overdue cut ignored across paired orders       DETECTED   independence:test_joint_outcome_cannot_repeat_exact_overdue_cut
+200 repeated referral forgets temporary sponsor          DETECTED   independence:test_temporary_loss_holon_sponsor_cannot_close
+201 reclassification resets shortage episode             DETECTED   independence:test_temporary_becomes_standing
+10/10 escaped/changed/new v0.16 mutations caught via AssertionError, 0 errors, 0 escapes; 202/202 patterns unique & compile cleanly

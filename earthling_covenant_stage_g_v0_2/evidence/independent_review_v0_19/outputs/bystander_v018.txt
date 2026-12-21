@@ -1,0 +1,10 @@
+root order: no 
+    auto {'A': '2/3', 'B': '2/3', 'C': '2/3'}
+    round2 {'A': '2/3', 'B': '2/3', 'C': '1/2'}
+    applied {'C': 'cut-C', 'root': 'None'}
+    root_panel_reviews_C allowed
+root order: yes
+    auto {'A': '2/3', 'B': '2/3', 'C': '2/3'}
+    round2 {'A': '83/93', 'B': '83/93', 'C': '3/62'}
+    applied {'C': 'cut-C', 'root': 'parent'}
+    root_panel_reviews_C allowed

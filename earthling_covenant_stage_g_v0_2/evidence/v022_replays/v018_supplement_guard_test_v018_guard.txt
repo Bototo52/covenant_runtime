@@ -1,0 +1,8 @@
+test_same_cut_cannot_survive_as_an_ancestor_order (__main__.ExactLimit.test_same_cut_cannot_survive_as_an_ancestor_order) ... ok
+test_guard_intermediate_with_ample_root (__main__.FinalGuard.test_guard_intermediate_with_ample_root) ... ok
+test_guard_root (__main__.FinalGuard.test_guard_root) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.058s
+
+OK

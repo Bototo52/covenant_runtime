@@ -1,0 +1,11 @@
+test_lower_ceiling_does_not_spread_through_a_mixed_order (tests.stage_f_v023_checks.RetainedCeiling.test_lower_ceiling_does_not_spread_through_a_mixed_order) ... ok
+test_overdue_child_cannot_block_unrelated_root_cut (tests.stage_f_v023_checks.RetainedCeiling.test_overdue_child_cannot_block_unrelated_root_cut) ... ok
+test_physically_withheld_claimant_still_protected (tests.stage_f_v023_checks.RetainedCeiling.test_physically_withheld_claimant_still_protected) ... ok
+test_retry_drops_inner_ceiling_after_joint_referral (tests.stage_f_v023_checks.RetainedCeiling.test_retry_drops_inner_ceiling_after_joint_referral) ... ok
+test_transferred_donor_has_no_retained_ceiling (tests.stage_f_v023_checks.RetainedCeiling.test_transferred_donor_has_no_retained_ceiling) ... ok
+test_verified_displacement_without_idle_still_protected (tests.stage_f_v023_checks.RetainedCeiling.test_verified_displacement_without_idle_still_protected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.176s
+
+OK

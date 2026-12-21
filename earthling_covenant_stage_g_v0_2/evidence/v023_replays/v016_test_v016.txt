@@ -1,0 +1,26 @@
+test_downward_handoff_waits_for_review (__main__.CrossTierProposal.test_downward_handoff_waits_for_review) ... ok
+test_independent_review_allows_handoff (__main__.CrossTierProposal.test_independent_review_allows_handoff) ... ok
+test_no_replacement_restores_payment (__main__.CrossTierProposal.test_no_replacement_restores_payment) ... ok
+test_same_level_waits (__main__.CrossTierProposal.test_same_level_waits) ... ok
+test_upward_handoff_waits_for_review (__main__.CrossTierProposal.test_upward_handoff_waits_for_review) ... ok
+test_alone_each_can_afford_its_own_debit (__main__.EffectiveCeiling.test_alone_each_can_afford_its_own_debit) ... ok
+test_disagreement_even_with_room_under_both_limits (__main__.EffectiveCeiling.test_disagreement_even_with_room_under_both_limits) ... ok
+test_equal_to_lower_ceiling_also_requires_both_to_wait (__main__.EffectiveCeiling.test_equal_to_lower_ceiling_also_requires_both_to_wait) ... ok
+test_independent_rise_applies_to_both (__main__.EffectiveCeiling.test_independent_rise_applies_to_both) ... ok
+test_mixed_ceiling_requires_both_referrals (__main__.EffectiveCeiling.test_mixed_ceiling_requires_both_referrals) ... ok
+test_mixed_ceiling_requires_both_to_wait (__main__.EffectiveCeiling.test_mixed_ceiling_requires_both_to_wait) ... ok
+test_rejected_batch_cannot_add_loss_debit (__main__.EffectiveCeiling.test_rejected_batch_cannot_add_loss_debit) ... ok
+test_shared_low_ceiling_sets_both_aside (__main__.EffectiveCeiling.test_shared_low_ceiling_sets_both_aside) ... ok
+test_b_keeps_ordinary_award (__main__.SiblingScope.test_b_keeps_ordinary_award) ... ok
+test_either_order_alone (__main__.SiblingScope.test_either_order_alone) ... ok
+test_exception_settled_last (__main__.SiblingScope.test_exception_settled_last) ... ok
+test_extraction_excludes_withheld_supply (__main__.SiblingScope.test_extraction_excludes_withheld_supply) ... ok
+test_filing_order_neutral (__main__.SiblingScope.test_filing_order_neutral) ... ok
+test_holon_name_neutral (__main__.SiblingScope.test_holon_name_neutral) ... ok
+test_partial_other_order_still_cannot_redirect_withholding (__main__.SiblingScope.test_partial_other_order_still_cannot_redirect_withholding) ... ok
+test_without_orders (__main__.SiblingScope.test_without_orders) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.996s
+
+OK

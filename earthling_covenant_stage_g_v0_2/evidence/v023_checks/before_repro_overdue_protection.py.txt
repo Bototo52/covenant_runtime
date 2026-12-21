@@ -1,0 +1,9 @@
+Round 4 child aside: ord_c_34: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+Round 4 root applied: None aside: ord_r_4: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review leaf1:a = 1
+Traceback (most recent call last):
+  File "./evidence/peer_review_v0_22/repro_overdue_protection.py", line 78, in <module>
+    run()
+  File "./evidence/peer_review_v0_22/repro_overdue_protection.py", line 71, in run
+    assert "overdue" in (r4.nodes["child"].panel_order_set_aside or ""), "child should fail on overdue cut first"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: child should fail on overdue cut first

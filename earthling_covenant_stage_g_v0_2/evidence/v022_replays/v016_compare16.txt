@@ -1,0 +1,9 @@
+common limit True 48
+different limits, ample True 16
+different limits, jointly tight True 32
+hold after B True 90
+hold before B True 90
+moved across tiers True 36
+single or no order True 90
+tier controls True 144
+Total rows 546

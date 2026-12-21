@@ -1,0 +1,22 @@
+test_affected_claimant_on_approval (__main__.Amendments.test_affected_claimant_on_approval) ... ok
+test_approval_before_attestation (__main__.Amendments.test_approval_before_attestation) ... ok
+test_change_of_attestor_with_same_doc_has_a_record (__main__.Amendments.test_change_of_attestor_with_same_doc_has_a_record) ... ok
+test_original_attestor_on_approval (__main__.Amendments.test_original_attestor_on_approval) ... ok
+test_registration_panel_alternate (__main__.Amendments.test_registration_panel_alternate) ... ok
+test_registration_panel_conflicted (__main__.Amendments.test_registration_panel_conflicted) ... ok
+test_registration_panel_dissent (__main__.Amendments.test_registration_panel_dissent) ... ok
+test_registration_panel_extra_yes (__main__.Amendments.test_registration_panel_extra_yes) ... ok
+test_repeat_cut_unused_exception_after_review (__main__.Amendments.test_repeat_cut_unused_exception_after_review) ... ok
+test_repeat_plain_cut_after_review (__main__.Amendments.test_repeat_plain_cut_after_review) ... ok
+test_supplemental_attestor_on_amendment (__main__.Amendments.test_supplemental_attestor_on_amendment) ... ok
+test_attestation_before_approval (__main__.Controls.test_attestation_before_approval) ... ok
+test_existing_order_and_second_panel_overlap_checks (__main__.Controls.test_existing_order_and_second_panel_overlap_checks) ... ok
+test_new_order_after_review (__main__.Controls.test_new_order_after_review) ... ok
+test_previous_unreviewed_cut_stays_overdue (__main__.Controls.test_previous_unreviewed_cut_stays_overdue) ... ok
+test_repeating_identical_evidence_is_idempotent (__main__.Controls.test_repeating_identical_evidence_is_idempotent) ... ok
+test_valid_panels (__main__.Controls.test_valid_panels) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.419s
+
+OK

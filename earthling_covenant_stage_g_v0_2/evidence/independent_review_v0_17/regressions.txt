@@ -1,0 +1,83 @@
+test_nested_orders_apply_after_an_independent_raise (__main__.NestedCeilingScope.test_nested_orders_apply_after_an_independent_raise) ... ok
+test_nested_orders_apply_without_a_ceiling_change (__main__.NestedCeilingScope.test_nested_orders_apply_without_a_ceiling_change) ... ok
+test_nested_orders_with_room_keep_applying_after_an_overlapping_raise (__main__.NestedCeilingScope.test_nested_orders_with_room_keep_applying_after_an_overlapping_raise) ... FAIL
+test_each_order_alone_applies (__main__.SharedSlack.test_each_order_alone_applies) ... ok
+test_every_grid_setting_settles_and_treats_siblings_alike (__main__.SharedSlack.test_every_grid_setting_settles_and_treats_siblings_alike) ... FAIL
+test_mirror_image_siblings_treated_alike (__main__.SharedSlack.test_mirror_image_siblings_treated_alike) ... ERROR
+test_no_orders_control (__main__.SharedSlack.test_no_orders_control) ... ok
+test_root_supply_never_exceeded (__main__.SharedSlack.test_root_supply_never_exceeded) ... ERROR
+test_round_settles_with_both_orders (__main__.SharedSlack.test_round_settles_with_both_orders) ... ERROR
+
+======================================================================
+ERROR: test_mirror_image_siblings_treated_alike (__main__.SharedSlack.test_mirror_image_siblings_treated_alike)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<release>/independent_review_v0_17/test_v017.py", line 61, in test_mirror_image_siblings_treated_alike
+    r = P.run(('A', 'B'), seq)
+  File "<release>/independent_review_v0_17/probe_slack.py", line 58, in run
+    rep = t.run_round(2, x)
+  File "<release>/stage_f/coupling.py", line 1028, in run_round
+    prepared = self._prepare(round_num, inputs, txn, digest)
+  File "<release>/stage_f/coupling.py", line 1403, in _prepare
+    raise InvariantError(f"{i}: harvest crossed the ecological floor")
+stage_f.coupling.InvariantError: root: harvest crossed the ecological floor
+
+======================================================================
+ERROR: test_root_supply_never_exceeded (__main__.SharedSlack.test_root_supply_never_exceeded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<release>/independent_review_v0_17/test_v017.py", line 55, in test_root_supply_never_exceeded
+    r = P.run(('A', 'B'))
+  File "<release>/independent_review_v0_17/probe_slack.py", line 58, in run
+    rep = t.run_round(2, x)
+  File "<release>/stage_f/coupling.py", line 1028, in run_round
+    prepared = self._prepare(round_num, inputs, txn, digest)
+  File "<release>/stage_f/coupling.py", line 1403, in _prepare
+    raise InvariantError(f"{i}: harvest crossed the ecological floor")
+stage_f.coupling.InvariantError: root: harvest crossed the ecological floor
+
+======================================================================
+ERROR: test_round_settles_with_both_orders (__main__.SharedSlack.test_round_settles_with_both_orders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<release>/independent_review_v0_17/test_v017.py", line 52, in test_round_settles_with_both_orders
+    P.run(('A', 'B'))
+    ~~~~~^^^^^^^^^^^^
+  File "<release>/independent_review_v0_17/probe_slack.py", line 58, in run
+    rep = t.run_round(2, x)
+  File "<release>/stage_f/coupling.py", line 1028, in run_round
+    prepared = self._prepare(round_num, inputs, txn, digest)
+  File "<release>/stage_f/coupling.py", line 1403, in _prepare
+    raise InvariantError(f"{i}: harvest crossed the ecological floor")
+stage_f.coupling.InvariantError: root: harvest crossed the ecological floor
+
+======================================================================
+FAIL: test_nested_orders_with_room_keep_applying_after_an_overlapping_raise (__main__.NestedCeilingScope.test_nested_orders_with_room_keep_applying_after_an_overlapping_raise)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<release>/independent_review_v0_17/test_v017.py", line 95, in test_nested_orders_with_room_keep_applying_after_an_overlapping_raise
+    self.assertEqual(rows[1][3], {'mid': 'order-mid', 'root': 'order-root'})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'mid': None, 'root': None} != {'mid': 'order-mid', 'root': 'order-root'}
+- {'mid': None, 'root': None}
++ {'mid': 'order-mid', 'root': 'order-root'}
+
+======================================================================
+FAIL: test_every_grid_setting_settles_and_treats_siblings_alike (__main__.SharedSlack.test_every_grid_setting_settles_and_treats_siblings_alike)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<release>/independent_review_v0_17/test_v017.py", line 79, in test_every_grid_setting_settles_and_treats_siblings_alike
+    self.assertEqual(failures, [], f'{len(failures)} of {eligible} settings')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [(Fraction(1, 5), Fraction(2, 5), Fraction[2085 chars]or')] != []
+
+First list contains 25 additional elements.
+First extra element 0:
+(Fraction(1, 5), Fraction(2, 5), Fraction(3, 5), Fraction(1, 2), 'InvariantError')
+
+Diff is 2612 characters long. Set self.maxDiff to None to see it. : 25 of 48 settings
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.437s
+
+FAILED (failures=2, errors=3)

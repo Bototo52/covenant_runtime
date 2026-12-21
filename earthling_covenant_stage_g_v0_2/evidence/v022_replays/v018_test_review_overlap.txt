@@ -1,0 +1,9 @@
+test_cross_review_must_not_clear_shared_cut (__main__.ReviewOverlap.test_cross_review_must_not_clear_shared_cut) ... ok
+test_independent_review_is_sufficient (__main__.ReviewOverlap.test_independent_review_is_sufficient) ... ok
+test_no_review_pauses_both (__main__.ReviewOverlap.test_no_review_pauses_both) ... ok
+test_same_panel_is_refused (__main__.ReviewOverlap.test_same_panel_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.149s
+
+OK

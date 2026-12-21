@@ -1,0 +1,10 @@
+test_a_panel_whose_order_cut_c_may_not_review_c (__main__.ContributorBar.test_a_panel_whose_order_cut_c_may_not_review_c) ... ok
+test_operating_paid_from_exception_supply_is_refused (__main__.OperatingSource.test_operating_paid_from_exception_supply_is_refused) ... ok
+test_an_exception_above_the_parent_changes_nothing_for_a (__main__.ParentShare.test_an_exception_above_the_parent_changes_nothing_for_a) ... ok
+test_every_grid_setting_accounts_for_the_cut_once (__main__.ParentShare.test_every_grid_setting_accounts_for_the_cut_once) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.719s
+
+OK
+72 settings, 72 with both orders applied, 0 with an accounting mismatch

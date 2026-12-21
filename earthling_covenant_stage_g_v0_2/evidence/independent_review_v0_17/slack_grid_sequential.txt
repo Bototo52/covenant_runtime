@@ -1,0 +1,4 @@
+25 ('each applies alone', 'applied A')
+23 ('each applies alone', 'applied A+B')
+52 ('other', 'applied none')
+20 ('other', 'no shortage case to order on')

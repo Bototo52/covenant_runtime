@@ -1,0 +1,10 @@
+Grid 30/72 failed, physical mismatches 0, transfer high 28, low 2, positive with zero gain 10, matches parent alone 72/72
+(False, False, False): mid change +0, B gain 0, recorded transfers 0, OK
+(False, False, True): mid change +1/6, B gain 1/6, recorded transfers 1/6, OK
+(False, True, False): mid change +0, B gain 1/6, recorded transfers 1/6, OK
+(False, True, True): mid change +0, B gain 0, recorded transfers 0, OK
+(True, False, False): mid change -1/6, B gain 0, recorded transfers 0, OK
+(True, False, True): mid change +0, B gain 1/6, recorded transfers 1/6, OK
+(True, True, False): mid change +0, B gain 1/6, recorded transfers 1/6, OK
+(True, True, True): mid change +0, B gain 1/6, recorded transfers 41/150, A cut, recipient B, local attribution policy
+Nested 1/8 failed

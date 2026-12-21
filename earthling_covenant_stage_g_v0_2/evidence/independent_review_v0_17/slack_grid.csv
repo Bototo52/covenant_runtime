@@ -1,0 +1,121 @@
+small,large,root,child,A alone,B alone,both,both root extraction
+1/5,2/5,3/5,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,2/5,3/5,3/5,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,3/5,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,7/10,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,2/5,7/10,3/5,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,7/10,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,4/5,1/2,applied A,applied B,applied A+B,4/5
+1/5,2/5,4/5,3/5,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,4/5,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,9/10,1/2,applied none,applied none,applied none,9/10
+1/5,2/5,9/10,3/5,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,9/10,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,1,1/2,applied none,applied none,applied none,9/10
+1/5,2/5,1,3/5,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,2/5,1,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,1/2,3/5,1/2,applied none,applied none,applied none,2/5
+1/5,1/2,3/5,3/5,applied none,applied none,applied none,2/5
+1/5,1/2,3/5,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,1/2,7/10,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,1/2,7/10,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,1/2,7/10,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,1/2,4/5,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,1/2,4/5,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,1/2,4/5,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,1/2,9/10,1/2,applied none,applied none,applied none,9/10
+1/5,1/2,9/10,3/5,applied none,applied none,applied none,9/10
+1/5,1/2,9/10,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,1/2,1,1/2,applied none,applied none,applied none,9/10
+1/5,1/2,1,3/5,applied none,applied none,applied none,9/10
+1/5,1/2,1,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+1/5,3/5,3/5,1/2,applied none,applied none,applied none,2/5
+1/5,3/5,3/5,3/5,applied none,applied none,applied none,2/5
+1/5,3/5,3/5,7/10,applied none,applied none,applied none,2/5
+1/5,3/5,7/10,1/2,applied none,applied none,applied none,2/5
+1/5,3/5,7/10,3/5,applied none,applied none,applied none,2/5
+1/5,3/5,7/10,7/10,applied none,applied none,applied none,2/5
+1/5,3/5,4/5,1/2,applied none,applied none,applied none,2/5
+1/5,3/5,4/5,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,3/5,4/5,7/10,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+1/5,3/5,9/10,1/2,applied none,applied none,applied none,9/10
+1/5,3/5,9/10,3/5,applied none,applied none,applied none,9/10
+1/5,3/5,9/10,7/10,applied none,applied none,applied none,9/10
+1/5,3/5,1,1/2,applied none,applied none,applied none,9/10
+1/5,3/5,1,3/5,applied none,applied none,applied none,9/10
+1/5,3/5,1,7/10,applied none,applied none,applied none,9/10
+3/10,2/5,3/5,1/2,applied none,applied none,applied none,3/5
+3/10,2/5,3/5,3/5,applied none,applied none,applied none,3/5
+3/10,2/5,3/5,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+3/10,2/5,7/10,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,2/5,7/10,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,2/5,7/10,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+3/10,2/5,4/5,1/2,applied A,applied B,applied A+B,4/5
+3/10,2/5,4/5,3/5,applied A,applied B,applied A+B,4/5
+3/10,2/5,4/5,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+3/10,2/5,9/10,1/2,applied A,applied B,applied A+B,4/5
+3/10,2/5,9/10,3/5,applied A,applied B,applied A+B,4/5
+3/10,2/5,9/10,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+3/10,2/5,1,1/2,applied A,applied B,applied A+B,4/5
+3/10,2/5,1,3/5,applied A,applied B,applied A+B,4/5
+3/10,2/5,1,7/10,no shortage case to order on,no shortage case to order on,no shortage case to order on,
+3/10,1/2,3/5,1/2,applied none,applied none,applied none,3/5
+3/10,1/2,3/5,3/5,applied none,applied none,applied none,3/5
+3/10,1/2,3/5,7/10,applied none,applied none,applied none,3/5
+3/10,1/2,7/10,1/2,applied none,applied none,applied none,3/5
+3/10,1/2,7/10,3/5,applied none,applied none,applied none,3/5
+3/10,1/2,7/10,7/10,applied none,applied none,applied none,3/5
+3/10,1/2,4/5,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,1/2,4/5,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,1/2,4/5,7/10,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,1/2,9/10,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,1/2,9/10,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,1/2,9/10,7/10,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,1/2,1,1/2,applied A,applied B,applied A+B,1
+3/10,1/2,1,3/5,applied A,applied B,applied A+B,1
+3/10,1/2,1,7/10,applied A,applied B,applied A+B,1
+3/10,3/5,3/5,1/2,applied none,applied none,applied none,3/5
+3/10,3/5,3/5,3/5,applied none,applied none,applied none,3/5
+3/10,3/5,3/5,7/10,applied none,applied none,applied none,3/5
+3/10,3/5,7/10,1/2,applied none,applied none,applied none,3/5
+3/10,3/5,7/10,3/5,applied none,applied none,applied none,3/5
+3/10,3/5,7/10,7/10,applied none,applied none,applied none,3/5
+3/10,3/5,4/5,1/2,applied none,applied none,applied none,3/5
+3/10,3/5,4/5,3/5,applied none,applied none,applied none,3/5
+3/10,3/5,4/5,7/10,applied none,applied none,applied none,3/5
+3/10,3/5,9/10,1/2,applied none,applied none,applied none,3/5
+3/10,3/5,9/10,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,3/5,9/10,7/10,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,3/5,1,1/2,applied none,applied none,applied none,3/5
+3/10,3/5,1,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+3/10,3/5,1,7/10,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+2/5,1/2,3/5,1/2,applied A,applied B,applied A+B,1/2
+2/5,1/2,3/5,3/5,applied A,applied B,applied A+B,1/2
+2/5,1/2,3/5,7/10,applied A,applied B,applied A+B,1/2
+2/5,1/2,7/10,1/2,applied A,applied B,applied A+B,1/2
+2/5,1/2,7/10,3/5,applied A,applied B,applied A+B,1/2
+2/5,1/2,7/10,7/10,applied A,applied B,applied A+B,1/2
+2/5,1/2,4/5,1/2,applied none,applied none,applied none,4/5
+2/5,1/2,4/5,3/5,applied none,applied none,applied none,4/5
+2/5,1/2,4/5,7/10,applied none,applied none,applied none,4/5
+2/5,1/2,9/10,1/2,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+2/5,1/2,9/10,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+2/5,1/2,9/10,7/10,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+2/5,1/2,1,1/2,applied A,applied B,applied A+B,1
+2/5,1/2,1,3/5,applied A,applied B,applied A+B,1
+2/5,1/2,1,7/10,applied A,applied B,applied A+B,1
+2/5,3/5,3/5,1/2,applied none,applied none,applied none,2/5
+2/5,3/5,3/5,3/5,applied A,applied B,applied A+B,3/5
+2/5,3/5,3/5,7/10,applied A,applied B,applied A+B,3/5
+2/5,3/5,7/10,1/2,applied none,applied none,applied none,2/5
+2/5,3/5,7/10,3/5,applied A,applied B,applied A+B,3/5
+2/5,3/5,7/10,7/10,applied A,applied B,applied A+B,3/5
+2/5,3/5,4/5,1/2,applied none,applied none,applied none,4/5
+2/5,3/5,4/5,3/5,applied none,applied none,applied none,4/5
+2/5,3/5,4/5,7/10,applied none,applied none,applied none,4/5
+2/5,3/5,9/10,1/2,applied none,applied none,applied none,4/5
+2/5,3/5,9/10,3/5,applied none,applied none,applied none,4/5
+2/5,3/5,9/10,7/10,applied none,applied none,applied none,4/5
+2/5,3/5,1,1/2,applied none,applied none,applied none,4/5
+2/5,3/5,1,3/5,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,
+2/5,3/5,1,7/10,applied A,applied B,not settled: InvariantError: root: harvest crossed the ecological floor,

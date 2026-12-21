@@ -1,0 +1,1 @@
+seed 2412: {'cases': 4297}; cases with an applied order whose own ceiling is reached by its loss's cumulative use: 7; of which violating order has zero solo debit: 7; first: (708, 'L', 'root/h0', '3/4', '3/4', ['root/h0', 'root/h0/h2'])

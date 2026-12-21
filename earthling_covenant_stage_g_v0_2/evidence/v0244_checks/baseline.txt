@@ -1,0 +1,6 @@
+test_v0244_partial_split.py on the unmodified v0.24.3 source (expected: two failures, both Case P referral tests)
+test_P_every_ceiling_still_binds (test_v0244_partial_split.PartialSplitWaits.test_P_every_ceiling_still_binds) ... ok
+test_P_first_decision_refers_only_the_disagreement (test_v0244_partial_split.PartialSplitWaits.test_P_first_decision_refers_only_the_disagreement) ... FAIL
+test_P_survivors_wait_for_resettlement (test_v0244_partial_split.PartialSplitWaits.test_P_survivors_wait_for_resettlement) ... FAIL
+Ran 3 tests in 0.005s
+FAILED (failures=2)

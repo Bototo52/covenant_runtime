@@ -1,0 +1,9 @@
+test_excess_count_cannot_pause_a_reviewed_sibling (__main__.Followup.test_excess_count_cannot_pause_a_reviewed_sibling) ... ok
+test_group_only_referral_does_not_narrow_scope (__main__.Followup.test_group_only_referral_does_not_narrow_scope) ... ok
+test_pause_and_control (__main__.Followup.test_pause_and_control) ... ok
+test_two_losses_and_one_physical_hold (__main__.Followup.test_two_losses_and_one_physical_hold) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.057s
+
+OK

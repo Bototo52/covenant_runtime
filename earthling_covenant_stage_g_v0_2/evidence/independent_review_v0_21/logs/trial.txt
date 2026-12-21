@@ -1,0 +1,37 @@
+test_contributors_separate_from_overlap (__main__.FullComparisons.test_contributors_separate_from_overlap) ... FAIL
+test_equal_tier_two_donors_two_recipients (__main__.FullComparisons.test_equal_tier_two_donors_two_recipients) ... ok
+test_every_contributor_and_noncontributor_by_whole_rounds (__main__.FullComparisons.test_every_contributor_and_noncontributor_by_whole_rounds) ... ok
+test_exhaustion_exception_only (__main__.FullComparisons.test_exhaustion_exception_only) ... ok
+test_mitigating_panel_and_real_hold (__main__.FullComparisons.test_mitigating_panel_and_real_hold) ... ok
+test_12_real_orders (__main__.RealTrees.test_12_real_orders) ... ok
+test_13_real_orders (__main__.RealTrees.test_13_real_orders) ... ok
+test_blocked_member_as_dissenter_or_alternate (__main__.RealTrees.test_blocked_member_as_dissenter_or_alternate) ... ok
+test_independent_eligible_after_rejected_thirteenth (__main__.RealTrees.test_independent_eligible_after_rejected_thirteenth) ... ok
+test_new_sponsor_is_excluded (__main__.RealTrees.test_new_sponsor_is_excluded) ... ok
+test_rejected_order_cannot_trigger_escalation (__main__.RealTrees.test_rejected_order_cannot_trigger_escalation) ... ok
+test_rejected_order_outside_scope (__main__.RealTrees.test_rejected_order_outside_scope) ... ok
+test_sponsor_snapshot (__main__.RealTrees.test_sponsor_snapshot) ... ok
+
+======================================================================
+FAIL: test_contributors_separate_from_overlap (__main__.FullComparisons.test_contributors_separate_from_overlap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "review/test_independent.py", line 136, in test_contributors_separate_from_overlap
+    self.assertEqual(rec['contributing_orders'],['mid-moves'])
+AssertionError: Lists differ: ['low-a', 'mid-moves'] != ['mid-moves']
+
+First differing element 0:
+'low-a'
+'mid-moves'
+
+First list contains 1 additional elements.
+First extra element 1:
+'mid-moves'
+
+- ['low-a', 'mid-moves']
++ ['mid-moves']
+
+----------------------------------------------------------------------
+Ran 13 tests in 29.059s
+
+FAILED (failures=1)

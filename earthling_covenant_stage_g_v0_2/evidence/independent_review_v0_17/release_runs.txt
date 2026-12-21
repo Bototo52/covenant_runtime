@@ -1,0 +1,31 @@
+Stage F v0.17 release suites, rerun for this review (Python 3.13.18, extracted copies)
+
+sha256sum -c SHA256SUMS.txt: 158/158 OK, no unlisted or missing files
+Stage E kernel vs evidence/stage_e_v0_3_SHA256SUMS.txt (README renamed): 36/36 OK
+
+test_amendment2_py: Ran 17 tests in 0.112s OK 
+test_review_clock_py: Ran 6 tests in 0.004s OK 
+test_gate_v12_decisions_py__: Ran 8 tests in 0.033s OK 
+test_order_accounting_py: Ran 2 tests in 0.017s OK 
+test_v05_followup_py__: Ran 8 tests in 0.025s OK 
+test_v06_interactions_py: Ran 11 tests in 0.064s OK 
+tests/test_stage_f_acceptance.py: Stage F gate v1.2: 24/24 cases pass clean, 37/37 planted faults caught by the intended check
+audit_stage_f_switches.py: 24 cases, 37 faults caught by the intended check, 37 neutralized passes, 0 unused switches
+unittest (authority, independence, governance, adversarial, interactions): Ran 360 tests in 61.665s OK 
+independent_review_v0_14_test_gate_findings.py: Ran 13 tests in 0.325s OK 
+independent_review_v0_14_test_policy_options.py: Ran 6 tests in 0.187s OK 
+independent_review_v0_15_test_v015.py: Ran 20 tests in 0.275s OK 
+independent_review_v0_15_test_clock_edges.py: Ran 3 tests in 0.021s OK 
+independent_review_v0_16_test_v016.py: Ran 21 tests in 0.195s OK 
+v0.14 timing_grid.py: Counts by scenario and match Counter({('withdrawn', True): 36, ('lapsed', True): 36, ('ordinary clock', True): 32, ('exception clock', True): 32, ('referral', True): 24}); CSV byte-identical to evidence/stage_f_v014_timing_grid.csv
+v0.15 replay_clock.py: outcomes identical to evidence/stage_f_v015_replay_clock.txt (test-name format and timings differ under 3.13)
+v0.15 grid.py: total 551; CSV byte-identical
+v0.15 series.py: lasting B total rounds 3-12 5 overdue 10 reviewed B total rounds 3-12 25/8 overdue 0 ; CSV byte-identical
+v0.16 compare16.py: tier controls True 144 Total rows 546 ; CSV byte-identical
+v0.16 rotation.py (depth 10): 10 fixed B total in rounds 2-11 23/5 cuts while overdue 0 10 rotate B total in rounds 2-11 23/5 cuts while overdue 0 10 reviewed B total in rounds 2-11 1 cuts while overdue 0 ; CSV byte-identical
+run_stage_f_experiments.py: 186 schedules x 8 arms; evidence/stage_f_counterfactual.csv and .txt regenerate byte-identical
+tests/random_orders.py 3000: trees with a broken rule: 0, exit 0
+tests/random_roles.py 4000: histories that broke a rule: 0, exit 0
+evidence/independent_review_v0_2/review.py: 12 PASS, 1 FAIL (indivisible_partial_recognition, documented)
+evidence/independent_review_v0_2/oracle.py: ran, exit 0
+plant_bugs.py: 207/207 planted bugs noticed (197 failing assertions or acceptance checks, 10 stopped with an error), 19m30s, exit 0

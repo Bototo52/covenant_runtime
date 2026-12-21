@@ -1,0 +1,14 @@
+test_only_the_orders_drawing_more_are_referred (tests.stage_f_v018_checks.BranchAttribution.test_only_the_orders_drawing_more_are_referred) ... ok
+test_sibling_competition_follows_the_written_rule (tests.stage_f_v018_checks.CompetitionSearch.test_sibling_competition_follows_the_written_rule) ... ok
+test_intermediate_tier (tests.stage_f_v018_checks.PreservationRefusal.test_intermediate_tier) ... ok
+test_root (tests.stage_f_v018_checks.PreservationRefusal.test_root) ... ok
+test_no_refill_unless_the_ordinary_allowance_met_all_preservation (tests.stage_f_v018_checks.RuleBRefill.test_no_refill_unless_the_ordinary_allowance_met_all_preservation) ... ok
+test_refill_is_never_negative (tests.stage_f_v018_checks.RuleBRefill.test_refill_is_never_negative) ... ok
+test_live_harvest_beyond_authorization_refused (tests.stage_f_v018_checks.SettlementChecks.test_live_harvest_beyond_authorization_refused) ... ok
+test_negative_refill_refused (tests.stage_f_v018_checks.SettlementChecks.test_negative_refill_refused) ... ok
+test_reserve_draw_beyond_authorization_refused (tests.stage_f_v018_checks.SettlementChecks.test_reserve_draw_beyond_authorization_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 26.939s
+
+OK

@@ -1,0 +1,10 @@
+186 schedules x 8 arms, 600 rounds each, 100 live and 16 reserve units for every arm
+arm                       emptied  P short  below floor    mean P  mean agency
+uncoupled                     186      186          186      54.5         72.7
+fixed_6                       139      139          139     741.0        363.9
+fixed_4.5                      18       18           18    2177.0        271.9
+floor_only                    143      186          169     661.6         63.9
+stage_e                         1      165           47    2371.8       2059.1
+reserve_last                    7       25           60    2312.2       1936.0
+stage_f_without_refill          1       43           48    2387.6       2021.9
+stage_f                         1       20           48    2388.2       2015.8

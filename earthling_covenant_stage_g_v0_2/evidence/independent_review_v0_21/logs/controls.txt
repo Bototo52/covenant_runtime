@@ -1,0 +1,17 @@
+test_excess_count_cannot_pause_a_reviewed_sibling (__main__.Followup.test_excess_count_cannot_pause_a_reviewed_sibling) ... FAIL
+test_group_only_referral_does_not_narrow_scope (__main__.Followup.test_group_only_referral_does_not_narrow_scope) ... ok
+test_pause_and_control (__main__.Followup.test_pause_and_control) ... ok
+test_two_losses_and_one_physical_hold (__main__.Followup.test_two_losses_and_one_physical_hold) ... ok
+
+======================================================================
+FAIL: test_excess_count_cannot_pause_a_reviewed_sibling (__main__.Followup.test_excess_count_cannot_pause_a_reviewed_sibling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "review/test_controls.py", line 61, in test_excess_count_cannot_pause_a_reviewed_sibling
+    self.assertEqual(r3.nodes['unit01'].awards['unit01x'].preservation,F(1,4),
+AssertionError: Fraction(1, 2) != Fraction(1, 4) : o1: the review of a cut it made is overdue; it waits until an independent panel completes it
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.516s
+
+FAILED (failures=1)

@@ -1,0 +1,74 @@
+test_same_cut_cannot_survive_as_an_ancestor_order (__main__.ExactLimit.test_same_cut_cannot_survive_as_an_ancestor_order) ... 
+  test_same_cut_cannot_survive_as_an_ancestor_order (__main__.ExactLimit.test_same_cut_cannot_survive_as_an_ancestor_order) (reverse=False) ... FAIL
+  test_same_cut_cannot_survive_as_an_ancestor_order (__main__.ExactLimit.test_same_cut_cannot_survive_as_an_ancestor_order) (reverse=True) ... FAIL
+test_guard_intermediate_with_ample_root (__main__.FinalGuard.test_guard_intermediate_with_ample_root) ... FAIL
+test_guard_root (__main__.FinalGuard.test_guard_root) ... FAIL
+
+======================================================================
+FAIL: test_same_cut_cannot_survive_as_an_ancestor_order (__main__.ExactLimit.test_same_cut_cannot_survive_as_an_ancestor_order) (reverse=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_guard.py", line 75, in test_same_cut_cannot_survive_as_an_ancestor_order
+    self.assertEqual((awards,final,flags), ((F(1,2),F(1,2)),prior,(False,False)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5), (False, True)) != ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5), (False, False))
+
+First differing element 0:
+(Fraction(2, 5), Fraction(0, 1))
+(Fraction(1, 2), Fraction(1, 2))
+
+- ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5), (False, True))
+?             ---            ^  ^             ^              ^^^
+
++ ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5), (False, False))
+?            +++             ^  ^             ^              ^^^^
+
+
+======================================================================
+FAIL: test_same_cut_cannot_survive_as_an_ancestor_order (__main__.ExactLimit.test_same_cut_cannot_survive_as_an_ancestor_order) (reverse=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_guard.py", line 75, in test_same_cut_cannot_survive_as_an_ancestor_order
+    self.assertEqual((awards,final,flags), ((F(1,2),F(1,2)),prior,(False,False)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5), (False, True)) != ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5), (False, False))
+
+First differing element 0:
+(Fraction(2, 5), Fraction(0, 1))
+(Fraction(1, 2), Fraction(1, 2))
+
+- ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5), (False, True))
+?             ---            ^  ^             ^              ^^^
+
++ ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5), (False, False))
+?            +++             ^  ^             ^              ^^^^
+
+
+======================================================================
+FAIL: test_guard_intermediate_with_ample_root (__main__.FinalGuard.test_guard_intermediate_with_ample_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_guard.py", line 65, in test_guard_intermediate_with_ample_root
+    self.verify_tier('mid')
+    ~~~~~~~~~~~~~~~~^^^^^^^
+  File "<tests>/test_v018_guard.py", line 44, in verify_tier
+    with self.assertRaises(InvariantError, msg=f'{tier} accepted over-budget preservation'):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvariantError not raised : mid accepted over-budget preservation
+
+======================================================================
+FAIL: test_guard_root (__main__.FinalGuard.test_guard_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_guard.py", line 62, in test_guard_root
+    self.verify_tier('root')
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<tests>/test_v018_guard.py", line 44, in verify_tier
+    with self.assertRaises(InvariantError, msg=f'{tier} accepted over-budget preservation'):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvariantError not raised : root accepted over-budget preservation
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.036s
+
+FAILED (failures=4)

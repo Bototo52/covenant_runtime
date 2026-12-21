@@ -1,0 +1,15 @@
+test_G1_overlap_charged_once (test_peer_cases.PeerCases.test_G1_overlap_charged_once) ... ok
+test_G2_outer_order_reaches_protected_limit (test_peer_cases.PeerCases.test_G2_outer_order_reaches_protected_limit) ... ok
+test_G3_siblings_referred_together (test_peer_cases.PeerCases.test_G3_siblings_referred_together) ... ok
+test_H_joint_limit_and_all_pairs (test_peer_cases.PeerCases.test_H_joint_limit_and_all_pairs) ... ok
+test_K2_inner_limit_governs_outer_full_cost (test_peer_cases.PeerCases.test_K2_inner_limit_governs_outer_full_cost) ... ok
+test_L_verified_displacement_with_zero_idle_supply (test_peer_cases.PeerCases.test_L_verified_displacement_with_zero_idle_supply) ... ok
+test_all_zero_at_limit (test_group_guard.DefensiveGuard.test_all_zero_at_limit) ... ok
+test_all_zero_below_limit (test_group_guard.DefensiveGuard.test_all_zero_below_limit) ... ok
+test_only_zero_remains_after_split (test_group_guard.DefensiveGuard.test_only_zero_remains_after_split) ... ok
+test_zero_does_not_force_split (test_group_guard.DefensiveGuard.test_zero_does_not_force_split) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.036s
+
+OK

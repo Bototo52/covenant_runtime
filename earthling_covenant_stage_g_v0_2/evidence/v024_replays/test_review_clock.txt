@@ -1,0 +1,11 @@
+test_01_active_refusal_blocks_fresh_request (__main__.Clock.test_01_active_refusal_blocks_fresh_request) ... ok
+test_02_failed_reassessment_cannot_advance_fresh_filing_date (__main__.Clock.test_02_failed_reassessment_cannot_advance_fresh_filing_date) ... ok
+test_03_fresh_supported_review_available_after_expiry (__main__.Clock.test_03_fresh_supported_review_available_after_expiry) ... ok
+test_04_expiry_alone_does_not_restore_pending_status (__main__.Clock.test_04_expiry_alone_does_not_restore_pending_status) ... ok
+test_05_no_refusal_no_extra_wait (__main__.Clock.test_05_no_refusal_no_extra_wait) ... ok
+test_06_underlying_refusal_remains_appealable_by_id (__main__.Clock.test_06_underlying_refusal_remains_appealable_by_id) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.008s
+
+OK

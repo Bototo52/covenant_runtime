@@ -1,0 +1,10 @@
+ord_child aside: ord_child: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+ord_mid applied: None aside: ord_mid: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+sib examined: ['ord_mid', 'ord_sib']
+Traceback (most recent call last):
+  File "./evidence/peer_review_v0_23/probe_f_initial.py", line 81, in <module>
+    run()
+  File "./evidence/peer_review_v0_23/probe_f_initial.py", line 71, in run
+    assert r3.nodes["mid_parent"].panel_order_applied == "ord_mid", (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ord_mid was admitted to examined=['ord_mid', 'ord_sib'] yet rejected: ord_mid: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review

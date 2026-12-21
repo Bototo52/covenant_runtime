@@ -1,0 +1,8 @@
+A AB ((Fraction(4, 5), Fraction(4, 5)), (Fraction(1, 1), Fraction(1, 1)), Fraction(2, 5), ('A', 'B'), ('A', 'B'))
+A BA ((Fraction(4, 5), Fraction(4, 5)), (Fraction(1, 1), Fraction(1, 1)), Fraction(2, 5), ('A', 'B'), ('A', 'B'))
+B AB ((Fraction(4, 5), Fraction(4, 5)), (Fraction(1, 1), Fraction(1, 1)), Fraction(2, 5), ('A', 'B'), ('A', 'B'))
+B BA ((Fraction(4, 5), Fraction(4, 5)), (Fraction(1, 1), Fraction(1, 1)), Fraction(2, 5), ('A', 'B'), ('A', 'B'))
+both AB ((Fraction(4, 5), Fraction(4, 5)), (Fraction(1, 1), Fraction(1, 1)), Fraction(2, 5), ('A', 'B'), ('A', 'B'))
+both BA ((Fraction(4, 5), Fraction(4, 5)), (Fraction(1, 1), Fraction(1, 1)), Fraction(2, 5), ('A', 'B'), ('A', 'B'))
+neither AB ((Fraction(4, 5), Fraction(4, 5)), (Fraction(4, 5), Fraction(4, 5)), Fraction(4, 5), (), ())
+neither BA ((Fraction(4, 5), Fraction(4, 5)), (Fraction(4, 5), Fraction(4, 5)), Fraction(4, 5), (), ())

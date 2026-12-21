@@ -1,0 +1,25 @@
+Validated 1488 rows, 14 numeric or event fields per row at published precision. Independently generated schedules.
+uncoupled zero 186 gap 186 below 186 mean preservation 54.5281 mean agency proxy 72.7401
+fixed_6 zero 139 gap 139 below 139 mean preservation 741.0440 mean agency proxy 363.8766
+fixed_4.5 zero 18 gap 18 below 18 mean preservation 2177.0467 mean agency proxy 271.9146
+floor_only zero 143 gap 186 below 169 mean preservation 661.5672 mean agency proxy 63.8613
+stage_e zero 1 gap 165 below 47 mean preservation 2371.8315 mean agency proxy 2059.1422
+reserve_last zero 7 gap 25 below 60 mean preservation 2312.2459 mean agency proxy 1936.0127
+stage_f_without_refill zero 1 gap 43 below 48 mean preservation 2387.6385 mean agency proxy 2021.8559
+stage_f zero 1 gap 20 below 48 mean preservation 2388.1899 mean agency proxy 2015.8306
+fixed_rise zero 1 gap 29 below 48 mean preservation 2387.9128 mean agency proxy 2019.9599
+Stage F lower/equal/higher gap vs stage_e 164 22 0
+Stage F lower/equal/higher gap vs fixed_rise 28 158 0
+S=25, P= 7/2 stage_f round 1 7/2 return to 60 18 60-round gap 0.0000
+S=25, P= 7/2 fixed_rise round 1 59/19 return to 60 17 60-round gap 0.7105
+S=25, P= 75/19 stage_f round 1 75/19 return to 60 None 60-round gap 0.0000
+S=25, P= 75/19 fixed_rise round 1 59/19 return to 60 20 60-round gap 2.6842
+S=25, P= 4 stage_f round 1 59/19 return to 60 28 60-round gap 0.8947
+S=25, P= 4 fixed_rise round 1 59/19 return to 60 20 60-round gap 3.0000
+S=25, P= 15/2 stage_f round 1 45/19 return to 60 19 60-round gap 72.0724
+S=25, P= 15/2 fixed_rise round 1 59/19 return to 60 35 60-round gap 99.4598
+S=25, P= 20 stage_f round 1 45/19 return to 60 19 60-round gap 822.0724
+S=25, P= 20 fixed_rise round 1 59/19 return to 60 35 60-round gap 849.4598
+S=25, P= 20 prior_basis round 1 0 return to 60 8 60-round gap 802.7399
+S=76/3, P=4 stage_f first 4 return to 60 None
+S=76/3, P=4 fixed_rise first 60/19 return to 60 20

@@ -1,0 +1,6 @@
+203 mixed ceilings leave one sibling in force tests.test_stage_f_interactions.SharedLoss.test_mixed_ceilings_include_ungrouped_peer assertion
+261 a transfer donor inherits the ceiling tests.stage_f_v023_checks.RetainedCeiling.test_transferred_donor_has_no_retained_ceiling assertion
+262 provisional rejection creates protections before overdue review tests.stage_f_v023_checks.RetainedCeiling.test_overdue_child_cannot_block_unrelated_root_cut assertion
+263 a dropped order still sets the limit on retry tests.stage_f_v023_checks.RetainedCeiling.test_retry_drops_inner_ceiling_after_joint_referral assertion
+264 displaced verified claimant loses protection tests.stage_f_v023_checks.RetainedCeiling.test_verified_displacement_without_idle_still_protected assertion
+265 inherited ceiling spreads through a mixed order tests.stage_f_v023_checks.RetainedCeiling.test_lower_ceiling_does_not_spread_through_a_mixed_order assertion

@@ -1,0 +1,30 @@
+test_each_finding_can_be_reproduced_from_its_record (tests.stage_f_v021_checks.Consequences.test_each_finding_can_be_reproduced_from_its_record) ... ok
+test_findings_in_random_trees_reproduce_by_a_separate_route (tests.stage_f_v021_checks.Consequences.test_findings_in_random_trees_reproduce_by_a_separate_route) ... ok
+test_ledger_keeps_three_separate_records (tests.stage_f_v021_checks.Consequences.test_ledger_keeps_three_separate_records) ... ok
+test_mitigating_order_stays_eligible (tests.stage_f_v021_checks.Consequences.test_mitigating_order_stays_eligible) ... ok
+test_physical_accounting_is_unchanged (tests.stage_f_v021_checks.Consequences.test_physical_accounting_is_unchanged) ... ok
+test_referral_interactions_count (tests.stage_f_v021_checks.Consequences.test_referral_interactions_count) ... ok
+test_section_1_overlap_still_bars_without_a_causal_finding (tests.stage_f_v021_checks.Consequences.test_section_1_overlap_still_bars_without_a_causal_finding) ... ok
+test_limit_never_presumes_independence (tests.stage_f_v021_checks.Overflow.test_limit_never_presumes_independence) ... ok
+test_pilot_limit_is_twelve (tests.stage_f_v021_checks.Overflow.test_pilot_limit_is_twelve) ... ok
+test_exhaustion_authorizes_nobody_and_the_automatic_division_returns (tests.stage_f_v021_checks.PanelExhaustion.test_exhaustion_authorizes_nobody_and_the_automatic_division_returns) ... ok
+test_unknown_case_and_roster_of_outsiders (tests.stage_f_v021_checks.PanelExhaustion.test_unknown_case_and_roster_of_outsiders) ... ok
+test_all_three_orders (tests.stage_f_v021_checks.RulingTable.test_all_three_orders) ... ok
+test_child_and_root_hold_charged_to_m (tests.stage_f_v021_checks.RulingTable.test_child_and_root_hold_charged_to_m) ... ok
+test_independent_replacement_panel_may_review (tests.stage_f_v021_checks.RulingTable.test_independent_replacement_panel_may_review) ... ok
+test_two_sufficient_orders_are_both_barred (tests.stage_f_v021_checks.RulingTable.test_two_sufficient_orders_are_both_barred) ... ok
+test_unrelated_sibling_order_stays_eligible (tests.stage_f_v021_checks.RulingTable.test_unrelated_sibling_order_stays_eligible) ... ok
+test_zero_debit_gives_no_exemption (tests.stage_f_v021_checks.RulingTable.test_zero_debit_gives_no_exemption) ... ok
+test_conversion_into_withholding_counts (tests.stage_f_v021_checks.SubsetTest.test_conversion_into_withholding_counts) ... ok
+test_increase_counts (tests.stage_f_v021_checks.SubsetTest.test_increase_counts) ... ok
+test_jointly_necessary_orders (tests.stage_f_v021_checks.SubsetTest.test_jointly_necessary_orders) ... ok
+test_naming_and_filing_order_do_not_matter (tests.stage_f_v021_checks.SubsetTest.test_naming_and_filing_order_do_not_matter) ... ok
+test_no_order_is_left_out_as_unrelated (tests.stage_f_v021_checks.SubsetTest.test_no_order_is_left_out_as_unrelated) ... ok
+test_one_at_a_time_would_miss_two_sufficient_orders (tests.stage_f_v021_checks.SubsetTest.test_one_at_a_time_would_miss_two_sufficient_orders) ... ok
+test_order_that_only_reduces_the_cut_stays_eligible (tests.stage_f_v021_checks.SubsetTest.test_order_that_only_reduces_the_cut_stays_eligible) ... ok
+test_order_with_no_effect_stays_eligible (tests.stage_f_v021_checks.SubsetTest.test_order_with_no_effect_stays_eligible) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 12.357s
+
+OK

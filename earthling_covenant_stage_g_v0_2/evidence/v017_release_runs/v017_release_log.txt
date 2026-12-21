@@ -1,0 +1,155 @@
+test_authorized_reserve_covers_gap (__main__.Funding.test_authorized_reserve_covers_gap) ... ok
+test_ordinary_no_negative_refill (__main__.Funding.test_ordinary_no_negative_refill) ... 
+  test_ordinary_no_negative_refill (__main__.Funding.test_ordinary_no_negative_refill) (seq='AB') ... ERROR
+  test_ordinary_no_negative_refill (__main__.Funding.test_ordinary_no_negative_refill) (seq='BA') ... ERROR
+test_short_no_overdraft (__main__.Funding.test_short_no_overdraft) ... 
+  test_short_no_overdraft (__main__.Funding.test_short_no_overdraft) (seq='AB') ... FAIL
+  test_short_no_overdraft (__main__.Funding.test_short_no_overdraft) (seq='BA') ... FAIL
+test_single_order_controls (__main__.Funding.test_single_order_controls) ... ok
+test_compatible_orders_under_parent (__main__.Scope.test_compatible_orders_under_parent) ... ok
+test_independent_raise_removes_old_limit (__main__.Scope.test_independent_raise_removes_old_limit) ... ok
+test_nested_below_lower_limit (__main__.Scope.test_nested_below_lower_limit) ... FAIL
+test_nested_limit_reached (__main__.Scope.test_nested_limit_reached) ... 
+  test_nested_limit_reached (__main__.Scope.test_nested_limit_reached) (reverse=False) ... FAIL
+  test_nested_limit_reached (__main__.Scope.test_nested_limit_reached) (reverse=True) ... FAIL
+test_ordinary_parent_alone_redistributes (__main__.Scope.test_ordinary_parent_alone_redistributes) ... ok
+test_parent_cannot_hide_mixed_siblings (__main__.Scope.test_parent_cannot_hide_mixed_siblings) ... ok
+
+======================================================================
+ERROR: test_ordinary_no_negative_refill (__main__.Funding.test_ordinary_no_negative_refill) (seq='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_boundaries.py", line 187, in test_ordinary_no_negative_refill
+    self.verify(False,0,seq,(1,1,3),0,(False,False),set('AB'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/test_v018_boundaries.py", line 163, in verify
+    r, referrals = supply(short, reserve, seq)
+                   ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/test_v018_boundaries.py", line 117, in supply
+    report = checked(t,2,x)
+  File "<tests>/test_v018_boundaries.py", line 91, in checked
+    report = t.run_round(rnd, data)
+  File "<release>/stage_f/coupling.py", line 1028, in run_round
+    prepared = self._prepare(round_num, inputs, txn, digest)
+  File "<release>/stage_f/coupling.py", line 1398, in _prepare
+    flow = settle(eco[i], plans[i], p_used, other, made, refill[i], Fraction(x[i].shock), extra, f)
+  File "<release>/stage_f/supply.py", line 231, in settle
+    closing, step = apply_ecological_step(eco, used, draw, deposit + refill, shock)
+                    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<release>/stage_e/ecology.py", line 144, in apply_ecological_step
+    raise ValueError("consumption, draw, and deposit must be non-negative")
+ValueError: consumption, draw, and deposit must be non-negative
+
+======================================================================
+ERROR: test_ordinary_no_negative_refill (__main__.Funding.test_ordinary_no_negative_refill) (seq='BA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_boundaries.py", line 187, in test_ordinary_no_negative_refill
+    self.verify(False,0,seq,(1,1,3),0,(False,False),set('AB'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/test_v018_boundaries.py", line 163, in verify
+    r, referrals = supply(short, reserve, seq)
+                   ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/test_v018_boundaries.py", line 117, in supply
+    report = checked(t,2,x)
+  File "<tests>/test_v018_boundaries.py", line 91, in checked
+    report = t.run_round(rnd, data)
+  File "<release>/stage_f/coupling.py", line 1028, in run_round
+    prepared = self._prepare(round_num, inputs, txn, digest)
+  File "<release>/stage_f/coupling.py", line 1398, in _prepare
+    flow = settle(eco[i], plans[i], p_used, other, made, refill[i], Fraction(x[i].shock), extra, f)
+  File "<release>/stage_f/supply.py", line 231, in settle
+    closing, step = apply_ecological_step(eco, used, draw, deposit + refill, shock)
+                    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<release>/stage_e/ecology.py", line 144, in apply_ecological_step
+    raise ValueError("consumption, draw, and deposit must be non-negative")
+ValueError: consumption, draw, and deposit must be non-negative
+
+======================================================================
+FAIL: test_short_no_overdraft (__main__.Funding.test_short_no_overdraft) (seq='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_boundaries.py", line 192, in test_short_no_overdraft
+    self.verify(True,0,seq,(1,1,3),0,(False,False),set('AB'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/test_v018_boundaries.py", line 166, in verify
+    self.assertLessEqual(f.preservation_paid, f.plan.preservation_capacity)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Fraction(8, 1) not less than or equal to Fraction(15, 2)
+
+======================================================================
+FAIL: test_short_no_overdraft (__main__.Funding.test_short_no_overdraft) (seq='BA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_boundaries.py", line 192, in test_short_no_overdraft
+    self.verify(True,0,seq,(1,1,3),0,(False,False),set('AB'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/test_v018_boundaries.py", line 166, in verify
+    self.assertLessEqual(f.preservation_paid, f.plan.preservation_capacity)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Fraction(8, 1) not less than or equal to Fraction(15, 2)
+
+======================================================================
+FAIL: test_nested_below_lower_limit (__main__.Scope.test_nested_below_lower_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_boundaries.py", line 136, in test_nested_below_lower_limit
+    self.assertEqual((paid,after,applied),(first,F(4,5),(True,True)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ((Fraction(1, 2), Fraction(1, 2)), Fraction(2, 5), (False, False)) != ((Fraction(3, 5), Fraction(0, 1)), Fraction(4, 5), (True, True))
+
+First differing element 0:
+(Fraction(1, 2), Fraction(1, 2))
+(Fraction(3, 5), Fraction(0, 1))
+
+- ((Fraction(1, 2), Fraction(1, 2)), Fraction(2, 5), (False, False))
+?            ^  ^             ---             ^       ^^^^   ^^^^
+
++ ((Fraction(3, 5), Fraction(0, 1)), Fraction(4, 5), (True, True))
+?            ^  ^            +++              ^       ^^^   ^^^
+
+
+======================================================================
+FAIL: test_nested_limit_reached (__main__.Scope.test_nested_limit_reached) (reverse=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_boundaries.py", line 131, in test_nested_limit_reached
+    self.assertEqual((paid,after), ((F(1,2),F(1,2)),used))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5)) != ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5))
+
+First differing element 0:
+(Fraction(2, 5), Fraction(0, 1))
+(Fraction(1, 2), Fraction(1, 2))
+
+- ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5))
+?             ---            ^  ^             ^
+
++ ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5))
+?            +++             ^  ^             ^
+
+
+======================================================================
+FAIL: test_nested_limit_reached (__main__.Scope.test_nested_limit_reached) (reverse=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_v018_boundaries.py", line 131, in test_nested_limit_reached
+    self.assertEqual((paid,after), ((F(1,2),F(1,2)),used))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5)) != ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5))
+
+First differing element 0:
+(Fraction(2, 5), Fraction(0, 1))
+(Fraction(1, 2), Fraction(1, 2))
+
+- ((Fraction(2, 5), Fraction(0, 1)), Fraction(6, 5))
+?             ---            ^  ^             ^
+
++ ((Fraction(1, 2), Fraction(1, 2)), Fraction(3, 5))
+?            +++             ^  ^             ^
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.191s
+
+FAILED (failures=5, errors=2)

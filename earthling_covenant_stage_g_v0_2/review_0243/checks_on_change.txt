@@ -1,0 +1,15 @@
+Checks on a copy of v0.24.2 with only defer_remainder.diff applied (19 December 2026)
+
+Five suites (authority, independence, governance, interactions, adversarial): Ran 496 tests in 165.3s, OK
+Acceptance and switch audit: 24 cases, 37 faults caught by the intended check, 37 neutralized passes, 0 unused switches
+check_release.py: stops at "Digest mismatch for stage_f/orders.py" (expected: the shipped SHA256SUMS.txt still lists v0.24.2's orders.py; the release must regenerate the manifest)
+Shipped ruling tests (test_v0241_ruling, test_group_guard, test_peer_cases, test_amendment6, test_effective_limits, test_v0242_scope): 35 run, 2 fail, as listed in README item 3
+check_amendment6_mutations.py: crashes on the "omit rest fallback" edit (the text it edits is gone), as listed in README item 4
+check_r2_mutations.py: every r2 mutation still caught
+test_v0243_remainder.py: 5/5 pass (on unmodified v0.24.2: 2 fail, both C11)
+Reviewer cases C1-C10, C6b, C4b: final applied sets identical to v0.24.2
+dump_solver2 seed 2412, 4,000 settlements: identical to v0.24.2
+solver_properties.py 4000 2412: 0 violations
+eff_ceiling_props.py 5000 2412: 4,297 settlements, 0 breaches
+check_variable_limits.py 4000 7: PASS
+Not run: the 269-edit mutation sweep, historical replays, ecology

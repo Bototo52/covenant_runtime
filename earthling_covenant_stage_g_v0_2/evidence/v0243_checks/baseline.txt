@@ -1,0 +1,30 @@
+test_C10b_zero_debit_disagreement_found_on_resettlement (test_v0243_remainder.RemainderWaits.test_C10b_zero_debit_disagreement_found_on_resettlement) ... ok
+test_C11_first_decision_refers_only_the_disagreement (test_v0243_remainder.RemainderWaits.test_C11_first_decision_refers_only_the_disagreement) ... FAIL
+test_C11_remainder_waits_for_resettlement (test_v0243_remainder.RemainderWaits.test_C11_remainder_waits_for_resettlement) ... FAIL
+test_C12_positive_order_present_no_zero_debit_disagreement (test_v0243_remainder.RemainderWaits.test_C12_positive_order_present_no_zero_debit_disagreement) ... ok
+test_C13_second_settle_on_one_solver_matches_C1 (test_v0243_remainder.RemainderWaits.test_C13_second_settle_on_one_solver_matches_C1) ... ok
+
+======================================================================
+FAIL: test_C11_first_decision_refers_only_the_disagreement (test_v0243_remainder.RemainderWaits.test_C11_first_decision_refers_only_the_disagreement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_v0243_remainder.py", line 75, in test_C11_first_decision_refers_only_the_disagreement
+    self.assertEqual(seen[0], {'w', 'x', 'y'})
+AssertionError: Items in the first set but not the second:
+'c'
+'c2'
+
+======================================================================
+FAIL: test_C11_remainder_waits_for_resettlement (test_v0243_remainder.RemainderWaits.test_C11_remainder_waits_for_resettlement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_v0243_remainder.py", line 66, in test_C11_remainder_waits_for_resettlement
+    self.assertEqual(dict(r.applied), {'c': 'A', 'c2': 'A2'})
+AssertionError: {} != {'c': 'A', 'c2': 'A2'}
+- {}
++ {'c': 'A', 'c2': 'A2'}
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.010s
+
+FAILED (failures=2)

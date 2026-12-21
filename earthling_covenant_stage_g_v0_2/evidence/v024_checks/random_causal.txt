@@ -1,0 +1,1 @@
+trees with a causal finding that failed a check: 0 of 3000 {'cases': 4551, 'cases with earlier rounds also waiting': 322, 'contributing': 6223, 'findings': 5585, 'found only by a smaller subset': 633, 'orders examined': 8242, 'witnesses': 6223}

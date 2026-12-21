@@ -1,0 +1,10 @@
+winter-order [(Fraction(21, 1), Fraction(3, 5), Fraction(2, 5), {'winter-order': Fraction(2, 5)}), (Fraction(21, 1), Fraction(3, 5), Fraction(2, 5), {'winter-order': Fraction(4, 5)})]
+loss:winter [(Fraction(21, 1), Fraction(3, 5), Fraction(2, 5), {'loss:winter': Fraction(2, 5)}), (Fraction(21, 1), Fraction(3, 5), Fraction(2, 5), {'loss:winter': Fraction(4, 5)})]
+
+test_control (__main__.OrderAccounting) ... ok
+test_order_label_does_not_change_deliveries (__main__.OrderAccounting) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.069s
+
+OK

@@ -1,0 +1,5 @@
+Control matched
+Loop grid matched
+Low stock trace matched
+High stock trace matched
+The matches reproduce the reported behavior, including failures. This is a v0.16 reconstruction.

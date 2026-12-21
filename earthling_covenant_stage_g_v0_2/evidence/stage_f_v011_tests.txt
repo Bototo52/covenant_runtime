@@ -1,0 +1,171 @@
+test_late_independent_supplement (__main__.Attestor.test_late_independent_supplement) ... ok
+test_late_supplement_by_amending_alternate (__main__.Attestor.test_late_supplement_by_amending_alternate) ... ERROR
+test_late_supplement_by_amending_voter (__main__.Attestor.test_late_supplement_by_amending_voter) ... ERROR
+test_supplement_first_blocks_amendment (__main__.Attestor.test_supplement_first_blocks_amendment) ... ok
+test_alternate_seat (__main__.Ceiling.test_alternate_seat) ... ERROR
+test_approval_panel_then_raise (__main__.Ceiling.test_approval_panel_then_raise) ... ERROR
+test_dissenting_seat (__main__.Ceiling.test_dissenting_seat) ... ERROR
+test_independent_authority (__main__.Ceiling.test_independent_authority) ... ok
+test_no_new_authority (__main__.Ceiling.test_no_new_authority) ... ok
+test_overlap_only_when_effective (__main__.Ceiling.test_overlap_only_when_effective) ... ERROR
+test_raise_then_approval_panel (__main__.Ceiling.test_raise_then_approval_panel) ... ERROR
+test_superseded_future_overlap_has_no_effect (__main__.Ceiling.test_superseded_future_overlap_has_no_effect) ... ERROR
+test_approval_attestor_becomes_sponsor (__main__.CurrentStake.test_approval_attestor_becomes_sponsor) ... ok
+test_approver_becomes_loss_holon_sponsor (__main__.CurrentStake.test_approver_becomes_loss_holon_sponsor) ... ok
+test_new_independent_sponsor (__main__.CurrentStake.test_new_independent_sponsor) ... ok
+test_order_first_applies_after_stake_already_on_record (__main__.CurrentStake.test_order_first_applies_after_stake_already_on_record) ... ok
+test_ordinary_order_member_now_a_sponsor (__main__.CurrentStake.test_ordinary_order_member_now_a_sponsor) ... ok
+test_second_panel_member_becomes_sponsor (__main__.CurrentStake.test_second_panel_member_becomes_sponsor) ... ok
+test_sponsor_is_approver_in_same_round (__main__.CurrentStake.test_sponsor_is_approver_in_same_round) ... ok
+test_brand_new_document_counts (__main__.Evidence.test_brand_new_document_counts) ... ok
+test_new_pair_after_approval (__main__.Evidence.test_new_pair_after_approval) ... ok
+test_new_pair_changes_checkpoint (__main__.Evidence.test_new_pair_changes_checkpoint) ... ok
+test_other_new_pair_before_approval (__main__.Evidence.test_other_new_pair_before_approval) ... ok
+test_seen_pair_is_idempotent (__main__.Evidence.test_seen_pair_is_idempotent) ... ok
+
+======================================================================
+ERROR: test_late_supplement_by_amending_alternate (__main__.Attestor.test_late_supplement_by_amending_alternate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 76, in test_late_supplement_by_amending_alternate
+    self.assertEqual(self.late('attestor',panel),AUTO)
+                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 70, in late
+    t.attach_loss_evidence('winter','d2',source,True,REG,ALL)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 692, in attach_loss_evidence
+    self.losses[loss_id] = self._with_evidence(self.losses[loss_id], evidence_digest, attested_by, independent,
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                               votes, authorized)
+                                               ^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 706, in _with_evidence
+    raise PermissionError("nobody who has judged this loss may also vouch for it")
+PermissionError: nobody who has judged this loss may also vouch for it
+
+======================================================================
+ERROR: test_late_supplement_by_amending_voter (__main__.Attestor.test_late_supplement_by_amending_voter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 73, in test_late_supplement_by_amending_voter
+    self.assertEqual(self.late('P9'),AUTO)
+                     ~~~~~~~~~^^^^^^
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 70, in late
+    t.attach_loss_evidence('winter','d2',source,True,REG,ALL)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 692, in attach_loss_evidence
+    self.losses[loss_id] = self._with_evidence(self.losses[loss_id], evidence_digest, attested_by, independent,
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                               votes, authorized)
+                                               ^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 706, in _with_evidence
+    raise PermissionError("nobody who has judged this loss may also vouch for it")
+PermissionError: nobody who has judged this loss may also vouch for it
+
+======================================================================
+ERROR: test_alternate_seat (__main__.Ceiling.test_alternate_seat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 25, in test_alternate_seat
+    self.assertEqual(ceiling(APPROVAL_VOTES,role='alternate')[0],PAUSE)
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "evidence/independent_review_v0_12/original_checks/boundaries.py", line 29, in ceiling
+    raise_cap()
+    ~~~~~~~~~^^
+  File "evidence/independent_review_v0_12/original_checks/boundaries.py", line 21, in raise_cap
+    t.amend_loss_ceiling('winter',CAP,"revised loss",votes,ALL,start)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 747, in amend_loss_ceiling
+    voters = self._authorize_node(rec.jurisdiction, votes, authorized, self._loss_bar(rec) | approvers)
+  File "stage_f/coupling.py", line 595, in _authorize_node
+    raise PermissionError("a prohibited member or alternate is seated on the panel")
+PermissionError: a prohibited member or alternate is seated on the panel
+
+======================================================================
+ERROR: test_approval_panel_then_raise (__main__.Ceiling.test_approval_panel_then_raise)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 19, in test_approval_panel_then_raise
+    self.assertEqual(ceiling(APPROVAL_VOTES,'after')[0],PAUSE)
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "evidence/independent_review_v0_12/original_checks/boundaries.py", line 29, in ceiling
+    raise_cap()
+    ~~~~~~~~~^^
+  File "evidence/independent_review_v0_12/original_checks/boundaries.py", line 21, in raise_cap
+    t.amend_loss_ceiling('winter',CAP,"revised loss",votes,ALL,start)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 747, in amend_loss_ceiling
+    voters = self._authorize_node(rec.jurisdiction, votes, authorized, self._loss_bar(rec) | approvers)
+  File "stage_f/coupling.py", line 595, in _authorize_node
+    raise PermissionError("a prohibited member or alternate is seated on the panel")
+PermissionError: a prohibited member or alternate is seated on the panel
+
+======================================================================
+ERROR: test_dissenting_seat (__main__.Ceiling.test_dissenting_seat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 23, in test_dissenting_seat
+    self.assertEqual(ceiling(APPROVAL_VOTES,role='no')[0],PAUSE)
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "evidence/independent_review_v0_12/original_checks/boundaries.py", line 29, in ceiling
+    raise_cap()
+    ~~~~~~~~~^^
+  File "evidence/independent_review_v0_12/original_checks/boundaries.py", line 21, in raise_cap
+    t.amend_loss_ceiling('winter',CAP,"revised loss",votes,ALL,start)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 747, in amend_loss_ceiling
+    voters = self._authorize_node(rec.jurisdiction, votes, authorized, self._loss_bar(rec) | approvers)
+  File "stage_f/coupling.py", line 595, in _authorize_node
+    raise PermissionError("a prohibited member or alternate is seated on the panel")
+PermissionError: a prohibited member or alternate is seated on the panel
+
+======================================================================
+ERROR: test_overlap_only_when_effective (__main__.Ceiling.test_overlap_only_when_effective)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 30, in test_overlap_only_when_effective
+    t.amend_loss_ceiling('winter',F(2),'revised loss',APPROVAL_VOTES,ALL,3)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 747, in amend_loss_ceiling
+    voters = self._authorize_node(rec.jurisdiction, votes, authorized, self._loss_bar(rec) | approvers)
+  File "stage_f/coupling.py", line 595, in _authorize_node
+    raise PermissionError("a prohibited member or alternate is seated on the panel")
+PermissionError: a prohibited member or alternate is seated on the panel
+
+======================================================================
+ERROR: test_raise_then_approval_panel (__main__.Ceiling.test_raise_then_approval_panel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 21, in test_raise_then_approval_panel
+    self.assertEqual(ceiling(APPROVAL_VOTES,'before')[0],PAUSE)
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "evidence/independent_review_v0_12/original_checks/boundaries.py", line 24, in ceiling
+    approve(t)
+    ~~~~~~~^^^
+  File "authority_cases.py", line 24, in approve
+    return t.approve_effect('winter','B',{('B','b'):AMT},'minimum necessary cut','clinic',True,
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            votes,MEMBERS,2,9)
+                            ^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 800, in approve_effect
+    voters = self._authorize_node(jurisdiction, votes, authorized, self._loss_bar(rec) | {source, *rec.seats})
+  File "stage_f/coupling.py", line 595, in _authorize_node
+    raise PermissionError("a prohibited member or alternate is seated on the panel")
+PermissionError: a prohibited member or alternate is seated on the panel
+
+======================================================================
+ERROR: test_superseded_future_overlap_has_no_effect (__main__.Ceiling.test_superseded_future_overlap_has_no_effect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "evidence/independent_review_v0_12/original_checks/test_v011.py", line 39, in test_superseded_future_overlap_has_no_effect
+    t.amend_loss_ceiling('winter',F(2),'superseded',APPROVAL_VOTES,ALL,3)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "stage_f/coupling.py", line 747, in amend_loss_ceiling
+    voters = self._authorize_node(rec.jurisdiction, votes, authorized, self._loss_bar(rec) | approvers)
+  File "stage_f/coupling.py", line 595, in _authorize_node
+    raise PermissionError("a prohibited member or alternate is seated on the panel")
+PermissionError: a prohibited member or alternate is seated on the panel
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.457s
+
+FAILED (errors=8)

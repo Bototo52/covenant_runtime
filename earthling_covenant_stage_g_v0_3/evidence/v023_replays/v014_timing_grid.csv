@@ -1,0 +1,161 @@
+scenario,inputs,expected,observed
+withdrawn,"('withdrawn', 3, 4, Fraction(1, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 4, Fraction(1, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 4, Fraction(1, 5), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 4, Fraction(1, 5), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 4, Fraction(3, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 4, Fraction(3, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 5, Fraction(1, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 5, Fraction(1, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 5, Fraction(1, 5), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 5, Fraction(1, 5), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 5, Fraction(3, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 5, Fraction(3, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 6, Fraction(1, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 6, Fraction(1, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 6, Fraction(1, 5), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 6, Fraction(1, 5), True)",1/2,1/2
+withdrawn,"('withdrawn', 3, 6, Fraction(3, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 3, 6, Fraction(3, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 4, Fraction(1, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 4, Fraction(1, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 4, Fraction(1, 5), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 4, Fraction(1, 5), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 4, Fraction(3, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 4, Fraction(3, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 5, Fraction(1, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 5, Fraction(1, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 5, Fraction(1, 5), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 5, Fraction(1, 5), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 5, Fraction(3, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 5, Fraction(3, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 6, Fraction(1, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 6, Fraction(1, 10), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 6, Fraction(1, 5), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 6, Fraction(1, 5), True)",1/2,1/2
+withdrawn,"('withdrawn', 4, 6, Fraction(3, 10), False)",1/2,1/2
+withdrawn,"('withdrawn', 4, 6, Fraction(3, 10), True)",1/2,1/2
+lapsed,"('lapsed', 3, 4, Fraction(1, 10), False)",1/2,1/2
+lapsed,"('lapsed', 3, 4, Fraction(1, 10), True)",1/2,1/2
+lapsed,"('lapsed', 3, 4, Fraction(1, 5), False)",1/2,1/2
+lapsed,"('lapsed', 3, 4, Fraction(1, 5), True)",1/2,1/2
+lapsed,"('lapsed', 3, 4, Fraction(3, 10), False)",1/2,1/2
+lapsed,"('lapsed', 3, 4, Fraction(3, 10), True)",1/2,1/2
+lapsed,"('lapsed', 3, 5, Fraction(1, 10), False)",1/2,1/2
+lapsed,"('lapsed', 3, 5, Fraction(1, 10), True)",1/2,1/2
+lapsed,"('lapsed', 3, 5, Fraction(1, 5), False)",1/2,1/2
+lapsed,"('lapsed', 3, 5, Fraction(1, 5), True)",1/2,1/2
+lapsed,"('lapsed', 3, 5, Fraction(3, 10), False)",1/2,1/2
+lapsed,"('lapsed', 3, 5, Fraction(3, 10), True)",1/2,1/2
+lapsed,"('lapsed', 3, 6, Fraction(1, 10), False)",1/2,1/2
+lapsed,"('lapsed', 3, 6, Fraction(1, 10), True)",1/2,1/2
+lapsed,"('lapsed', 3, 6, Fraction(1, 5), False)",1/2,1/2
+lapsed,"('lapsed', 3, 6, Fraction(1, 5), True)",1/2,1/2
+lapsed,"('lapsed', 3, 6, Fraction(3, 10), False)",1/2,1/2
+lapsed,"('lapsed', 3, 6, Fraction(3, 10), True)",1/2,1/2
+lapsed,"('lapsed', 4, 4, Fraction(1, 10), False)",1/2,1/2
+lapsed,"('lapsed', 4, 4, Fraction(1, 10), True)",1/2,1/2
+lapsed,"('lapsed', 4, 4, Fraction(1, 5), False)",1/2,1/2
+lapsed,"('lapsed', 4, 4, Fraction(1, 5), True)",1/2,1/2
+lapsed,"('lapsed', 4, 4, Fraction(3, 10), False)",1/2,1/2
+lapsed,"('lapsed', 4, 4, Fraction(3, 10), True)",1/2,1/2
+lapsed,"('lapsed', 4, 5, Fraction(1, 10), False)",1/2,1/2
+lapsed,"('lapsed', 4, 5, Fraction(1, 10), True)",1/2,1/2
+lapsed,"('lapsed', 4, 5, Fraction(1, 5), False)",1/2,1/2
+lapsed,"('lapsed', 4, 5, Fraction(1, 5), True)",1/2,1/2
+lapsed,"('lapsed', 4, 5, Fraction(3, 10), False)",1/2,1/2
+lapsed,"('lapsed', 4, 5, Fraction(3, 10), True)",1/2,1/2
+lapsed,"('lapsed', 4, 6, Fraction(1, 10), False)",1/2,1/2
+lapsed,"('lapsed', 4, 6, Fraction(1, 10), True)",1/2,1/2
+lapsed,"('lapsed', 4, 6, Fraction(1, 5), False)",1/2,1/2
+lapsed,"('lapsed', 4, 6, Fraction(1, 5), True)",1/2,1/2
+lapsed,"('lapsed', 4, 6, Fraction(3, 10), False)",1/2,1/2
+lapsed,"('lapsed', 4, 6, Fraction(3, 10), True)",1/2,1/2
+referral,"('A', 'yes', 'S', False)",refused,refused
+referral,"('A', 'yes', 'S', True)",refused,refused
+referral,"('A', 'yes', 'T', False)",closed,closed
+referral,"('A', 'yes', 'T', True)",closed,closed
+referral,"('A', 'dissent', 'S', False)",refused,refused
+referral,"('A', 'dissent', 'S', True)",refused,refused
+referral,"('A', 'dissent', 'T', False)",closed,closed
+referral,"('A', 'dissent', 'T', True)",closed,closed
+referral,"('A', 'alternate', 'S', False)",refused,refused
+referral,"('A', 'alternate', 'S', True)",refused,refused
+referral,"('A', 'alternate', 'T', False)",closed,closed
+referral,"('A', 'alternate', 'T', True)",closed,closed
+referral,"('B', 'yes', 'S', False)",refused,refused
+referral,"('B', 'yes', 'S', True)",refused,refused
+referral,"('B', 'yes', 'T', False)",closed,closed
+referral,"('B', 'yes', 'T', True)",closed,closed
+referral,"('B', 'dissent', 'S', False)",refused,refused
+referral,"('B', 'dissent', 'S', True)",refused,refused
+referral,"('B', 'dissent', 'T', False)",closed,closed
+referral,"('B', 'dissent', 'T', True)",closed,closed
+referral,"('B', 'alternate', 'S', False)",refused,refused
+referral,"('B', 'alternate', 'S', True)",refused,refused
+referral,"('B', 'alternate', 'T', False)",closed,closed
+referral,"('B', 'alternate', 'T', True)",closed,closed
+ordinary clock,0,100000,100000
+exception clock,0,110000,110000
+ordinary clock,2,110000,110000
+exception clock,2,111000,111000
+ordinary clock,4,101000,101000
+exception clock,4,111100,111100
+ordinary clock,6,111000,111000
+exception clock,6,111100,111100
+ordinary clock,8,100100,100100
+exception clock,8,110110,110110
+ordinary clock,10,110100,110100
+exception clock,10,111110,111110
+ordinary clock,12,101100,101100
+exception clock,12,111110,111110
+ordinary clock,14,111100,111100
+exception clock,14,111110,111110
+ordinary clock,16,100010,100010
+exception clock,16,110011,110011
+ordinary clock,18,110010,110010
+exception clock,18,111011,111011
+ordinary clock,20,101010,101010
+exception clock,20,111111,111111
+ordinary clock,22,111010,111010
+exception clock,22,111111,111111
+ordinary clock,24,100110,100110
+exception clock,24,110111,110111
+ordinary clock,26,110110,110110
+exception clock,26,111111,111111
+ordinary clock,28,101110,101110
+exception clock,28,111111,111111
+ordinary clock,30,111110,111110
+exception clock,30,111111,111111
+ordinary clock,32,100001,100001
+exception clock,32,110001,110001
+ordinary clock,34,110001,110001
+exception clock,34,111001,111001
+ordinary clock,36,101001,101001
+exception clock,36,111101,111101
+ordinary clock,38,111001,111001
+exception clock,38,111101,111101
+ordinary clock,40,100101,100101
+exception clock,40,110111,110111
+ordinary clock,42,110101,110101
+exception clock,42,111111,111111
+ordinary clock,44,101101,101101
+exception clock,44,111111,111111
+ordinary clock,46,111101,111101
+exception clock,46,111111,111111
+ordinary clock,48,100011,100011
+exception clock,48,110011,110011
+ordinary clock,50,110011,110011
+exception clock,50,111011,111011
+ordinary clock,52,101011,101011
+exception clock,52,111111,111111
+ordinary clock,54,111011,111011
+exception clock,54,111111,111111
+ordinary clock,56,100111,100111
+exception clock,56,110111,110111
+ordinary clock,58,110111,110111
+exception clock,58,111111,111111
+ordinary clock,60,101111,101111
+exception clock,60,111111,111111
+ordinary clock,62,111111,111111
+exception clock,62,111111,111111

@@ -1,0 +1,21 @@
+registered holds ['2/5', '2/5', '0'] physical total 4/5 winter account 4/5
+known holds ['2/5', '2/5', '0'] physical total 4/5 winter account 4/5
+missing holds ['0', '0', '0'] physical total 0 winter account 0
+missing_after holds ['2/5', '2/5', '0'] physical total 4/5 winter account 4/5
+unknown_after holds ['2/5', '2/5', '0'] physical total 4/5 winter account 4/5
+late_registration holds ['0', '0', '2/5'] physical total 2/5 winter account 2/5
+control holds in rounds 2, 3 and total ['2/5', '0', '2/5']
+current holds in rounds 2, 3 and total ['2/5', '2/5', '4/5']
+future holds in rounds 2, 3 and total ['2/5', '0', '2/5']
+past refused: an amendment can only change rounds still to come
+shortened: last round, round 4 hold and total ['3', '0', '4/5']
+root order False (A, B) and usage ((Fraction(1, 2), Fraction(1, 2)), Fraction(0, 1))
+root order True (A, B) and usage ((Fraction(1, 2), Fraction(1, 2)), Fraction(0, 1))
+attested by lab doc 'd2' via order False ('accepted', ('d1', 'd2'), Fraction(0, 1))
+attested by lab doc 'd2' via order True ('accepted', ('d1', 'd2'), Fraction(2, 5))
+attested by P3 doc 'd2' via order False ('PermissionError', ('d1',), Fraction(0, 1))
+attested by P3 doc 'd2' via order True ('PermissionError', ('d1',), Fraction(0, 1))
+attested by lab doc '' via order False ('ValueError', ('d1',), Fraction(0, 1))
+attested by lab doc '' via order True ('ValueError', ('d1',), Fraction(0, 1))
+B order False (A, B) and usage ((Fraction(1, 1), Fraction(1, 1)), Fraction(0, 1))
+B order True (A, B) and usage ((Fraction(1, 1), Fraction(3, 5)), Fraction(2, 5))

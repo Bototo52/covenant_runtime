@@ -1,0 +1,25 @@
+test_both_after_independent_review (__main__.JointDeadline) ... ok
+test_inner_alone_restores_b (__main__.JointDeadline) ... ok
+test_joint_outcome_cannot_repeat_exact_overdue_cut (__main__.JointDeadline) ... ok
+test_joint_outcome_when_only_b_ever_needed_review (__main__.JointDeadline) ... ok
+test_new_pair_with_no_prior_cut (__main__.JointDeadline) ... ok
+test_ordinary_reference (__main__.JointDeadline) ... ok
+test_root_alone_restores_b (__main__.JointDeadline) ... ok
+test_independent_people_can_close (__main__.ReferralStakes) ... ok
+test_initial_and_current_sponsors_excluded (__main__.ReferralStakes) ... ok
+test_no_stake_during_application (__main__.ReferralStakes) ... ok
+test_same_reason_needs_only_one_completed_review (__main__.ReferralStakes) ... ok
+test_temporary_loss_holon_sponsor_cannot_close (__main__.ReferralStakes) ... ok
+test_temporary_order_holon_sponsor_cannot_close (__main__.ReferralStakes) ... ok
+test_temporary_sponsor_as_alternate (__main__.ReferralStakes) ... ok
+test_temporary_sponsor_as_dissenter (__main__.ReferralStakes) ... ok
+test_independently_reviewed_replacement (__main__.ShortageContinuity) ... ok
+test_no_reclassification (__main__.ShortageContinuity) ... ok
+test_previous_order_alone_cannot_cross_case_boundary (__main__.ShortageContinuity) ... ok
+test_standing_becomes_temporary (__main__.ShortageContinuity) ... ok
+test_temporary_becomes_standing (__main__.ShortageContinuity) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.692s
+
+OK

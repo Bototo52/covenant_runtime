@@ -1,0 +1,15 @@
+test_authorized_reserve_covers_gap (__main__.Funding.test_authorized_reserve_covers_gap) ... ok
+test_ordinary_no_negative_refill (__main__.Funding.test_ordinary_no_negative_refill) ... ok
+test_short_no_overdraft (__main__.Funding.test_short_no_overdraft) ... ok
+test_single_order_controls (__main__.Funding.test_single_order_controls) ... ok
+test_compatible_orders_under_parent (__main__.Scope.test_compatible_orders_under_parent) ... ok
+test_independent_raise_removes_old_limit (__main__.Scope.test_independent_raise_removes_old_limit) ... ok
+test_nested_below_lower_limit (__main__.Scope.test_nested_below_lower_limit) ... ok
+test_nested_limit_reached (__main__.Scope.test_nested_limit_reached) ... ok
+test_ordinary_parent_alone_redistributes (__main__.Scope.test_ordinary_parent_alone_redistributes) ... ok
+test_parent_cannot_hide_mixed_siblings (__main__.Scope.test_parent_cannot_hide_mixed_siblings) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.207s
+
+OK

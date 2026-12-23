@@ -1,0 +1,1 @@
+4000 random settlements, 0 with a violated property; {'orders': 6528, 'applied': 2933, 'refused': 3595, 'conservation checked': 3766, 'protections': 1151, 'transfers': 1261}

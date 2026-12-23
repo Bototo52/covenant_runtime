@@ -1,0 +1,40 @@
+A's exception alone
+    got ('1/2', '2/3', '2/3')
+    applied ('A',)
+    extraction {'mid': '7/6', 'root': '11/6'}
+    kept_back_A 1/6
+    loss_L 1/6
+    realloc_A ()
+    problems []
+mid's order alone
+    got ('1/2', '5/6', '2/3')
+    applied ('mid',)
+    extraction {'mid': '4/3', 'root': '2'}
+    kept_back_A 0
+    loss_L 0
+    realloc_A (('a', Fraction(1, 6), ('mid-moves',)),)
+    problems []
+A's exception + mid's order
+    got ('1/2', '5/6', '2/3')
+    applied ('A', 'mid')
+    extraction {'mid': '4/3', 'root': '2'}
+    kept_back_A 1/6
+    loss_L 1/6
+    realloc_A (('a', Fraction(1, 6), ('mid-moves',)),)
+    problems []
+A's exception + mid's order + root's exception on c
+    got ('1/2', '5/6', '1/2')
+    applied ('A', 'mid', 'root')
+    extraction {'mid': '4/3', 'root': '11/6'}
+    kept_back_A 1/6
+    loss_L 1/6
+    realloc_A (('a', Fraction(1, 6), ('mid-moves', 'root-holds-c')),)
+    problems []
+mid's order + root's exception on c
+    got ('2/3', '2/3', '2/3')
+    applied ()
+    extraction {'mid': '4/3', 'root': '2'}
+    kept_back_A 0
+    loss_L 0
+    realloc_A ()
+    problems []

@@ -1,0 +1,15 @@
+test_01_partial_plan_stops_at_floor (tests.mutation_boundaries.MutationBoundaries.test_01_partial_plan_stops_at_floor) ... ok
+test_02_no_refill_after_shortage (tests.mutation_boundaries.MutationBoundaries.test_02_no_refill_after_shortage) ... ok
+test_03_no_lower_class_when_whole_claim_does_not_fit (tests.mutation_boundaries.MutationBoundaries.test_03_no_lower_class_when_whole_claim_does_not_fit) ... ok
+test_04_smallest_viable_whole_first (tests.mutation_boundaries.MutationBoundaries.test_04_smallest_viable_whole_first) ... ok
+test_24_infeasible_order_explicitly_set_aside (tests.mutation_boundaries.MutationBoundaries.test_24_infeasible_order_explicitly_set_aside) ... ok
+test_42_order_and_loss_totals_agree (tests.mutation_boundaries.MutationBoundaries.test_42_order_and_loss_totals_agree) ... ok
+test_47_partial_path_cannot_reenter_queue_for_another_owner (tests.mutation_boundaries.MutationBoundaries.test_47_partial_path_cannot_reenter_queue_for_another_owner) ... ok
+test_48_awards_do_not_requeue_excess (tests.mutation_boundaries.MutationBoundaries.test_48_awards_do_not_requeue_excess) ... ok
+test_48_bounds_report_no_pending_excess (tests.mutation_boundaries.MutationBoundaries.test_48_bounds_report_no_pending_excess) ... ok
+test_49_equal_pending_shares (tests.mutation_boundaries.MutationBoundaries.test_49_equal_pending_shares) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.044s
+
+OK

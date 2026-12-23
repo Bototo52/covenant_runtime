@@ -1,0 +1,13 @@
+test_control_all_fit (__main__.SharedLoss) ... ok
+test_control_no_parent (__main__.SharedLoss) ... ok
+test_control_only_joint_total_reaches_limit (__main__.SharedLoss) ... ok
+test_mixed_ceilings_include_ungrouped_peer (__main__.SharedLoss) ... ok
+test_one_joint_ceiling_before_dropping_inner_orders (__main__.SharedLoss) ... ok
+test_clean_order_flow (__main__.SourceEligibility) ... ok
+test_exception_cannot_pay_surplus_at_mid (__main__.SourceEligibility) ... ok
+test_exception_cannot_pay_surplus_at_root (__main__.SourceEligibility) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.096s
+
+OK

@@ -1,0 +1,2 @@
+Hold A (transferred donor): applied = ord_root aside = None A = 1/2
+Hold C (physically withheld control): applied = None aside = ord_root: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review

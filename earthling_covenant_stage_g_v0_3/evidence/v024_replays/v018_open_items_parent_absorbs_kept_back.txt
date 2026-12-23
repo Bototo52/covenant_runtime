@@ -1,0 +1,4 @@
+no parent | no exception {'delivered': ('3/4', '3/4'), 'root_extraction': '3/2', 'kept_back_A': '0', 'loss': '0', 'applied': {'A': None, 'root': None}, 'aside': {'A': '', 'root': ''}}
+no parent | A exception {'delivered': ('1/2', '3/4'), 'root_extraction': '5/4', 'kept_back_A': '1/4', 'loss': '1/4', 'applied': {'A': 'hold', 'root': None}, 'aside': {'A': '', 'root': ''}}
+parent order | no exception {'delivered': ('1/2', '1'), 'root_extraction': '3/2', 'kept_back_A': '0', 'loss': '0', 'applied': {'A': None, 'root': 'parent'}, 'aside': {'A': '', 'root': ''}}
+parent order | A exception {'delivered': ('1/2', '1'), 'root_extraction': '3/2', 'kept_back_A': '0', 'loss': '0', 'applied': {'A': 'hold', 'root': 'parent'}, 'aside': {'A': '', 'root': ''}}

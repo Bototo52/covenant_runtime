@@ -1,0 +1,11 @@
+test_counterfactual_transfer (__main__.Controls.test_counterfactual_transfer) ... ok
+test_full_grid (__main__.Controls.test_full_grid) ... ok
+test_missing_or_repeated (__main__.Controls.test_missing_or_repeated) ... ok
+test_phantom_transfer (__main__.Controls.test_phantom_transfer) ... ok
+test_recipient_counted_twice (__main__.Controls.test_recipient_counted_twice) ... ok
+test_silently_skipped_setting (__main__.Controls.test_silently_skipped_setting) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.026s
+
+OK

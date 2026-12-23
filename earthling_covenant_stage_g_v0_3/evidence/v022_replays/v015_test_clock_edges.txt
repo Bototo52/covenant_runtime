@@ -1,0 +1,8 @@
+test_earliest_exception_cut_even_after_claimant_changes (__main__.ClockEdges.test_earliest_exception_cut_even_after_claimant_changes) ... ok
+test_overdue_reason_survives_a_second_invalidity (__main__.ClockEdges.test_overdue_reason_survives_a_second_invalidity) ... ok
+test_same_order_overdue_even_after_claimant_changes (__main__.ClockEdges.test_same_order_overdue_even_after_claimant_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.027s
+
+OK

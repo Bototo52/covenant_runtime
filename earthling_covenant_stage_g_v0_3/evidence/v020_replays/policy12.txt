@@ -1,0 +1,19 @@
+test_independent_raise (__main__.IndependentCeiling.test_independent_raise) ... ok
+test_no_raise (__main__.IndependentCeiling.test_no_raise) ... ok
+test_order_panel_cannot_enable_second_cut (__main__.IndependentCeiling.test_order_panel_cannot_enable_second_cut) ... ok
+test_second_panel_cannot_enable_second_cut (__main__.IndependentCeiling.test_second_panel_cannot_enable_second_cut) ... ok
+test_single_overlapping_seat_cannot_enable_second_cut (__main__.IndependentCeiling.test_single_overlapping_seat_cannot_enable_second_cut) ... ok
+test_fresh_approval_restores_prospectively (__main__.Restoration.test_fresh_approval_restores_prospectively) ... sponsor P5 fresh approval True rounds 2,3,4 (B delivery, debit to date) [('1/2', '0'), ('1/2', '0'), ('1/10', '2/5')]
+ok
+test_no_new_approval_no_restart (__main__.Restoration.test_no_new_approval_no_restart) ... sponsor P5 fresh approval False rounds 2,3,4 (B delivery, debit to date) [('1/2', '0'), ('1/2', '0'), ('1/2', '0')]
+ok
+test_unrelated_sponsor (__main__.Restoration.test_unrelated_sponsor) ... sponsor other fresh approval False rounds 2,3,4 (B delivery, debit to date) [('1/10', '2/5'), ('1/10', '4/5'), ('1/2', '4/5')]
+ok
+test_alternate_cannot_close_the_review (__main__.Review.test_alternate_cannot_close_the_review) ... ok
+test_authors_cannot_close_the_review (__main__.Review.test_authors_cannot_close_the_review) ... ok
+test_fresh_panel_can_close_the_review (__main__.Review.test_fresh_panel_can_close_the_review) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.117s
+
+OK

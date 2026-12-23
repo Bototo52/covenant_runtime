@@ -1,0 +1,5 @@
+ordinary B total rounds 3-12 5 overdue 10
+single B total rounds 3-12 5 overdue 10
+pair B total rounds 3-12 5 overdue 10
+lasting B total rounds 3-12 5 overdue 10
+reviewed B total rounds 3-12 25/8 overdue 0

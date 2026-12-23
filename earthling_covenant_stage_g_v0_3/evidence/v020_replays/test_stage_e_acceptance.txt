@@ -1,0 +1,6 @@
+test_all_11_cases_clean_and_fault_injected (tests.test_stage_e_acceptance.TestStageEAcceptance.test_all_11_cases_clean_and_fault_injected) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.109s
+
+OK

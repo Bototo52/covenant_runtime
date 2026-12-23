@@ -1,0 +1,9 @@
+test_overlapping_cost_is_checked_before_group_debit (tests.stage_f_v024_checks.PhysicalLimits.test_overlapping_cost_is_checked_before_group_debit) ... ok
+test_transfer_and_withholding_are_separate (tests.stage_f_v024_checks.PhysicalLimits.test_transfer_and_withholding_are_separate) ... ok
+test_true_hold_stays_outside_the_inquiry (tests.stage_f_v024_checks.PhysicalLimits.test_true_hold_stays_outside_the_inquiry) ... ok
+test_two_physical_holds_add_within_one_order (tests.stage_f_v024_checks.PhysicalLimits.test_two_physical_holds_add_within_one_order) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.046s
+
+OK

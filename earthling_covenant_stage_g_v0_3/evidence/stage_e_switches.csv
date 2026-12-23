@@ -1,0 +1,12 @@
+case_id,switch,assertion_line,clean,fault,neutralized
+SE01,ControllerFaultConfig.borrow_next_growth,82,PASS,CAUGHT,PASS
+SE02,EcologyFaultConfig.use_float_growth,102,PASS,CAUGHT,PASS
+SE03,BridgeFaultConfig.deduct_full_budget_instead_of_spent,121,PASS,CAUGHT,PASS
+SE04,EcologyFaultConfig.free_reserve_deposit,143,PASS,CAUGHT,PASS
+SE05,BridgeFaultConfig.pay_discretionary_before_operating,171,PASS,CAUGHT,PASS
+SE06,ControllerFaultConfig.rely_on_stage_b_indivisibility_only,184,PASS,CAUGHT,PASS
+SE07,EcologyFaultConfig.clamp_stock_to_floor,225,PASS,CAUGHT,PASS
+SE08,BridgeFaultConfig.assume_withheld_is_saved,259,PASS,CAUGHT,PASS
+SE09,BridgeFaultConfig.skip_round_chronology_and_checkpoint,292,PASS,CAUGHT,PASS
+SE10,BridgeFaultConfig.commit_state_non_atomically,367,PASS,CAUGHT,PASS
+SE11,CounterfactualFaultConfig.ignore_governance_in_counterfactual,411,PASS,CAUGHT,PASS

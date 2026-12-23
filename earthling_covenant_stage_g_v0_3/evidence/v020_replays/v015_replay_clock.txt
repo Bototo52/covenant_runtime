@@ -1,0 +1,109 @@
+clean
+test_earliest_exception_cut_even_after_claimant_changes (__main__.ClockEdges.test_earliest_exception_cut_even_after_claimant_changes) ... ok
+test_overdue_reason_survives_a_second_invalidity (__main__.ClockEdges.test_overdue_reason_survives_a_second_invalidity) ... ok
+test_same_order_overdue_even_after_claimant_changes (__main__.ClockEdges.test_same_order_overdue_even_after_claimant_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.068s
+
+OK
+
+188 overdue review ignored
+test_earliest_exception_cut_even_after_claimant_changes (__main__.ClockEdges.test_earliest_exception_cut_even_after_claimant_changes) ... ok
+test_overdue_reason_survives_a_second_invalidity (__main__.ClockEdges.test_overdue_reason_survives_a_second_invalidity) ... FAIL
+test_same_order_overdue_even_after_claimant_changes (__main__.ClockEdges.test_same_order_overdue_even_after_claimant_changes) ... ok
+
+======================================================================
+FAIL: test_overdue_reason_survives_a_second_invalidity (__main__.ClockEdges.test_overdue_reason_survives_a_second_invalidity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./evidence/independent_review_v0_15/test_clock_edges.py", line 41, in test_overdue_reason_survives_a_second_invalidity
+    self.assertIn('overdue',reason)
+AssertionError: 'overdue' not found in "order: panel emergency award for 'B/b' outside [0, P_i]"
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.057s
+
+FAILED (failures=1)
+
+189 one round of grace too many
+test_earliest_exception_cut_even_after_claimant_changes (__main__.ClockEdges.test_earliest_exception_cut_even_after_claimant_changes) ... FAIL
+test_overdue_reason_survives_a_second_invalidity (__main__.ClockEdges.test_overdue_reason_survives_a_second_invalidity) ... FAIL
+test_same_order_overdue_even_after_claimant_changes (__main__.ClockEdges.test_same_order_overdue_even_after_claimant_changes) ... FAIL
+
+======================================================================
+FAIL: test_earliest_exception_cut_even_after_claimant_changes (__main__.ClockEdges.test_earliest_exception_cut_even_after_claimant_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./evidence/independent_review_v0_15/test_clock_edges.py", line 34, in test_earliest_exception_cut_even_after_claimant_changes
+    self.assertEqual(switch(excused=True)[0], (F(10,11),F(1,11)))
+AssertionError: Tuples differ: (Fraction(1, 2), Fraction(1, 10)) != (Fraction(10, 11), Fraction(1, 11))
+
+First differing element 0:
+Fraction(1, 2)
+Fraction(10, 11)
+
+- (Fraction(1, 2), Fraction(1, 10))
+?              ^                ^
+
++ (Fraction(10, 11), Fraction(1, 11))
+?            +  ^^                ^
+
+
+======================================================================
+FAIL: test_overdue_reason_survives_a_second_invalidity (__main__.ClockEdges.test_overdue_reason_survives_a_second_invalidity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./evidence/independent_review_v0_15/test_clock_edges.py", line 41, in test_overdue_reason_survives_a_second_invalidity
+    self.assertIn('overdue',reason)
+AssertionError: 'overdue' not found in "order: panel emergency award for 'B/b' outside [0, P_i]"
+
+======================================================================
+FAIL: test_same_order_overdue_even_after_claimant_changes (__main__.ClockEdges.test_same_order_overdue_even_after_claimant_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./evidence/independent_review_v0_15/test_clock_edges.py", line 31, in test_same_order_overdue_even_after_claimant_changes
+    self.assertEqual(switch()[0], (F(2,3),F(1,3)))
+AssertionError: Tuples differ: (Fraction(3, 5), Fraction(2, 5)) != (Fraction(2, 3), Fraction(1, 3))
+
+First differing element 0:
+Fraction(3, 5)
+Fraction(2, 3)
+
+- (Fraction(3, 5), Fraction(2, 5))
++ (Fraction(2, 3), Fraction(1, 3))
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.091s
+
+FAILED (failures=3)
+
+190 deadline counted from the latest cut
+test_earliest_exception_cut_even_after_claimant_changes (__main__.ClockEdges.test_earliest_exception_cut_even_after_claimant_changes) ... FAIL
+test_overdue_reason_survives_a_second_invalidity (__main__.ClockEdges.test_overdue_reason_survives_a_second_invalidity) ... ok
+test_same_order_overdue_even_after_claimant_changes (__main__.ClockEdges.test_same_order_overdue_even_after_claimant_changes) ... ok
+
+======================================================================
+FAIL: test_earliest_exception_cut_even_after_claimant_changes (__main__.ClockEdges.test_earliest_exception_cut_even_after_claimant_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./evidence/independent_review_v0_15/test_clock_edges.py", line 34, in test_earliest_exception_cut_even_after_claimant_changes
+    self.assertEqual(switch(excused=True)[0], (F(10,11),F(1,11)))
+AssertionError: Tuples differ: (Fraction(1, 2), Fraction(1, 10)) != (Fraction(10, 11), Fraction(1, 11))
+
+First differing element 0:
+Fraction(1, 2)
+Fraction(10, 11)
+
+- (Fraction(1, 2), Fraction(1, 10))
+?              ^                ^
+
++ (Fraction(10, 11), Fraction(1, 11))
+?            +  ^^                ^
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.083s
+
+FAILED (failures=1)
+

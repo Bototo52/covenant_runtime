@@ -1,0 +1,6 @@
+Command: PYTHONDONTWRITEBYTECODE=1 python3 -B evidence/sg06_rc6_soak.py . 0 25
+RC6 archive SHA-256: 2d0fbb9027bdee57442d002e4e0f031d68989d3a5223633de522d44a832e1a2d
+Elapsed: 59.9s
+Return code: 0
+25 histories, 0 failed
+{'moves': 57, 'moves with orders': 10, 'restarts': 282, 'projections checked': 57, 'bare log refused': 20, 'reviews': 22, 'orders': 21, 'acks': 8, 'bare log ok': 7, 'first logs': 15}

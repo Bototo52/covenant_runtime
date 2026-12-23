@@ -1,0 +1,19 @@
+test_72_settings (tests.stage_f_v020_checks.PhysicalAttribution.test_72_settings) ... ok
+test_ceiling_cannot_be_rescued_by_matching (tests.stage_f_v020_checks.PhysicalAttribution.test_ceiling_cannot_be_rescued_by_matching) ... ok
+test_dissenter_and_separate_loss_source_cannot_review (tests.stage_f_v020_checks.PhysicalAttribution.test_dissenter_and_separate_loss_source_cannot_review) ... ok
+test_eight_placements (tests.stage_f_v020_checks.PhysicalAttribution.test_eight_placements) ... ok
+test_inactive_registration_cannot_substitute_another_loss (tests.stage_f_v020_checks.PhysicalAttribution.test_inactive_registration_cannot_substitute_another_loss) ... ok
+test_isolated_operating_guard (tests.stage_f_v020_checks.PhysicalAttribution.test_isolated_operating_guard) ... ok
+test_joint_headroom_with_two_disjoint_debits (tests.stage_f_v020_checks.PhysicalAttribution.test_joint_headroom_with_two_disjoint_debits) ... ok
+test_joint_partial_cut_bars_both_panels (tests.stage_f_v020_checks.PhysicalAttribution.test_joint_partial_cut_bars_both_panels) ... ok
+test_lapsed_order_cannot_block_independent_amendment (tests.stage_f_v020_checks.PhysicalAttribution.test_lapsed_order_cannot_block_independent_amendment) ... ok
+test_lost_independence_prevents_transfer (tests.stage_f_v020_checks.PhysicalAttribution.test_lost_independence_prevents_transfer) ... ok
+test_missing_approval_cannot_be_created_by_matching (tests.stage_f_v020_checks.PhysicalAttribution.test_missing_approval_cannot_be_created_by_matching) ... ok
+test_nested_overlapping_idle_is_reported_once_at_outer_tier (tests.stage_f_v020_checks.PhysicalAttribution.test_nested_overlapping_idle_is_reported_once_at_outer_tier) ... ok
+test_operating_ceiling_without_shortage (tests.stage_f_v020_checks.PhysicalAttribution.test_operating_ceiling_without_shortage) ... ok
+test_same_tier_proportions_and_slack (tests.stage_f_v020_checks.PhysicalAttribution.test_same_tier_proportions_and_slack) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.205s
+
+OK

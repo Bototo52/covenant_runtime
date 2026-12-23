@@ -1,0 +1,1 @@
+Counts by scenario and match Counter({('withdrawn', True): 36, ('lapsed', True): 36, ('ordinary clock', True): 32, ('exception clock', True): 32, ('referral', True): 24})

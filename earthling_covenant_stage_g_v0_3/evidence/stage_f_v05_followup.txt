@@ -1,0 +1,13 @@
+test_01_verified_whole_control (__main__.Followup) ... ok
+test_02_verified_divisible_before_uncertain_whole (__main__.Followup) ... ok
+test_03_plain_order_cannot_invert_continuity_priority (__main__.Followup) ... ok
+test_04_two_distinct_losses_control (__main__.Followup) ... ok
+test_05_one_loss_budget_for_the_tree (__main__.Followup) ... ok
+test_06_duplicate_control (__main__.Followup) ... ok
+test_07_duplicate_with_no_local_capacity_cannot_block_valid_route (__main__.Followup) ... ok
+test_08_expired_refusal_without_new_review (__main__.Followup) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.100s
+
+OK

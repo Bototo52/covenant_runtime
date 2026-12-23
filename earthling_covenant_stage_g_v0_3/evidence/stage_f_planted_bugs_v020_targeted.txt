@@ -1,0 +1,4 @@
+230 parent-first bypasses the local match test_eight_placements FAILED (failures=2)
+231 counterfactual ordinary transfer replaces realized gain test_72_settings FAILED (failures=20)
+232 nested losses debit the same idle unit again test_eight_placements FAILED (failures=2)
+All three physical attribution edits produced assertion failures.

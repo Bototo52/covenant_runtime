@@ -1,0 +1,100 @@
+--- a/stage_f/orders.py
++++ b/stage_f/orders.py
+@@ -133,8 +133,7 @@
+             self.ceilings[s.order.order_id] for m, s in self._standing.items()
+             if m in within and s.order.exception is not None and s.order.loss_id == use.loss])
+ 
+-    def _over_budget(self, uses: Mapping[str, Use], used: Mapping[str, Fraction],
+-                     record: bool = False) -> Dict[str, str]:
++    def _over_budget(self, uses: Mapping[str, Use], used: Mapping[str, Fraction]) -> Dict[str, str]:
+         """Group active exception uses by loss.
+ 
+         Separate branches that rely on different effective ceilings are referred together. The rest are referred
+@@ -152,21 +151,8 @@
+             rest = [(n, use) for n, use in group if n not in split]
+             together = sum((use.counted for _, use in rest), ZERO)
+             if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in rest):
+-                if record:
+-                    # Save only the ceiling on this loss and physically withheld/displaced claims,
+-                    # after solo approval, overdue-cut, and physical attribution checks have passed.
+-                    for n, use in rest:
+-                        # An inherited limit can block the entire order without
+-                        # becoming a new limit on its other claimants.
+-                        bound = self.ceilings[use.order_id]
+-                        if used.get(loss, ZERO) + use.counted < bound:
+-                            continue
+-                        for k, _ in use.reviewed:
+-                            self.protections[loss, k] = min(bound, self.protections.get((loss, k), bound))
+                 for n, _ in rest:
+-                    out[n] = (f"its exception does not cover what it would cost: the ceiling for loss "
+-                              f"{loss!r} would be reached; referred for review" if self._solo else
+-                              f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review")
++                    out[n] = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"
+         return out
+ 
+     def _competing(self, left: Mapping[str, Standing], tops: Sequence[str], paid: Table) -> Dict[str, str]:
+@@ -206,7 +192,7 @@
+         self.protections = {}
+         reasons = dict(aside)
+         self._solo = True
+-        for n in sorted(standing, key=lambda h: -len(self.ancestors[h])):
++        for n in sorted(standing, key=lambda h: (-len(self.ancestors[h]), h)):
+             candidate = standing[n]
+             single = self._resolve({n: candidate}, {})
+             if n in single.applied:
+@@ -263,11 +249,6 @@
+             if competing:
+                 drop(competing)
+                 continue
+-            if not self._solo:
+-                over = self._over_budget(uses, self.loss_so_far)   # siblings drawing on one loss count together
+-                if over:
+-                    drop(over)
+-                    continue
+             # Verify the final combined awards before committing: paired orders cannot repeat an overdue cut.
+             joint_overdue = self.overdue_cuts({n: s.order for n, s in left.items()}, paid)
+             if joint_overdue:
+@@ -282,7 +263,27 @@
+             if refused:
+                 drop(refused)
+                 continue
+-            final_over = self._over_budget(physical, self.loss_so_far, record=self._solo)
++            single_over = {
++                n: (f"its exception does not cover what it would cost: the ceiling for loss "
++                    f"{use.loss!r} would be reached; referred for review")
++                for n, use in physical.items()
++                if not self.loss_so_far.get(use.loss, ZERO) + use.cost < self._limit(n, use)
++            }
++            if single_over:
++                if self._solo:
++                    for n in single_over:
++                        use = physical[n]
++                        # An inherited limit can block the entire order without
++                        # becoming a new limit on its other claimants.
++                        bound = self.ceilings[use.order_id]
++                        if self.loss_so_far.get(use.loss, ZERO) + use.counted < bound:
++                            continue
++                        for k, _ in use.reviewed:
++                            self.protections[use.loss, k] = min(
++                                bound, self.protections.get((use.loss, k), bound))
++                drop(single_over)
++                continue
++            final_over = self._over_budget(physical, self.loss_so_far)
+             if final_over:
+                 drop(final_over)
+                 continue
+@@ -310,14 +311,7 @@
+ 
+         own = {n: self._lost(n, left[n].result) for n in members}
+         live = [n for n in members if left[n].order.exception is not None and any(own[n])]
+-        spent = {} if self._solo else {n: f"its exception does not cover what it would cost: the ceiling for loss "
+-                    f"{left[n].order.loss_id!r} would be reached; referred for review" for n in live
+-                 if self._over_budget(self._provisional([n], left, own, self._hand_on([n], left, assigned, beyond, own)), used)}
+         result = self._hand_on(live, left, assigned, beyond, own)
+-        # Keep individual admissibility checks (`spent`), deferring group-level loss comparisons to settle()
+-        # once all top subtrees across the tree are assembled against the opening balance (Amendment 4 §3).
+-        if spent:
+-            return spent, assigned, {}
+         if f.withhold_without_exception:
+             return {}, result, self._provisional(live, left, own, result)
+         lost = self._lost(top, result)

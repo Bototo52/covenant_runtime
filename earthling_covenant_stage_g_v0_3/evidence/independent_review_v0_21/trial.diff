@@ -1,0 +1,59 @@
+--- a/stage_f/orders.py
++++ b/stage_f/orders.py
+@@ -201,6 +201,9 @@
+             else:
+                 drop(self.overdue_cuts({n: left[n].order}, {**self.auto, **result}))
+ 
++        # Freeze scope before group referrals. Individually unlawful orders
++        # cannot count toward the causal pilot limit or disqualify a reviewer.
++        self.admissible = frozenset(left)
+         while True:
+             paid = dict(self.auto)
+             uses: Dict[str, Use] = {}
+--- a/stage_f/coupling.py
++++ b/stage_f/coupling.py
+@@ -944,7 +944,7 @@
+         """The last round an order can act in."""
+         return o.last_round if o.order_id not in self.withdrawals else self.withdrawals[o.order_id].round_num - 1
+ 
+-    def _took_part(self, kind: str, name: str) -> set:
++    def _took_part(self, kind: str, name: str, stakes: Optional[Stakes] = None) -> set:
+         """Everyone with a hand in a decision, or a stake in the holon it was made for, then or now."""
+         if kind == "stake":
+             return {name}
+@@ -953,12 +953,12 @@
+         if kind == "order":
+             o = next(o for o in self.orders if o.order_id == name)
+             source = () if o.exception is None else (o.exception.attested_by,)
+-            loss_stake = self._stakeholders(self.losses[o.loss_id].jurisdiction) if o.loss_id in self.losses else set()
+-            return {*o.seats, *o.exception_seats, *source} | self._stakeholders(o.node_id) | loss_stake
++            loss_stake = self._stakeholders(self.losses[o.loss_id].jurisdiction, stakes) if o.loss_id in self.losses else set()
++            return {*o.seats, *o.exception_seats, *source} | self._stakeholders(o.node_id, stakes) | loss_stake
+         if kind == "approval":
+             a = next(a for a in self.approvals if a.approval_id == name)
+             return {*a.seats, a.attested_by}
+-        return self._loss_bar(self.losses[name]) | set(self.losses[name].seats)
++        return self._loss_bar(self.losses[name], stakes) | set(self.losses[name].seats)
+ 
+     def complete_review(self, case_id: str, outcome: str, votes: Sequence[PanelVote],
+                         authorized: Collection[str]) -> CompletedReview:
+@@ -1253,7 +1253,9 @@
+             return Orders(t.ancestors, inside, need, stated, auto, divide, loss_so_far, ceilings,
+                           lambda order, k: self._may_lose(order, k, round_num, lapsed), f, overdue_cuts, shared)
+ 
+-        division = solver().settle(standing, aside)
++        main = solver()
++        division = main.settle(standing, aside)
++        standing = {n: s for n, s in standing.items() if n in main.admissible}
+         if not standing:
+             return division
+         # Amendment 5 section 5. The same solver, automatic division and opening balances, with fewer orders in force.
+@@ -1361,7 +1363,7 @@
+ 
+         def excluded(node_id: str, case_acts: Sequence[Tuple[str, str]]) -> List[str]:
+             """Everyone barred from this round's review of a case, as known at settlement."""
+-            return sorted(self._stakeholders(node_id, stake).union(*(self._took_part(kind, name)
++            return sorted(self._stakeholders(node_id, stake).union(*(self._took_part(kind, name, stake)
+                                                                       for kind, name in case_acts)))
+ 
+         # Gate v1.3 Amendment 4 section 2: an independent check, whatever the orders decided. No commons pays more

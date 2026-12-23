@@ -1,0 +1,6 @@
+Hold A (transferred donor): applied = None aside = ord_root: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review A = 1
+Traceback (most recent call last):
+  File "./evidence/peer_review_v0_22/repro_transfer_protection.py", line 71, in <module>
+    assert r3_a.nodes["root"].panel_order_applied == "ord_root", "root blocked on transferred donor A"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: root blocked on transferred donor A

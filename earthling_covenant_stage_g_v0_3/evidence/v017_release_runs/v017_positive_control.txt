@@ -1,0 +1,7 @@
+test_guard_intermediate_with_ample_root (__main__.FinalGuard.test_guard_intermediate_with_ample_root) ... ok
+test_guard_root (__main__.FinalGuard.test_guard_root) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.013s
+
+OK

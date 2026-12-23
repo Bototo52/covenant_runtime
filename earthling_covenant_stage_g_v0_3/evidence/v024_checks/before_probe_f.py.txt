@@ -1,0 +1,6 @@
+Transfer A->B, hold C: None aside = ord_mid: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review examined = ['ord_mid', 'ord_sib']
+Traceback (most recent call last):
+  File "./evidence/peer_review_v0_23/probe_f.py", line 77, in <module>
+    assert r3.nodes["mid_parent"].panel_order_applied == "ord_mid"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

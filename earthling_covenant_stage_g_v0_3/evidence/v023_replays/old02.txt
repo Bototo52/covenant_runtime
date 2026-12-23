@@ -1,0 +1,13 @@
+PASS gross_need 59/19
+PASS claim_retry refused changed claim
+PASS nested_orders ((Fraction(1, 2), Fraction(1, 2)), [None, None], Fraction(1, 1))
+PASS old_order ('root:temporary_shortage:r1', 'root:temporary_shortage:r3', None, (Fraction(59, 38), Fraction(59, 38)))
+PASS decision_binding different panel reasons must change checkpoint
+PASS recognition_binding different evidence digests must change checkpoint
+PASS rejected_first appeal available
+PASS alternate_conflict claimant excluded
+PASS assignment_binding ((Fraction(0, 1), Fraction(4, 1)), (Fraction(0, 1), Fraction(4, 1)))
+PASS future_appeal [Fraction(2, 1), Fraction(3, 1)]
+FAIL indivisible_partial_recognition Award(preservation=Fraction(2, 1), operating=Fraction(0, 1), surplus=Fraction(0, 1), preservation_gap=Fraction(0, 1), unrecognized_preservation=Fraction(2, 1), withheld=Fraction(0, 1), recognized=Fraction(2, 1), entitlement=Fraction(2, 1), continuity=<Continuity.UNCONFIRMED: 'unconfirmed'>, viability=<Viability.UNCERTAIN: 'uncertain'>, complement=Fraction(0, 1), redirected=Fraction(0, 1), unverified_surplus=Fraction(0, 1), standing_intact=True)
+PASS partial_flag (['root'], (Case(case_id='root:temporary_shortage:r1', node_id='root', kind=<CaseKind.TEMPORARY_SHORTAGE: 'temporary_shortage'>, opened_round=1, last_round=1, rounds_open=1, unmet_preservation=Fraction(17, 19), causes=(), events=(1,), acts=()),))
+PASS discretionary ('known limitation reproduced', (Fraction(1, 1), Fraction(1, 1)), (Fraction(200, 101), Fraction(2, 101)))

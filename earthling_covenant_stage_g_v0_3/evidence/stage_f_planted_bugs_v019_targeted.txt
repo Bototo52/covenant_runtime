@@ -1,0 +1,10 @@
+064 separate units below not added up                                  DETECTED   interactions:test_units_missed_in_separate_holons_add_up_under_an_order_above_both
+067 used-up exception still displaces                                  DETECTED   interactions:test_an_exception_cannot_displace_more_than_it_saves
+223 inner subtree ceiling checked before assembling tree               DETECTED   interactions:test_one_joint_ceiling_before_dropping_inner_orders
+224 non-preservation eligibility guard removed                         DETECTED   interactions:test_exception_cannot_pay_surplus_at_root
+225 non-preservation eligibility guard at root only                    DETECTED   interactions:test_exception_cannot_pay_surplus_at_mid
+226 cross-review bar omits overlapping withheld orders                 DETECTED   interactions:test_cross_review_must_not_clear_shared_cut
+227 cross-review bar omits overlapping child order on reallocation     DETECTED   interactions:test_parent_reassignment_option_a_exact_accounting
+228 parent reassignment still charges child exception                  DETECTED   interactions:test_parent_reassignment_option_a_exact_accounting
+229 partial parent reassignment double-counts child exception in reallocation DETECTED   interactions:test_parent_reassignment_qualification_partial_additional_deprivation
+9/9 changed/new v0.19 mutations caught via AssertionError, 0 errors, 0 escapes; 230/230 patterns unique & compile cleanly

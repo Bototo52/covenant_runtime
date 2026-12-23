@@ -1,0 +1,26 @@
+same [('1/10', 'old', False), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True)]
+review [('1/10', 'old', False), ('1/10', 'old', False), ('1/10', 'old', False), ('1/10', 'old', False), ('1/10', 'old', False)]
+rename [('1/10', 'old', False), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True)]
+withdraw [('1/5', 'new', False), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True)]
+lapse [('1/5', 'new', False), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True)]
+expire [('1/5', 'new', False), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True), ('1/2', None, True)]
+sponsor round, holon, id (2, 'A', 'S') review S+Q refused
+sponsor round, holon, id (3, 'A', 'S') review S+Q refused
+sponsor round, holon, id (3, 'B', 'S') review S+Q refused
+sponsor round, holon, id (3, 'A', 'T') review S+Q closed
+registrars, order seats, confirm, accept, second? UV UV None None False ('1/2', None)
+registrars, order seats, confirm, accept, second? UV UV None None True ('1/2', None)
+registrars, order seats, confirm, accept, second? UV UV QR None False ('1/2', None)
+registrars, order seats, confirm, accept, second? UV UV QR None True ('1/2', None)
+registrars, order seats, confirm, accept, second? UV UV QR QR False ('1/2', None)
+registrars, order seats, confirm, accept, second? UV UV QR QR True ('1/2', None)
+registrars, order seats, confirm, accept, second? UVQR UV QR QR False ('1/2', None)
+registrars, order seats, confirm, accept, second? UVQR UV QR QR True ('1/2', None)
+registrars, order seats, confirm, accept, second? UV MN None None False ('1/10', 'o')
+registrars, order seats, confirm, accept, second? UV MN None None True ('1/10', 'o')
+exception? False single [(2, '1/10', 'o2', False, '0'), (3, '1/2', None, True, '0'), (4, '1/2', None, True, '0'), (5, '1/2', None, True, '0'), (6, '1/2', None, True, '0'), (7, '1/2', None, True, '0')]
+exception? False review [(2, '1/10', 'o2', False, '0'), (3, '1/10', 'o2', False, '0'), (4, '1/10', 'o2', False, '0'), (5, '1/10', 'o2', False, '0'), (6, '1/10', 'o2', False, '0'), (7, '1/10', 'o2', False, '0')]
+exception? False roll [(2, '1/10', 'o2', False, '0'), (3, '1/2', None, True, '0'), (4, '1/2', None, True, '0'), (5, '1/2', None, True, '0'), (6, '1/2', None, True, '0'), (7, '1/2', None, True, '0')]
+exception? True single [(2, '1/10', 'o2', False, '2/5'), (3, '1/10', 'o2', False, '4/5'), (4, '1/2', None, True, '4/5'), (5, '1/2', None, True, '4/5'), (6, '1/2', None, True, '4/5'), (7, '1/2', None, True, '4/5')]
+exception? True review [(2, '1/10', 'o2', False, '2/5'), (3, '1/10', 'o2', False, '4/5'), (4, '1/10', 'o2', False, '6/5'), (5, '1/10', 'o2', False, '8/5'), (6, '1/10', 'o2', False, '2'), (7, '1/10', 'o2', False, '12/5')]
+exception? True roll [(2, '1/10', 'o2', False, '2/5'), (3, '1/10', 'o3', False, '4/5'), (4, '1/2', None, True, '4/5'), (5, '1/2', None, True, '4/5'), (6, '1/2', None, True, '4/5'), (7, '1/2', None, True, '4/5')]

@@ -1,0 +1,3 @@
+ord_child aside: ord_child: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+ord_mid applied: ord_mid aside: None
+sib examined: ['ord_mid', 'ord_sib']

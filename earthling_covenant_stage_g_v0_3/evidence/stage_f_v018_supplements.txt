@@ -1,0 +1,78 @@
+# v0.18 supplemental and review checks, run from the release root (Python 3.13.18)
+
+## evidence/v018_supplement_guard/test_v018_boundaries.py
+test_authorized_reserve_covers_gap (__main__.Funding.test_authorized_reserve_covers_gap) ... ok
+test_ordinary_no_negative_refill (__main__.Funding.test_ordinary_no_negative_refill) ... ok
+test_short_no_overdraft (__main__.Funding.test_short_no_overdraft) ... ok
+test_single_order_controls (__main__.Funding.test_single_order_controls) ... ok
+test_compatible_orders_under_parent (__main__.Scope.test_compatible_orders_under_parent) ... ok
+test_independent_raise_removes_old_limit (__main__.Scope.test_independent_raise_removes_old_limit) ... ok
+test_nested_below_lower_limit (__main__.Scope.test_nested_below_lower_limit) ... ok
+test_nested_limit_reached (__main__.Scope.test_nested_limit_reached) ... ok
+test_ordinary_parent_alone_redistributes (__main__.Scope.test_ordinary_parent_alone_redistributes) ... ok
+test_parent_cannot_hide_mixed_siblings (__main__.Scope.test_parent_cannot_hide_mixed_siblings) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests
+
+OK
+
+## evidence/v018_supplement_guard/test_v018_guard.py
+test_same_cut_cannot_survive_as_an_ancestor_order (__main__.ExactLimit.test_same_cut_cannot_survive_as_an_ancestor_order) ... ok
+test_guard_intermediate_with_ample_root (__main__.FinalGuard.test_guard_intermediate_with_ample_root) ... ok
+test_guard_root (__main__.FinalGuard.test_guard_root) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests
+
+OK
+
+## evidence/second_opinion_v0_17/test_shared_supply.py
+test_automatic (__main__.SharedSupply.test_automatic) ... ok
+test_exact_fit_is_allowed (__main__.SharedSupply.test_exact_fit_is_allowed) ... ok
+test_fitting_pair (__main__.SharedSupply.test_fitting_pair) ... ok
+test_high_stock_does_not_waive_flow_cap (__main__.SharedSupply.test_high_stock_does_not_waive_flow_cap) ... ok
+test_intermediate_limit_preserves_unrelated_order (__main__.SharedSupply.test_intermediate_limit_preserves_unrelated_order) ... ok
+test_single_order_controls (__main__.SharedSupply.test_single_order_controls) ... ok
+test_small_excess (__main__.SharedSupply.test_small_excess) ... ok
+test_unrelated_order_alone (__main__.SharedSupply.test_unrelated_order_alone) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests
+
+OK
+
+## evidence/second_opinion_v0_17/check_grid.py
+Settings {'conflict': 25, 'fit': 23} failed runs across two filing orders 0
+
+## evidence/independent_review_v0_17/test_v017.py SharedSlack NestedCeilingScope
+test_each_order_alone_applies (__main__.SharedSlack.test_each_order_alone_applies) ... ok
+test_every_grid_setting_settles_and_treats_siblings_alike (__main__.SharedSlack.test_every_grid_setting_settles_and_treats_siblings_alike) ... ok
+test_mirror_image_siblings_treated_alike (__main__.SharedSlack.test_mirror_image_siblings_treated_alike) ... ok
+test_no_orders_control (__main__.SharedSlack.test_no_orders_control) ... ok
+test_root_supply_never_exceeded (__main__.SharedSlack.test_root_supply_never_exceeded) ... ok
+test_round_settles_with_both_orders (__main__.SharedSlack.test_round_settles_with_both_orders) ... ok
+test_nested_orders_apply_after_an_independent_raise (__main__.NestedCeilingScope.test_nested_orders_apply_after_an_independent_raise) ... ok
+test_nested_orders_apply_without_a_ceiling_change (__main__.NestedCeilingScope.test_nested_orders_apply_without_a_ceiling_change) ... ok
+test_nested_orders_with_room_keep_applying_after_an_overlapping_raise (__main__.NestedCeilingScope.test_nested_orders_with_room_keep_applying_after_an_overlapping_raise) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests
+
+OK
+
+## tests/stage_f_v018_checks.py
+test_only_the_orders_drawing_more_are_referred (__main__.BranchAttribution.test_only_the_orders_drawing_more_are_referred) ... ok
+test_sibling_competition_follows_the_written_rule (__main__.CompetitionSearch.test_sibling_competition_follows_the_written_rule) ... ok
+test_intermediate_tier (__main__.PreservationRefusal.test_intermediate_tier) ... ok
+test_root (__main__.PreservationRefusal.test_root) ... ok
+test_no_refill_unless_the_ordinary_allowance_met_all_preservation (__main__.RuleBRefill.test_no_refill_unless_the_ordinary_allowance_met_all_preservation) ... ok
+test_refill_is_never_negative (__main__.RuleBRefill.test_refill_is_never_negative) ... ok
+test_live_harvest_beyond_authorization_refused (__main__.SettlementChecks.test_live_harvest_beyond_authorization_refused) ... ok
+test_negative_refill_refused (__main__.SettlementChecks.test_negative_refill_refused) ... ok
+test_reserve_draw_beyond_authorization_refused (__main__.SettlementChecks.test_reserve_draw_beyond_authorization_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests
+
+OK

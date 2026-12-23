@@ -1,0 +1,11 @@
+--- a/stage_f/orders.py	2026-12-19 12:15:42.327203113 -0500
++++ b/stage_f/orders.py	2026-12-19 12:28:49.246961220 -0500
+@@ -153,7 +153,7 @@
+             rest = [(n, use) for n, use in group if n not in split]
+             active_rest = [(n, use) for n, use in active if n not in split] or rest
+             together = sum((use.counted for _, use in rest), ZERO)
+-            if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in active_rest):
++            if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in rest):
+                 for n, _ in active_rest:
+                     out[n] = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"
+         return out

@@ -1,0 +1,13 @@
+test_1_known_viable_whole_before_uncertain (__main__.DecisionTests.test_1_known_viable_whole_before_uncertain) ... ok
+test_1_original_scarcity (__main__.DecisionTests.test_1_original_scarcity) ... ok
+test_2_unassigned_amount_is_released (__main__.DecisionTests.test_2_unassigned_amount_is_released) ... ok
+test_3_one_order_stops_before_equality (__main__.DecisionTests.test_3_one_order_stops_before_equality) ... ok
+test_3_same_loss_across_successive_orders (__main__.DecisionTests.test_3_same_loss_across_successive_orders) ... ok
+test_4_duplicate_pending_request_across_nodes (__main__.DecisionTests.test_4_duplicate_pending_request_across_nodes) ... ok
+test_4_refusal_is_not_pending (__main__.DecisionTests.test_4_refusal_is_not_pending) ... ok
+test_4_two_distinct_pending_requests (__main__.DecisionTests.test_4_two_distinct_pending_requests) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.118s
+
+OK

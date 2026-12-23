@@ -1,0 +1,4 @@
+C1–C10, C4b and C6b identical
+12,000 identical single-ceiling settlements, seeds 2412, 7 and 99
+seed 2412 index 3995: v0.24.4 also applies ['root/h2/h3']; v0.24.3 referred them for combined debits beside a disagreement on the same loss
+36,000 mixed-ceiling settlements: 35,999 identical, 1 differs only by applying a survivor of a partial split (Case P)

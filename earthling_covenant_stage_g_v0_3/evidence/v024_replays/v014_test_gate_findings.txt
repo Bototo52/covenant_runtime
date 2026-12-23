@@ -1,0 +1,18 @@
+test_fresh_order_panels_allowed (__main__.Baseline.test_fresh_order_panels_allowed) ... ok
+test_registrars_alone_are_barred_on_both_panels (__main__.Baseline.test_registrars_alone_are_barred_on_both_panels) ... ok
+test_reviewed_orders_continue (__main__.Baseline.test_reviewed_orders_continue) ... ok
+test_unreviewed_exception_waits_and_stops_charging (__main__.Baseline.test_unreviewed_exception_waits_and_stops_charging) ... ok
+test_unreviewed_ordinary_order_waits (__main__.Baseline.test_unreviewed_ordinary_order_waits) ... ok
+test_sponsor_at_decision_time_is_ineligible (__main__.Referral.test_sponsor_at_decision_time_is_ineligible) ... ok
+test_sponsor_now_in_loss_holon_is_ineligible (__main__.Referral.test_sponsor_now_in_loss_holon_is_ineligible) ... ok
+test_sponsor_now_in_order_holon_is_ineligible (__main__.Referral.test_sponsor_now_in_order_holon_is_ineligible) ... ok
+test_unrelated_reviewer_can_close (__main__.Referral.test_unrelated_reviewer_can_close) ... ok
+test_lapse_does_not_resurrect_predecessor_after_end_date (__main__.Supersession.test_lapse_does_not_resurrect_predecessor_after_end_date) ... ok
+test_new_vote_can_still_take_effect_after_withdrawal (__main__.Supersession.test_new_vote_can_still_take_effect_after_withdrawal) ... ok
+test_withdrawal_does_not_resurrect_predecessor_after_end_date (__main__.Supersession.test_withdrawal_does_not_resurrect_predecessor_after_end_date) ... ok
+test_withdrawal_ends_new_order (__main__.Supersession.test_withdrawal_ends_new_order) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.769s
+
+OK

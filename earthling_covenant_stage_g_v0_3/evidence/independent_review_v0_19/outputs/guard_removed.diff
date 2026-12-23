@@ -1,0 +1,5 @@
+diff -r -x __pycache__ /home/claude/covenant_v019/extracted/earthling_covenant_stage_f_v0_19/stage_f/coupling.py /tmp/noguard19/stage_f/coupling.py
+1430c1430
+<                     if other > ordinary_left or (plans[i].shortfall > 0 and other > 0):
+---
+>                     if False:

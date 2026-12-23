@@ -1,0 +1,18 @@
+parent True child False reviewer parent ([('reallocation_cut', 2, ['parent'], 'refused')], ['A:reallocation_cut:r2'])
+parent True child False reviewer child ([('reallocation_cut', 2, ['parent'], 'accepted')], [])
+parent True child False reviewer independent ([('reallocation_cut', 2, ['parent'], 'accepted')], [])
+parent False child True reviewer parent ([('withheld', 3, ['hold'], 'accepted')], [])
+parent False child True reviewer child ([('withheld', 3, ['hold'], 'refused')], ['A:withheld:r2'])
+parent False child True reviewer independent ([('withheld', 3, ['hold'], 'accepted')], [])
+parent True child True reviewer parent ([('reallocation_cut', 2, ['hold', 'parent'], 'refused')], ['A:reallocation_cut:r2'])
+parent True child True reviewer child ([('reallocation_cut', 2, ['hold', 'parent'], 'refused')], ['A:reallocation_cut:r2'])
+parent True child True reviewer independent ([('reallocation_cut', 2, ['hold', 'parent'], 'accepted')], [])
+
+test_independent_review_can_close (__main__.Scope) ... ok
+test_joint_cut_requires_someone_outside_both_panels (__main__.Scope) ... ok
+test_parent_alone_cannot_close (__main__.Scope) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.051s
+
+OK

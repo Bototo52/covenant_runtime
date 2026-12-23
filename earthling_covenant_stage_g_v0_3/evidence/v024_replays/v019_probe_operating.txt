@@ -1,0 +1,2 @@
+root refused: root: non-preservation service 1 during preservation shortfall | checkpoint unchanged: True
+mid refused: mid: non-preservation service 1 during preservation shortfall | checkpoint unchanged: True

@@ -1,0 +1,4 @@
+admissible alone: ['h0', 'h0/h1', 'root'] | applied together: ['h0', 'h0/h1']
+    h0/h2: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred fo
+    root: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for
+supply kept back: 1/4

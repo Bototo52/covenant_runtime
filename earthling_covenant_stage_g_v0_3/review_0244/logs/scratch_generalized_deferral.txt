@@ -1,0 +1,20 @@
+Scratch copy of v0.24.3 with one line changed in stage_f/orders.py:
+    active_rest = [] if split else [(n, use) for n, use in active if n not in split]
+Not a release. Permanent-gate components follow.
+Ran 40 tests in 0.051s
+
+OK
+seed 2412: {'cases': 4297}; cases with an applied order whose own ceiling is reached by its loss's cumulative use: 0; of which violating order has zero solo debit: 0; first: None
+seed 7: {'cases': 4252}; cases with an applied order whose own ceiling is reached by its loss's cumulative use: 0; of which violating order has zero solo debit: 0; first: None
+PASS 242 {'trees': 4000, 'uses': 1917, 'protections': 1250, 'moves': 1205, 'groups': 1612, 'mixed_limits': 244}
+PASS 7 {'trees': 4000, 'uses': 1951, 'protections': 1267, 'moves': 1171, 'groups': 1614, 'mixed_limits': 279}
+PASS 99 {'trees': 4000, 'uses': 1964, 'protections': 1303, 'moves': 1203, 'groups': 1652, 'mixed_limits': 268}
+applied ['root/h0']
+  aside root/h0: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+  aside root/h2: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+  loss L: used 0 + counted 3/4 = 3/4; lowest governing limit 3/2; strictly below: True
+== Re-settled without the orders split off for disagreement: orders ['root/h0/h1', 'root/h2/h3']
+  joint group check 1: (cost, joint counted, solo debit, governing limit) per order
+     root/h2/h3   ('3/4', '3/4', '3/4', '3/2')
+  applied ['root/h0/h1', 'root/h2/h3']
+  loss L: used 0 + counted 3/4 = 3/4; lowest governing limit 3/2; strictly below: True

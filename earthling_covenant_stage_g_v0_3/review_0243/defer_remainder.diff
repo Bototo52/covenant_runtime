@@ -1,0 +1,11 @@
+--- a/stage_f/orders.py
++++ b/stage_f/orders.py
+@@ -154,7 +154,7 @@
+             for n in split:
+                 out[n] = f"competing orders for loss {loss!r} disagree on its effective ceiling; referred for review"
+             rest = [(n, use) for n, use in group if n not in split]
+-            active_rest = [(n, use) for n, use in active if n not in split] or rest
++            active_rest = [(n, use) for n, use in active if n not in split]
+             together = sum((use.counted for _, use in rest), ZERO)
+             if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in rest):
+                 for n, _ in active_rest:

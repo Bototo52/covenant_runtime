@@ -1,0 +1,70 @@
+
+orders in force: none
+  awards A, B, C: 2/3, 2/3, 2/3   applied: none   L: 0   M: 0
+
+orders in force: root-holds-c
+  awards A, B, C: 2/3, 5/6, 1/2   applied: root-holds-c   L: 0   M: 0
+  C:reallocation_cut:r2
+    accounting jurisdiction: {'transfers': [['root', 'root-holds-c', ['C', 'c'], ['B', 'b'], Fraction(1, 6)]]}
+    contributing orders:     ['root-holds-c']
+    panels:                  {'hold-a': 'may review', 'mid-moves': 'may review', 'root-holds-c': 'barred', 'outside': 'may review'}
+    root-holds-c contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '0', '1/6']
+
+orders in force: mid-moves
+  awards A, B, C: 1/2, 5/6, 2/3   applied: mid-moves   L: 0   M: 0
+  A:reallocation_cut:r2
+    accounting jurisdiction: {'transfers': [['mid', 'mid-moves', ['A', 'a'], ['B', 'b'], Fraction(1, 6)]]}
+    contributing orders:     ['mid-moves']
+    panels:                  {'hold-a': 'may review', 'mid-moves': 'barred', 'root-holds-c': 'may review', 'outside': 'may review'}
+    mid-moves contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '0', '1/6']
+
+orders in force: mid-moves, root-holds-c
+  awards A, B, C: 2/3, 2/3, 2/3   applied: none   L: 0   M: 0
+
+orders in force: hold-a
+  awards A, B, C: 1/2, 2/3, 2/3   applied: hold-a   L: 1/6   M: 0
+  A:withheld:r2
+    accounting jurisdiction: {'holon': 'A', 'order': 'hold-a', 'loss': 'L', 'kept_back': Fraction(1, 6), 'debit': Fraction(1, 6)}
+    contributing orders:     ['hold-a']
+    panels:                  {'hold-a': 'barred', 'mid-moves': 'may review', 'root-holds-c': 'may review', 'outside': 'may review'}
+    hold-a contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '1/6', '0']
+
+orders in force: hold-a, root-holds-c
+  awards A, B, C: 1/2, 5/6, 1/2   applied: hold-a, root-holds-c   L: 0   M: 1/6
+  A:reallocation_cut:r2
+    accounting jurisdiction: {'transfers': [['mid', 'root-holds-c', ['A', 'a'], ['B', 'b'], Fraction(1, 6)]]}
+    contributing orders:     ['hold-a', 'root-holds-c']
+    panels:                  {'hold-a': 'barred', 'mid-moves': 'may review', 'root-holds-c': 'barred', 'outside': 'may review'}
+    hold-a contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '1/6', '0']
+    root-holds-c contributes: with ['hold-a'] in force, [cut, withheld, transferred] goes from ['1/6', '1/6', '0'] to ['1/6', '0', '1/6']
+  root:withheld:r2
+    accounting jurisdiction: {'holon': 'root', 'order': 'root-holds-c', 'loss': 'M', 'kept_back': Fraction(1, 6), 'debit': Fraction(1, 6)}
+    contributing orders:     ['hold-a', 'root-holds-c']
+    panels:                  {'hold-a': 'barred', 'mid-moves': 'may review', 'root-holds-c': 'barred', 'outside': 'may review'}
+    hold-a contributes: with ['root-holds-c'] in force, [cut, withheld, transferred] goes from ['1/6', '0', '1/6'] to ['1/6', '1/6', '0']
+    root-holds-c contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '0', '1/6']
+
+orders in force: hold-a, mid-moves
+  awards A, B, C: 1/2, 5/6, 2/3   applied: hold-a, mid-moves   L: 0   M: 0
+  A:reallocation_cut:r2
+    accounting jurisdiction: {'transfers': [['mid', 'mid-moves', ['A', 'a'], ['B', 'b'], Fraction(1, 6)]]}
+    contributing orders:     ['hold-a', 'mid-moves']
+    panels:                  {'hold-a': 'barred', 'mid-moves': 'barred', 'root-holds-c': 'may review', 'outside': 'may review'}
+    hold-a contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '1/6', '0']
+    mid-moves contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '0', '1/6']
+
+orders in force: hold-a, mid-moves, root-holds-c
+  awards A, B, C: 1/2, 5/6, 1/2   applied: hold-a, mid-moves, root-holds-c   L: 0   M: 1/6
+  A:reallocation_cut:r2
+    accounting jurisdiction: {'transfers': [['mid', 'mid-moves', ['A', 'a'], ['B', 'b'], Fraction(1, 6)]]}
+    contributing orders:     ['hold-a', 'mid-moves', 'root-holds-c']
+    panels:                  {'hold-a': 'barred', 'mid-moves': 'barred', 'root-holds-c': 'barred', 'outside': 'may review'}
+    hold-a contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '1/6', '0']
+    mid-moves contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '0', '1/6']
+    root-holds-c contributes: with ['hold-a'] in force, [cut, withheld, transferred] goes from ['1/6', '1/6', '0'] to ['1/6', '0', '1/6']
+  root:withheld:r2
+    accounting jurisdiction: {'holon': 'root', 'order': 'root-holds-c', 'loss': 'M', 'kept_back': Fraction(1, 6), 'debit': Fraction(1, 6)}
+    contributing orders:     ['hold-a', 'root-holds-c']
+    panels:                  {'hold-a': 'barred', 'mid-moves': 'may review', 'root-holds-c': 'barred', 'outside': 'may review'}
+    hold-a contributes: with ['root-holds-c'] in force, [cut, withheld, transferred] goes from ['1/6', '0', '1/6'] to ['1/6', '1/6', '0']
+    root-holds-c contributes: with no other order in force, [cut, withheld, transferred] goes from ['0', '0', '0'] to ['1/6', '0', '1/6']

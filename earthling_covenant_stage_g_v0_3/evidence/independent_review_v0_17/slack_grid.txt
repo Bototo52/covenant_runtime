@@ -1,0 +1,4 @@
+23 ('each applies alone', 'applied A+B')
+25 ('each applies alone', 'not settled: InvariantError: root: harvest crossed the ecological floor')
+52 ('other', 'applied none')
+20 ('other', 'no shortage case to order on')

@@ -1,0 +1,6 @@
+test_exception_cannot_pay_operating_at_root_or_mid (tests.stage_f_v019_checks.SourceEligibilityOperating.test_exception_cannot_pay_operating_at_root_or_mid) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

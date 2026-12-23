@@ -1,0 +1,37 @@
+test_a_transparent_holon_anywhere_changes_no_award (tests.test_stage_f_adversarial.AllocationAcrossTheTree.test_a_transparent_holon_anywhere_changes_no_award) ... ok
+test_filing_order_changes_nothing_not_even_the_ledger (tests.test_stage_f_adversarial.AllocationAcrossTheTree.test_filing_order_changes_nothing_not_even_the_ledger) ... ok
+test_one_binding_limit_is_exactly_stage_b (tests.test_stage_f_adversarial.AllocationAcrossTheTree.test_one_binding_limit_is_exactly_stage_b) ... ok
+test_random_trees_meet_the_definition_of_fair_priority (tests.test_stage_f_adversarial.AllocationAcrossTheTree.test_random_trees_meet_the_definition_of_fair_priority)
+Checks the result, not the algorithm: limits, priority, and the bottleneck test for fairness. ... ok
+test_bad_input_leaves_no_trace (tests.test_stage_f_adversarial.HistoryAndCommit.test_bad_input_leaves_no_trace) ... ok
+test_chronology_and_exact_retry (tests.test_stage_f_adversarial.HistoryAndCommit.test_chronology_and_exact_retry) ... ok
+test_every_single_field_edit_is_detected (tests.test_stage_f_adversarial.HistoryAndCommit.test_every_single_field_edit_is_detected)
+Edit one field at a time in every record and re-sign that record. The links must still give it away. ... ok
+test_interruptions_across_three_tiers (tests.test_stage_f_adversarial.HistoryAndCommit.test_interruptions_across_three_tiers) ... ok
+test_topology_must_be_sound (tests.test_stage_f_adversarial.HistoryAndCommit.test_topology_must_be_sound) ... ok
+test_truncation_and_wrong_checkpoint (tests.test_stage_f_adversarial.HistoryAndCommit.test_truncation_and_wrong_checkpoint) ... ok
+test_a_single_holon_under_stage_e_rules_is_stage_e (tests.test_stage_f_adversarial.KernelIsUntouched.test_a_single_holon_under_stage_e_rules_is_stage_e) ... ok
+test_every_stage_a_to_e_file_matches_the_v0_3_manifest (tests.test_stage_f_adversarial.KernelIsUntouched.test_every_stage_a_to_e_file_matches_the_v0_3_manifest) ... ok
+test_sf11_budget_feedback_changes_the_next_action (tests.test_stage_f_adversarial.NonblockingResearch.test_sf11_budget_feedback_changes_the_next_action) ... ok
+test_a_panel_can_redivide_later_rounds_but_not_the_past_or_the_limit (tests.test_stage_f_adversarial.PanelsAndRecognition.test_a_panel_can_redivide_later_rounds_but_not_the_past_or_the_limit) ... ok
+test_a_panel_cannot_order_zero_while_supply_exists (tests.test_stage_f_adversarial.PanelsAndRecognition.test_a_panel_cannot_order_zero_while_supply_exists) ... ok
+test_conflicted_reviewers_do_not_count (tests.test_stage_f_adversarial.PanelsAndRecognition.test_conflicted_reviewers_do_not_count) ... ok
+test_every_shared_commons_on_the_way_up_must_recognize_a_claim (tests.test_stage_f_adversarial.PanelsAndRecognition.test_every_shared_commons_on_the_way_up_must_recognize_a_claim) ... ok
+test_inflated_operating_claims_gain_no_priority (tests.test_stage_f_adversarial.PanelsAndRecognition.test_inflated_operating_claims_gain_no_priority) ... ok
+test_one_approval_is_not_enough (tests.test_stage_f_adversarial.PanelsAndRecognition.test_one_approval_is_not_enough) ... ok
+test_one_duty_cannot_be_claimed_by_two_children (tests.test_stage_f_adversarial.PanelsAndRecognition.test_one_duty_cannot_be_claimed_by_two_children) ... ok
+test_recognition_never_exceeds_the_evidence_or_the_claim (tests.test_stage_f_adversarial.PanelsAndRecognition.test_recognition_never_exceeds_the_evidence_or_the_claim) ... ok
+test_engine_and_shared_stock_runner_agree_for_600_rounds (tests.test_stage_f_adversarial.SupplyRules.test_engine_and_shared_stock_runner_agree_for_600_rounds) ... ok
+test_known_limit_supply_still_dips_as_need_nears_the_maximum_flow (tests.test_stage_f_adversarial.SupplyRules.test_known_limit_supply_still_dips_as_need_nears_the_maximum_flow)
+Documented, not fixed by v1.1: below the maximum flow, a larger need still asks for a larger rise. ... ok
+test_no_authorized_harvest_ever_crosses_the_floor (tests.test_stage_f_adversarial.SupplyRules.test_no_authorized_harvest_ever_crosses_the_floor) ... ok
+test_reserve_is_spent_before_exceptional_harvest_even_when_the_parent_runs_short (tests.test_stage_f_adversarial.SupplyRules.test_reserve_is_spent_before_exceptional_harvest_even_when_the_parent_runs_short)
+The middle commons plans 2 from reserve and 2 live, then the root can only cover 3 of the 4. ... ok
+test_rule_a_is_the_largest_lawful_harvest (tests.test_stage_f_adversarial.SupplyRules.test_rule_a_is_the_largest_lawful_harvest)
+Compare with a fine grid search that knows nothing about the closed form. ... ok
+test_rule_a_supplies_something_at_every_stock_above_the_floor (tests.test_stage_f_adversarial.SupplyRules.test_rule_a_supplies_something_at_every_stock_above_the_floor) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 27.779s
+
+OK

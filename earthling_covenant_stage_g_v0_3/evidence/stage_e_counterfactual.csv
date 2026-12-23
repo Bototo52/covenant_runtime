@@ -1,0 +1,5 @@
+regime,controller,governance,stock_survived,final_stock_positive,min_stock,final_stock,floor_breaches,first_breach_round,first_zero_round,cumulative_extraction,preservation_deficit,emergencies,recovery_rounds
+A,False,False,False,False,0,0,4,3,3,7095/64,12,3,
+B,True,False,True,True,174648495/2097152,2997214785/33554432,0,,,45,0,0,
+C,False,True,True,True,26056209/524288,474412833/8388608,0,,,84,0,0,
+D,True,True,True,True,174648495/2097152,2997214785/33554432,0,,,45,0,0,

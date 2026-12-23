@@ -1,0 +1,11 @@
+classification changed True 12
+classification controls True 63
+control m True 90
+control ordinary True 90
+control r True 90
+no repeated referral True 2
+pair overdue True 90
+pair reviewed True 90
+stake controls True 18
+stake only during repeat True 6
+total 551

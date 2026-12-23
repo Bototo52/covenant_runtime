@@ -1,0 +1,214 @@
+orders: none  filing order: AB
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 28}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 1, b2: 0}, C: {c1: 3}}
+    delivered              (1, 1, 3)
+    extraction             {root: 5, A: 1, B: 1, C: 3}
+    post_extraction_stock  {root: 75, A: 43/2, B: 43/2, C: 25}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 3}
+    preservation_paid      {root: 5, A: 1, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'ordinary', A: 'partial_exception', B: 'partial_exception', C: 'full_exception'}
+orders: none  filing order: BA
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 28}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 1, b2: 0}, C: {c1: 3}}
+    delivered              (1, 1, 3)
+    extraction             {root: 5, A: 1, B: 1, C: 3}
+    post_extraction_stock  {root: 75, A: 43/2, B: 43/2, C: 25}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 3}
+    preservation_paid      {root: 5, A: 1, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'ordinary', A: 'partial_exception', B: 'partial_exception', C: 'full_exception'}
+orders: A  filing order: AB
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 28}
+    awards                 {A: {a1: 0, a2: 5/2}, B: {b1: 1, b2: 0}, C: {c1: 3}}
+    delivered              (5/2, 1, 3)
+    extraction             {root: 13/2, A: 5/2, B: 1, C: 3}
+    post_extraction_stock  {root: 147/2, A: 20, B: 43/2, C: 25}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 3}
+    preservation_paid      {root: 13/2, A: 5/2, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'ordinary', A: 'partial_exception', B: 'partial_exception', C: 'full_exception'}
+orders: A  filing order: BA
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 28}
+    awards                 {A: {a1: 0, a2: 5/2}, B: {b1: 1, b2: 0}, C: {c1: 3}}
+    delivered              (5/2, 1, 3)
+    extraction             {root: 13/2, A: 5/2, B: 1, C: 3}
+    post_extraction_stock  {root: 147/2, A: 20, B: 43/2, C: 25}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 3}
+    preservation_paid      {root: 13/2, A: 5/2, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'ordinary', A: 'partial_exception', B: 'partial_exception', C: 'full_exception'}
+orders: B  filing order: AB
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 28}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 0, b2: 5/2}, C: {c1: 3}}
+    delivered              (1, 5/2, 3)
+    extraction             {root: 13/2, A: 1, B: 5/2, C: 3}
+    post_extraction_stock  {root: 147/2, A: 43/2, B: 20, C: 25}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 3}
+    preservation_paid      {root: 13/2, A: 1, B: 5/2, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'ordinary', A: 'partial_exception', B: 'partial_exception', C: 'full_exception'}
+orders: B  filing order: BA
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 28}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 0, b2: 5/2}, C: {c1: 3}}
+    delivered              (1, 5/2, 3)
+    extraction             {root: 13/2, A: 1, B: 5/2, C: 3}
+    post_extraction_stock  {root: 147/2, A: 43/2, B: 20, C: 25}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 3}
+    preservation_paid      {root: 13/2, A: 1, B: 5/2, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'ordinary', A: 'partial_exception', B: 'partial_exception', C: 'full_exception'}
+orders: A+B  filing order: AB
+    ROUND NOT SETTLED: ValueError: consumption, draw, and deposit must be non-negative
+orders: A+B  filing order: BA
+    ROUND NOT SETTLED: ValueError: consumption, draw, and deposit must be non-negative
+short-plan variant, root reserve 0 of 0; orders: none
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 1, b2: 0}, C: {c1: 3, c2: 0}}
+    delivered              (1, 1, 3)
+    extraction             {root: 5, A: 1, B: 1, C: 3}
+    post_extraction_stock  {root: 75, A: 43/2, B: 43/2, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 5, A: 1, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}
+short-plan variant, root reserve 0 of 0; orders: A
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 0, a2: 5/2}, B: {b1: 1, b2: 0}, C: {c1: 3, c2: 0}}
+    delivered              (5/2, 1, 3)
+    extraction             {root: 13/2, A: 5/2, B: 1, C: 3}
+    post_extraction_stock  {root: 147/2, A: 20, B: 43/2, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 13/2, A: 5/2, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}
+short-plan variant, root reserve 0 of 0; orders: B
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 0, b2: 5/2}, C: {c1: 3, c2: 0}}
+    delivered              (1, 5/2, 3)
+    extraction             {root: 13/2, A: 1, B: 5/2, C: 3}
+    post_extraction_stock  {root: 147/2, A: 43/2, B: 20, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 13/2, A: 1, B: 5/2, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}
+short-plan variant, root reserve 0 of 0; orders: A+B
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 0, a2: 5/2}, B: {b1: 0, b2: 5/2}, C: {c1: 3, c2: 0}}
+    delivered              (5/2, 5/2, 3)
+    extraction             {root: 8, A: 5/2, B: 5/2, C: 3}
+    post_extraction_stock  {root: 72, A: 20, B: 20, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 15/2, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 8, A: 5/2, B: 5/2, C: 3}
+    over_authorized        {root: 1/2}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}
+short-plan variant, root reserve 2 of 5; orders: none
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 1, b2: 0}, C: {c1: 3, c2: 0}}
+    delivered              (1, 1, 3)
+    extraction             {root: 5, A: 1, B: 1, C: 3}
+    post_extraction_stock  {root: 75, A: 43/2, B: 43/2, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 8, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 5, A: 1, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}
+short-plan variant, root reserve 2 of 5; orders: A
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 0, a2: 5/2}, B: {b1: 1, b2: 0}, C: {c1: 3, c2: 0}}
+    delivered              (5/2, 1, 3)
+    extraction             {root: 13/2, A: 5/2, B: 1, C: 3}
+    post_extraction_stock  {root: 147/2, A: 20, B: 43/2, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 8, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 13/2, A: 5/2, B: 1, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}
+short-plan variant, root reserve 2 of 5; orders: B
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 1, a2: 0}, B: {b1: 0, b2: 5/2}, C: {c1: 3, c2: 0}}
+    delivered              (1, 5/2, 3)
+    extraction             {root: 13/2, A: 1, B: 5/2, C: 3}
+    post_extraction_stock  {root: 147/2, A: 43/2, B: 20, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 8, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 13/2, A: 1, B: 5/2, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}
+short-plan variant, root reserve 2 of 5; orders: A+B
+    opening_stock          {root: 80, A: 45/2, B: 45/2, C: 80}
+    awards                 {A: {a1: 0, a2: 5/2}, B: {b1: 0, b2: 5/2}, C: {c1: 3, c2: 0}}
+    delivered              (5/2, 5/2, 3)
+    extraction             {root: 15/2, A: 5/2, B: 5/2, C: 3}
+    post_extraction_stock  {root: 145/2, A: 20, B: 20, C: 77}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+    authorized             {root: 8, A: 5/2, B: 5/2, C: 15/2}
+    preservation_paid      {root: 8, A: 5/2, B: 5/2, C: 3}
+    over_authorized        {}
+    plan_source            {root: 'short', A: 'partial_exception', B: 'partial_exception', C: 'ordinary'}

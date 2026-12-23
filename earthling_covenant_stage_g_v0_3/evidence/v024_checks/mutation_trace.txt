@@ -1,0 +1,291 @@
+2 refill while short noticed by interactions: test_no_refill_unless_the_ordinary_allowance_met_all_preservation
+4 triage largest first noticed by interactions: test_only_the_orders_drawing_more_are_referred
+0 rise halved noticed by adversarial: test_known_limit_supply_still_dips_as_need_nears_the_maximum_flow
+EXCEPTION lower classes paid while short STOP_DETAIL stage_f.coupling.InvariantError: root: non-preservation service 3 during preservation shortfall
+3 lower classes paid while short noticed by governance: test_03_no_lower_class_when_whole_claim_does_not_fit (stopped with an error)
+5 two owners of one duty noticed by adversarial: test_one_duty_cannot_be_claimed_by_two_children
+1 partial ignores floor noticed by governance: test_01_partial_plan_stops_at_floor
+6 recognized amount ignored noticed by adversarial: test_recognition_never_exceeds_the_evidence_or_the_claim
+9 exception before reserve noticed by adversarial: test_reserve_is_spent_before_exceptional_harvest_even_when_the_parent_runs_short
+10 shock not in input digest noticed by adversarial: test_chronology_and_exact_retry
+11 parent plans for unusable demand noticed by interactions: test_an_unlawful_order_does_not_take_a_lawful_one_with_it
+8 cases never close noticed by governance: test_an_order_ends_with_its_case
+15 only nearest authority asked noticed by governance: test_two_authorities_must_recognize_the_same_duty
+16 panel can be one person noticed by adversarial: test_one_approval_is_not_enough
+18 panel order skips lawfulness noticed by adversarial: test_a_panel_can_redivide_later_rounds_but_not_the_past_or_the_limit
+19 unrecognized gap hidden noticed by governance: test_a_partly_recognized_indivisible_need_is_never_called_fully_met
+20 Rule A on gross need (review) noticed by governance: test_rule_a_uses_what_is_left_after_the_reserve
+21 claim amount left out of retry (review) noticed by governance: test_a_retry_with_any_changed_claim_field_is_refused
+22 orders never checked together noticed by governance: test_opposing_orders_cannot_cancel_all_preservation
+12 stall only if falling noticed by acceptance: SF05c GateFailure
+7 child digests unchecked noticed by acceptance: SF09 GateFailure
+14 full exception must grow noticed by acceptance: SF05c GateFailure
+13 breach overlap counted twice noticed by acceptance: SF06 GateFailure
+EXCEPTION order not checked against the tree STOP_DETAIL TypeError: argument of type 'NoneType' is not iterable
+24 order not checked against the tree noticed by governance: test_one_lawful_order_cannot_strand_supply_against_a_physical_limit (stopped with an error)
+23 only total cancellation noticed noticed by interactions: test_orders_that_would_add_their_costs_together_are_both_set_aside
+26 stakeholder sits as alternate noticed by governance: test_nobody_with_a_stake_sits_in_any_seat
+27 unlisted claimant may sit noticed by governance: test_nobody_with_a_stake_sits_in_any_seat
+EXCEPTION refill after operating STOP_DETAIL InvariantError root: non-preservation service 7/2 exceeds ordinary allowance 5/2
+17 refill after operating noticed by acceptance: SF05d InvariantError (stopped with an error)
+28 recognition follows the document noticed by governance: test_recognized_priority_does_not_travel_to_another_assignment
+31 duties need not match across levels noticed by governance: test_two_authorities_must_recognize_the_same_duty
+25 order outlives its case noticed by governance: test_an_order_ends_with_its_case
+30 commitment swap unnoticed noticed by governance: test_recognized_priority_does_not_travel_to_another_assignment
+32 future decision hides the present one noticed by adversarial: test_recognition_never_exceeds_the_evidence_or_the_claim
+33 committed rounds can be re-decided noticed by governance: test_no_decision_reaches_back_into_a_committed_round
+34 party to a contest may judge it noticed by governance: test_a_contested_duty_can_change_hands_once_and_is_never_paid_twice
+36 recognition basis not recorded noticed by governance: test_recognition_evidence_and_votes_change_the_checkpoint
+29 floor taken from the document noticed by governance: test_recognition_stays_with_its_assignment_commitment_and_floor
+39 partial minimum reported as full noticed by governance: test_every_shared_level_must_settle_viability_and_the_least_favorable_counts
+38 closed cases drop out of the queue noticed by independence: test_unrelated_claim_remains_eligible_across_tiers
+40 exception never runs out noticed by interactions: test_exhausted_ceiling_protects_same_claim_in_both_paths
+41 exception may cost as much as it saves noticed by interactions: test_exhausted_ceiling_protects_same_claim_in_both_paths
+43 panel member substantiates the loss noticed by authority: test_an_improper_exception_is_refused_even_before_its_loss_is_registered
+37 sanction evidence not recorded noticed by governance: test_sanction_and_hold_evidence_change_the_checkpoint
+42 supply kept back is forgotten each round noticed by governance: test_42_order_and_loss_totals_agree
+44 order may crowd out more than it gives noticed by governance: test_an_order_cannot_crowd_out_more_preservation_than_it_gives
+47 request of another holon still waits noticed by governance: test_47_partial_path_cannot_reenter_queue_for_another_owner
+48 unsupported excess waits for leftovers noticed by governance: test_48_bounds_report_no_pending_excess
+46 supply held back is passed to a sibling noticed by interactions: test_neutral_parent_leaves_full_child_exception_accounted
+49 leftovers shared by size noticed by governance: test_49_equal_pending_shares
+50 weak application lowers the floor noticed by governance: test_a_weak_application_lowers_neither_amount_nor_floor
+52 one level settles viability for all noticed by governance: test_every_shared_level_must_settle_viability_and_the_least_favorable_counts
+53 complement need not cover the rest noticed by governance: test_a_complement_must_cover_the_whole_rest_on_evidence
+51 finding answers other questions too noticed by governance: test_a_finding_answers_only_the_question_it_was_asked
+45 exception reaches outside its holon noticed by governance: test_supply_held_by_an_exception_is_not_passed_on_by_an_order_above_it
+56 struck criterion still in use noticed by governance: test_a_struck_criterion_decides_nothing_more
+57 useless minimum loses its entitlement noticed by governance: test_every_shared_level_must_settle_viability_and_the_least_favorable_counts
+54 unconfirmed minimum not expedited noticed by independence: test_unrelated_claim_remains_eligible_across_tiers
+59 any exception switches the guard off noticed by interactions: test_idle_exception_does_not_authorize_joint_displacement
+61 holon charged for the order above it noticed by interactions: test_joint_constraints_do_not_disqualify_a_solo_order
+58 loss forgotten each round noticed by governance: test_42_order_and_loss_totals_agree
+62 displaced need costs nothing noticed by interactions: test_verified_displacement_without_idle_still_protected
+64 separate units below not added up noticed by interactions: test_two_physical_holds_add_within_one_order
+65 siblings in one round not added up noticed by interactions: test_exhausted_ceiling_protects_same_claim_in_both_paths
+35 order reasons not recorded noticed by governance: test_every_term_of_a_panel_order_changes_the_checkpoint
+66 unlawful order takes a lawful one with it noticed by interactions: test_verified_displacement_without_idle_still_protected
+67 used-up exception still displaces noticed by interactions: test_joint_constraints_do_not_disqualify_a_solo_order
+EXCEPTION holon paid beyond its own exception STOP_DETAIL KeyError: 'root'
+68 holon paid beyond its own exception noticed by interactions: test_two_physical_holds_add_within_one_order (stopped with an error)
+63 nested units counted at every level noticed by interactions: test_partial_overlap_nested_exceptions_bar_cross_review
+69 room below zero shared out noticed by interactions: test_joint_cut_requires_someone_outside_both_panels
+70 exception use not in the ledger noticed by interactions: test_displacing_verified_need_counts_against_the_loss
+71 request keeps its first route noticed by interactions: test_07_no_stranded_surplus_with_alternative_route
+72 first full limit stops everyone noticed by interactions: test_an_approved_request_leaves_no_room_for_a_second_one_beyond_the_need
+73 approved part waits again noticed by interactions: test_an_approved_request_leaves_no_room_for_a_second_one_beyond_the_need
+EXCEPTION one review covers later claimants STOP_DETAIL ValueError: not enough values to unpack (expected 1, got 0)
+75 one review covers later claimants noticed by interactions: test_a_second_unconfirmed_claimant_is_not_covered_by_the_first_review (stopped with an error)
+76 settled question asked again each round noticed by interactions: test_a_second_unconfirmed_claimant_is_not_covered_by_the_first_review
+78 refused increase ends the approval noticed by interactions: test_09_refusal_of_increment_respects_active_base
+77 lateness runs from the opening noticed by interactions: test_a_second_unconfirmed_claimant_is_not_covered_by_the_first_review
+74 one review covers every later use noticed by interactions: test_11_new_use_after_review_requires_review
+81 failed reassessment blocks appeal by id noticed by interactions: test_06_underlying_refusal_remains_appealable_by_id
+80 failed reassessment resets review clock noticed by interactions: test_02_failed_reassessment_cannot_advance_fresh_filing_date
+82 canonical loss_id ignored for digest noticed by authority: test_an_order_on_file_names_the_loss_its_document_belongs_to
+84 unregistered loss still counts noticed by interactions: test_inactive_registration_cannot_substitute_another_loss
+83 registered ceiling amendment ignored noticed by independence: test_no_new_authority
+85 improper filing tied to a loss anyway noticed by interactions: test_inactive_registration_cannot_substitute_another_loss
+87 loss in force before it starts noticed by authority: test_the_latest_decision_in_effect_governs
+86 ended loss still in force noticed by authority: test_the_latest_decision_in_effect_governs
+89 oldest amendment governs noticed by authority: test_the_latest_decision_in_effect_governs
+88 amendment counts before its round noticed by authority: test_the_latest_decision_in_effect_governs
+91 loss registered for settled rounds noticed by authority: test_nothing_is_decided_for_a_round_already_settled
+90 amendment reaches into settled rounds noticed by authority: test_nothing_is_decided_for_a_round_already_settled
+79 failed reassessment counts as a refusal noticed by interactions: test_a_failed_reassessment_changes_nothing
+55 criterion judged by its authors noticed by acceptance: SF04c GateFailure
+92 no holon asked about its loss noticed by authority: test_registering_the_loss_for_the_whole_tree_does_not_stand_in_for_approval
+93 any approval covers any size noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+96 approval counts before its round noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+98 panel accepts the cost of its own order noticed by authority: test_who_may_not_decide_for_the_affected_holon
+97 withdrawn approval still counts noticed by independence: test_fresh_approval_restores_prospectively
+100 approval names another holon's people noticed by authority: test_an_approval_speaks_only_for_its_own_holon_and_only_ahead
+95 approval outlives its rounds noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+99 beneficiary approves for another holon noticed by authority: test_who_may_not_decide_for_the_affected_holon
+102 second panel vouches for its own evidence noticed by authority: test_an_improper_exception_is_refused_even_before_its_loss_is_registered
+103 blank evidence accepted noticed by authority: test_an_improper_exception_is_refused_even_before_its_loss_is_registered
+94 approval for another loss accepted noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+EXCEPTION evidence joins a loss unchecked through an order STOP_DETAIL ValueError: duplicate order_id
+104 evidence joins a loss unchecked through an order noticed by independence: test_judging_first_bars_vouching_later (stopped with an error)
+105 order may outlast its loss noticed by interactions: test_02_registered_digest_cannot_be_relabelled_under_new_loss_id
+108 order and register disagree on the ceiling noticed by authority: test_a_filing_that_fails_late_changes_nothing
+109 old amount stretched to the new term noticed by authority: test_a_later_smaller_approval_starts_when_the_earlier_one_ends
+101 approval not in the ledger noticed by authority: test_approvals_are_bound_into_the_checkpoint
+110 shorter approval ends a longer one noticed by authority: test_a_larger_shorter_approval_does_not_end_a_longer_one
+111 reassessment caps nothing before it noticed by authority: test_a_supported_reassessment_caps_everything_approved_before_it
+106 order may span a gap in its loss noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap
+EXCEPTION extension on file ignored STOP_DETAIL ValueError: panel order dates fall outside registered loss effective dates
+107 extension on file ignored noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap (stopped with an error)
+112 exception second panel approves affected holon noticed by authority: test_exception_second_panel_cannot_also_approve_affected_holon
+114 supplemental attestor sits on approval panel noticed by authority: test_supplemental_evidence_attestor_is_barred_from_approval_and_amendment
+117 prohibited seat masked by eligible majority noticed by authority: test_supplemental_attestor_on_amendment
+115 reallocation cut opens no review noticed by interactions: test_parent_alone_cannot_close
+119 late attestor conflict ignored at settlement noticed by authority: test_approval_before_attestation
+118 attestor change on same doc skips digest noticed by independence: test_new_pair_after_approval
+116 reallocation cut is not expedited noticed by independence: test_unrelated_claim_remains_eligible_across_tiers
+122 late evidence panel overlap ignored at settlement noticed by independence: test_new_pair_after_approval
+123 approving panel may raise the ceiling noticed by independence: test_a_dissenter_or_a_source_for_the_approval_counts_too
+125 approval's source may raise the ceiling noticed by independence: test_a_dissenter_or_a_source_for_the_approval_counts_too
+124 dissenting approver may raise the ceiling noticed by independence: test_a_dissenter_or_a_source_for_the_approval_counts_too
+126 amending panel may approve a cut noticed by independence: test_nor_can_the_panel_that_raised_it_accept_the_cut
+128 earlier source may accept new evidence noticed by independence: test_vouching_first_bars_judging_later
+120 repeated reallocation cut skips review event noticed by authority: test_repeat_plain_cut_after_review
+113 dissenting order seat approves affected holon noticed by authority: test_dissenting_and_conflicted_order_seats_cannot_approve_affected_holon
+129 new pairing left off the record noticed by independence: test_a_pairing_filed_with_an_order_is_recorded_too
+127 judge of the loss may vouch for it later noticed by independence: test_judging_first_bars_vouching_later
+121 order or second panel substantiates approval noticed by authority: test_order_or_second_panel_member_cannot_attest_affected_holon_approval
+131 source may decide an order under its loss noticed by independence: test_vouching_first_bars_judging_later
+132 stakes read one round late noticed by interactions: test_lost_independence_prevents_transfer
+135 lapsed cut to the ceiling is undone noticed by independence: test_terms_by_round
+136 lapsed rise ends the loss noticed by independence: test_terms_by_round
+137 lapsed ending is undone noticed by independence: test_terms_by_round
+138 lapsed registration still permits noticed by independence: test_terms_by_round
+134 lapsed panel still sets terms noticed by independence: test_nor_extend_or_restore_the_loss
+133 lapse forgotten once the conflict ends noticed by independence: test_no_new_approval_no_restart
+140 stake of the panel that accepted evidence ignored noticed by independence: test_the_loss_falls_when_the_last_accepted_evidence_lapses
+60 exception answers for the order above it noticed by interactions: test_72_settings
+142 later stake of an approver ignored noticed by independence: test_sponsor_is_approver_in_same_round
+130 lapsed acceptance cannot be renewed noticed by independence: test_confirming_the_loss_and_its_evidence_are_separate_decisions
+139 loss stands with nobody vouching noticed by independence: test_the_loss_falls_when_the_last_accepted_evidence_lapses
+143 later stake of an approval's source ignored noticed by independence: test_approval_attestor_becomes_sponsor
+145 later stake of the order panel ignored noticed by interactions: test_lost_independence_prevents_transfer
+141 stake of the source ignored noticed by independence: test_the_loss_falls_when_the_last_accepted_evidence_lapses
+146 order without an exception exempt noticed by interactions: test_lost_independence_prevents_transfer
+147 later stake of the second panel ignored noticed by independence: test_second_panel_member_becomes_sponsor
+152 order's own panel raises its ceiling noticed by independence: test_a_cut_now_that_undoes_a_deeper_one_later_is_a_raise
+144 lapsed withdrawal revives the older approval noticed by independence: test_a_lapsed_withdrawal_does_not_revive_the_approval_it_replaced
+148 later stake of the exception's source ignored noticed by independence: test_the_loss_stands_while_anyone_independent_vouches_for_it
+154 order panel raises the ceiling noticed by independence: test_a_cut_now_that_undoes_a_deeper_one_later_is_a_raise
+151 order may be filed on a lapsed loss noticed by independence: test_evidence_they_accepted_does_not_prop_up_their_own_order
+157 raise checked in the first round only noticed by independence: test_a_cut_now_that_undoes_a_deeper_one_later_is_a_raise
+EXCEPTION lapsed decisions not in the ledger STOP_DETAIL TypeError: 'NoneType' object is not iterable
+150 lapsed decisions not in the ledger noticed by independence: test_the_ledger_shows_what_had_lapsed (stopped with an error)
+155 second panel raises the ceiling noticed by independence: test_nor_extend_or_restore_the_loss
+EXCEPTION order's own panel may not lower its ceiling STOP_DETAIL PermissionError: nobody on a panel of order 'o' may raise the ceiling it relies on or extend its loss; an independent panel must decide
+156 order's own panel may not lower its ceiling noticed by independence: test_nor_extend_or_restore_the_loss (stopped with an error)
+EXCEPTION lapsed terms not in the ledger STOP_DETAIL TypeError: 'NoneType' object is not subscriptable
+149 lapsed terms not in the ledger noticed by independence: test_the_ledger_shows_what_had_lapsed (stopped with an error)
+EXCEPTION withdrawn order still ties its panel STOP_DETAIL PermissionError: nobody on a panel of order 'o' may raise the ceiling it relies on or extend its loss; an independent panel must decide
+159 withdrawn order still ties its panel noticed by independence: test_once_the_order_is_over_or_withdrawn_its_panel_is_free (stopped with an error)
+161 own ceiling or evidence counts at settlement noticed by independence: test_shared_low_ceiling_sets_both_aside
+160 own earlier ceiling allowed at filing noticed by independence: test_raising_it_first_does_not_help
+EXCEPTION lapsed order still ties its panel STOP_DETAIL PermissionError: nobody on a panel of order 'o' may raise the ceiling it relies on or extend its loss; an independent panel must decide
+158 lapsed order still ties its panel noticed by interactions: test_lapsed_order_cannot_block_independent_amendment (stopped with an error)
+153 dissenter or alternate raises the ceiling noticed by independence: test_no_seat_on_either_panel_may_raise_it
+162 own evidence props up its order noticed by independence: test_evidence_they_accepted_does_not_prop_up_their_own_order
+168 anyone may close a cut's review noticed by interactions: test_parent_alone_cannot_close
+163 own evidence accepted at filing noticed by independence: test_evidence_they_accepted_does_not_prop_up_their_own_order
+EXCEPTION second panel closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+169 second panel closes the review noticed by independence: test_nobody_closes_the_referral_of_their_own_order (stopped with an error)
+165 later stake in the loss ignored for its orders noticed by independence: test_a_source_must_stay_clear_of_the_holon_whose_loss_it_is
+EXCEPTION order panel closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+170 order panel closes the review noticed by interactions: test_dissenter_and_separate_loss_source_cannot_review (stopped with an error)
+EXCEPTION exception's source closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+171 exception's source closes the review noticed by independence: test_nobody_closes_the_referral_of_their_own_order (stopped with an error)
+167 lapses missing from the checkpoint noticed by independence: test_the_ledger_shows_what_had_lapsed
+173 sponsor who has sold up closes the review noticed by independence: test_sponsor_at_decision_time_is_ineligible
+174 stake in the loss's holon left off the record noticed by independence: test_sponsor_at_decision_time_is_ineligible
+164 party to the loss decides an order under it noticed by independence: test_nobody_with_a_stake_in_the_loss_decides_who_pays_for_it
+172 sponsor who arrived after the cut closes the review noticed by independence: test_whoever_has_bought_in_since_is_barred_too
+EXCEPTION approver closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+175 approver closes the review noticed by independence: test_everyone_behind_an_exception_is_barred_from_its_review (stopped with an error)
+166 order panel vouches later and keeps its order noticed by independence: test_vouching_after_the_order_is_filed_stops_the_order
+EXCEPTION approval's source closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+176 approval's source closes the review noticed by independence: test_everyone_behind_an_exception_is_barred_from_its_review (stopped with an error)
+EXCEPTION judge of the loss closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+177 judge of the loss closes the review noticed by independence: test_everyone_behind_an_exception_is_barred_from_its_review (stopped with an error)
+178 source for the loss closes the review noticed by interactions: test_dissenter_and_separate_loss_source_cannot_review
+181 withdrawal has no effect noticed by independence: test_its_own_panel_may_withdraw_it_from_the_next_round
+EXCEPTION decisions already reviewed still bar people STOP_DETAIL PermissionError: a prohibited member or alternate is seated on the panel
+179 decisions already reviewed still bar people noticed by independence: test_only_decisions_not_yet_reviewed_count (stopped with an error)
+180 continuing cut forgets who made it noticed by independence: test_only_decisions_not_yet_reviewed_count
+183 order that has ended can be withdrawn noticed by independence: test_what_cannot_be_withdrawn_and_by_whom
+184 interested panel withdraws an order noticed by independence: test_what_cannot_be_withdrawn_and_by_whom
+186 registration counts for an order its registrars decide noticed by independence: test_independent_confirmation_never_frees_original_registrars
+182 withdrawal brings an older order back noticed by independence: test_it_brings_no_older_order_back
+185 withdrawals left out of the ledger noticed by independence: test_its_own_panel_may_withdraw_it_from_the_next_round
+188 overdue review ignored noticed by independence: test_overdue_reason_survives_a_second_invalidity
+189 one round of grace too many noticed by independence: test_same_order_overdue_even_after_claimant_changes
+191 unrelated claimant's overdue cut holds it noticed by independence: test_unrelated_claim_remains_eligible_across_tiers
+190 deadline counted from the latest cut noticed by independence: test_earliest_exception_cut_even_after_claimant_changes
+193 a cut case that has closed is forgotten noticed by independence: test_reclassification_after_cut_carries_overdue_deadline_across_rounds
+196 current loss-holon sponsor closes referral noticed by independence: test_sponsor_now_in_loss_holon_is_ineligible
+194 a referral counts as an unreviewed cut noticed by independence: test_fresh_approval_restores_prospectively
+187 registrar bar ignores the second panel noticed by independence: test_no_seat_on_either_panel
+199 joint overdue cut ignored across paired orders noticed by interactions: test_retry_drops_inner_ceiling_after_joint_referral
+197 refiling same cut resets overdue deadline noticed by independence: test_temporary_becomes_standing
+202 sibling consumes withheld supply noticed by interactions: test_only_the_orders_drawing_more_are_referred
+192 reviewed cuts still hold the order noticed by interactions: test_independent_review_is_sufficient
+203 mixed ceilings leave one sibling in force noticed by interactions: test_exhausted_ceiling_protects_same_claim_in_both_paths
+195 expired replacement resurrects older order noticed by independence: test_it_brings_no_older_order_back
+198 continued cut ignores shortage boundary noticed by independence: test_independent_constraint_after_local_tier_recovery_remains_eligible
+207 shared supply check skipped noticed by interactions: test_only_the_orders_drawing_more_are_referred
+201 reclassification resets shortage episode noticed by independence: test_reclassification_after_cut_carries_overdue_deadline_across_rounds
+200 repeated referral forgets temporary sponsor noticed by independence: test_temporary_loss_holon_sponsor_cannot_close
+205 cross-tier overdue protection limited to leaf node noticed by independence: test_temporary_becomes_standing
+204 ceiling disagreement ignored when room exists noticed by independence: test_disagreement_even_with_room_under_both_limits
+211 first competing branch alone referred noticed by interactions: test_only_the_orders_drawing_more_are_referred
+210 exact fit to free supply refused noticed by interactions: test_parent_alone_cannot_close
+EXCEPTION small excess over free supply accepted STOP_DETAIL stage_f.coupling.InvariantError: root: preservation 37501/5000 exceeds the 15/2 its plan authorized
+209 small excess over free supply accepted noticed by interactions: test_small_excess (stopped with an error)
+213 every order in a competing branch referred noticed by interactions: test_only_the_orders_drawing_more_are_referred
+206 shortage episode never advances after recovery noticed by independence: test_genuine_recovery_ends_cross_tier_episode_while_preserving_accountability
+215 ancestor reimposes a cut after the lower limit binds noticed by interactions: test_joint_constraints_do_not_disqualify_a_solo_order
+217 settlement check removed noticed by interactions: test_root
+214 overlapping withholding charged twice noticed by interactions: test_partial_overlap_nested_exceptions_bar_cross_review
+218 settlement check at the root only noticed by interactions: test_intermediate_tier
+219 Rule B refill may go negative noticed by interactions: test_refill_is_never_negative
+EXCEPTION negative refill reaches the ecology STOP_DETAIL ValueError: consumption, draw, and deposit must be non-negative
+220 negative refill reaches the ecology noticed by interactions: test_negative_refill_refused (stopped with an error)
+221 reserve draw beyond authorization accepted noticed by interactions: test_reserve_draw_beyond_authorization_refused
+222 live harvest beyond authorization accepted noticed by interactions: test_live_harvest_beyond_authorization_refused
+EXCEPTION shared supply checked at the root only STOP_DETAIL stage_f.coupling.InvariantError: mid: preservation 8 exceeds the 15/2 its plan authorized
+208 shared supply checked at the root only noticed by interactions: test_intermediate_limit_preserves_unrelated_order (stopped with an error)
+224 non-preservation eligibility guard removed noticed by interactions: test_operating_ceiling_without_shortage
+225 non-preservation eligibility guard at root only noticed by interactions: test_operating_ceiling_without_shortage
+216 nested orders referred for disagreeing ceilings noticed by interactions: test_nested_orders_with_room_keep_applying_after_an_overlapping_raise
+228 parent reassignment still charges child exception noticed by interactions: test_joint_constraints_do_not_disqualify_a_solo_order
+212 unrelated branches referred with competitors noticed by interactions: test_intermediate_limit_preserves_unrelated_order
+229 partial parent reassignment double-counts child exception in reallocation noticed by interactions: test_joint_partial_cut_bars_both_panels
+231 counterfactual ordinary transfer replaces realized gain noticed by interactions: test_joint_partial_cut_bars_both_panels
+233 causal test removes one order at a time noticed by interactions: test_one_at_a_time_would_miss_two_sufficient_orders
+232 nested losses debit the same idle unit again noticed by interactions: test_partial_overlap_nested_exceptions_bar_cross_review
+234 conversion into withholding is not a contribution noticed by interactions: test_conversion_into_withholding_counts
+235 mitigating order counted as contributing noticed by interactions: test_order_that_only_reduces_the_cut_stays_eligible
+236 transfer measured as withholding noticed by interactions: test_conversion_into_withholding_counts
+230 parent-first bypasses the local match noticed by interactions: test_missing_approval_cannot_be_created_by_matching
+226 cross-review bar omits overlapping withheld orders noticed by interactions: test_proof_and_overlap_stay_distinct
+227 cross-review bar omits overlapping child order on reallocation noticed by interactions: test_contributors_separate_from_overlap
+223 inner subtree ceiling checked before assembling tree noticed by interactions: test_one_joint_ceiling_before_dropping_inner_orders
+239 causal contributors left out of the withheld review bar noticed by interactions: test_ledger_keeps_three_separate_records
+237 overflow presumes independence noticed by interactions: test_limit_excludes_without_creating_evidence
+238 causal limit not enforced noticed by interactions: test_limit_excludes_without_creating_evidence
+243 panel exhaustion not reported noticed by interactions: test_new_sponsor_is_excluded
+244 ledger omits review exclusions noticed by interactions: test_new_sponsor_is_excluded
+241 counterfactual settlement keeps every order in force noticed by interactions: test_group_only_referral_does_not_narrow_scope
+248 solo result ignores physical refusal noticed by interactions: test_physical_refusal_is_a_solo_failure
+249 solo result ignores final ceiling noticed by interactions: test_final_debit_is_checked_on_solo_settlement
+240 causal contributors left out of the reallocation review bar noticed by interactions: test_pause_and_control
+247 preliminary candidates count for overflow noticed by interactions: test_rejected_order_outside_scope
+251 stale stake snapshot controls ledger noticed by interactions: test_sponsor_snapshot
+245 ledger names only the accounting order as contributing noticed by interactions: test_ledger_keeps_three_separate_records
+242 exhausted roster may review itself noticed by interactions: test_13_real_orders
+250 combined referrals remove otherwise lawful contributors noticed by interactions: test_group_only_referral_does_not_narrow_scope
+246 escalation left out of the ledger noticed by interactions: test_13_real_orders
+252 overlap treated as witnessed noticed by interactions: test_proof_and_overlap_stay_distinct
+258 solitary rejected ceiling blocks unrelated claim noticed by interactions: test_spent_limit_does_not_move_to_another_claimant
+253 overlap missing from journal noticed by interactions: test_proof_and_overlap_stay_distinct
+259 spent protection forgotten noticed by interactions: test_exhausted_ceiling_protects_same_claim_in_both_paths
+260 replay forgets the fixed protective limit noticed by interactions: test_exhausted_ceiling_protects_same_claim_in_both_paths
+254 precaution mistaken for evidence noticed by interactions: test_limit_excludes_without_creating_evidence
+256 exhaustion waits to refer until overdue noticed by interactions: test_signal_now_with_original_deadlines
+263 a dropped order still sets the limit on retry noticed by interactions: test_retry_drops_inner_ceiling_after_joint_referral
+264 displaced verified claimant loses protection noticed by interactions: test_verified_displacement_without_idle_still_protected
+255 precautions missing from journal noticed by interactions: test_limit_excludes_without_creating_evidence
+257 referral gives exception an extra round noticed by interactions: test_signal_now_with_original_deadlines
+268 individual exception checked against net debit only noticed by interactions: test_overlapping_cost_is_checked_before_group_debit
+261 a transfer donor inherits the ceiling noticed by interactions: test_transferred_donor_has_no_retained_ceiling
+262 provisional rejection creates protections before overdue review noticed by interactions: test_transferred_donor_has_no_retained_ceiling
+265 inherited ceiling spreads through a mixed order noticed by interactions: test_lower_ceiling_does_not_spread_through_a_mixed_order
+267 transfer donor vetoes joint order at shared check noticed by interactions: test_transfer_and_withholding_are_separate
+266 transfer donor vetoes joint order at individual check noticed by interactions: test_transfer_and_withholding_are_separate

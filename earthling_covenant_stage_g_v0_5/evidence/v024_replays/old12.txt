@@ -1,0 +1,48 @@
+test_late_independent_supplement (__main__.Attestor.test_late_independent_supplement) ... ok
+test_late_supplement_by_amending_alternate (__main__.Attestor.test_late_supplement_by_amending_alternate) ... ok
+test_late_supplement_by_amending_voter (__main__.Attestor.test_late_supplement_by_amending_voter) ... ok
+test_supplement_first_blocks_amendment (__main__.Attestor.test_supplement_first_blocks_amendment) ... ok
+test_alternate_seat (__main__.Ceiling.test_alternate_seat) ... ok
+test_approval_panel_then_raise (__main__.Ceiling.test_approval_panel_then_raise) ... ok
+test_dissenting_seat (__main__.Ceiling.test_dissenting_seat) ... ok
+test_independent_authority (__main__.Ceiling.test_independent_authority) ... ok
+test_no_new_authority (__main__.Ceiling.test_no_new_authority) ... ok
+test_overlap_only_when_effective (__main__.Ceiling.test_overlap_only_when_effective) ... FAIL
+test_raise_then_approval_panel (__main__.Ceiling.test_raise_then_approval_panel) ... ok
+test_superseded_future_overlap_has_no_effect (__main__.Ceiling.test_superseded_future_overlap_has_no_effect) ... ok
+test_approval_attestor_becomes_sponsor (test_v011.CurrentStake.test_approval_attestor_becomes_sponsor) ... ok
+test_approver_becomes_loss_holon_sponsor (test_v011.CurrentStake.test_approver_becomes_loss_holon_sponsor) ... ok
+test_new_independent_sponsor (test_v011.CurrentStake.test_new_independent_sponsor) ... ok
+test_order_first_applies_after_stake_already_on_record (test_v011.CurrentStake.test_order_first_applies_after_stake_already_on_record) ... ok
+test_ordinary_order_member_now_a_sponsor (test_v011.CurrentStake.test_ordinary_order_member_now_a_sponsor) ... ok
+test_second_panel_member_becomes_sponsor (test_v011.CurrentStake.test_second_panel_member_becomes_sponsor) ... ok
+test_sponsor_is_approver_in_same_round (test_v011.CurrentStake.test_sponsor_is_approver_in_same_round) ... ok
+test_brand_new_document_counts (test_v011.Evidence.test_brand_new_document_counts) ... ok
+test_new_pair_after_approval (test_v011.Evidence.test_new_pair_after_approval) ... ok
+test_new_pair_changes_checkpoint (test_v011.Evidence.test_new_pair_changes_checkpoint) ... ok
+test_other_new_pair_before_approval (test_v011.Evidence.test_other_new_pair_before_approval) ... ok
+test_seen_pair_is_idempotent (test_v011.Evidence.test_seen_pair_is_idempotent) ... ok
+
+======================================================================
+FAIL: test_overlap_only_when_effective (__main__.Ceiling.test_overlap_only_when_effective)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./evidence/independent_review_v0_12/test_v012_retest.py", line 55, in test_overlap_only_when_effective
+    self.assertEqual(outcome(t,run(t,x,4)),('1/2','1/10','6/5'))
+AssertionError: Tuples differ: ('1/2', '1/2', '4/5') != ('1/2', '1/10', '6/5')
+
+First differing element 1:
+'1/2'
+'1/10'
+
+- ('1/2', '1/2', '4/5')
+?            ^    ^
+
++ ('1/2', '1/10', '6/5')
+?            ^^    ^
+
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.223s
+
+FAILED (failures=1)

@@ -1,0 +1,7 @@
+applied ['root'] aside {}
+use None
+solo debit recorded 0
+moves [('a', 'b', '1/2'), ('a', 'd', '1/2'), ('c', 'b', '1/2'), ('c', 'd', '1/2')]
+verified-to-unconfirmed transfer in solver record 1/2
+additive reading of 6.1: withheld 0 + displaced 1/2 = 1/2 -> positive
+Gate v1.3 s.1 count (what the solver records): 0 -> solo-zero

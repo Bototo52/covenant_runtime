@@ -1,0 +1,1 @@
+22 cases, 57 faults caught by the intended check, 57 neutralized passes, 0 unused switches

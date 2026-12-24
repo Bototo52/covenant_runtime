@@ -1,0 +1,1 @@
+PASS 99 {'trees': 4000, 'uses': 1964, 'protections': 1303, 'moves': 1203, 'groups': 1652, 'mixed_limits': 268}

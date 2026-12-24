@@ -1,0 +1,75 @@
+orders: none  filing order: AB
+    opening_stock          {root: 209/10, A: 103/5, B: 103/5, C: 21}
+    awards                 {A: {a1: 3/10, a2: 0}, B: {b1: 3/10, b2: 0}, C: {c1: 0}}
+    delivered              (3/10, 3/10, 0)
+    extraction             {root: 3/5, A: 3/10, B: 3/10, C: 0}
+    post_extraction_stock  {root: 203/10, A: 203/10, B: 203/10, C: 21}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+orders: none  filing order: BA
+    opening_stock          {root: 209/10, A: 103/5, B: 103/5, C: 21}
+    awards                 {A: {a1: 3/10, a2: 0}, B: {b1: 3/10, b2: 0}, C: {c1: 0}}
+    delivered              (3/10, 3/10, 0)
+    extraction             {root: 3/5, A: 3/10, B: 3/10, C: 0}
+    post_extraction_stock  {root: 203/10, A: 203/10, B: 203/10, C: 21}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+orders: A  filing order: AB
+    opening_stock          {root: 209/10, A: 103/5, B: 103/5, C: 21}
+    awards                 {A: {a1: 0, a2: 1/2}, B: {b1: 3/10, b2: 0}, C: {c1: 0}}
+    delivered              (1/2, 3/10, 0)
+    extraction             {root: 4/5, A: 1/2, B: 3/10, C: 0}
+    post_extraction_stock  {root: 201/10, A: 201/10, B: 203/10, C: 21}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+orders: A  filing order: BA
+    opening_stock          {root: 209/10, A: 103/5, B: 103/5, C: 21}
+    awards                 {A: {a1: 0, a2: 1/2}, B: {b1: 3/10, b2: 0}, C: {c1: 0}}
+    delivered              (1/2, 3/10, 0)
+    extraction             {root: 4/5, A: 1/2, B: 3/10, C: 0}
+    post_extraction_stock  {root: 201/10, A: 201/10, B: 203/10, C: 21}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: 'ordA', B: None}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+orders: B  filing order: AB
+    opening_stock          {root: 209/10, A: 103/5, B: 103/5, C: 21}
+    awards                 {A: {a1: 3/10, a2: 0}, B: {b1: 0, b2: 1/2}, C: {c1: 0}}
+    delivered              (3/10, 1/2, 0)
+    extraction             {root: 4/5, A: 3/10, B: 1/2, C: 0}
+    post_extraction_stock  {root: 201/10, A: 203/10, B: 201/10, C: 21}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+orders: B  filing order: BA
+    opening_stock          {root: 209/10, A: 103/5, B: 103/5, C: 21}
+    awards                 {A: {a1: 3/10, a2: 0}, B: {b1: 0, b2: 1/2}, C: {c1: 0}}
+    delivered              (3/10, 1/2, 0)
+    extraction             {root: 4/5, A: 3/10, B: 1/2, C: 0}
+    post_extraction_stock  {root: 201/10, A: 203/10, B: 201/10, C: 21}
+    floor_breach           {root: False, A: False, B: False, C: False}
+    applied                {A: None, B: 'ordB'}
+    set_aside              {A: None, B: None}
+    conservation           True
+    ledger_problems        []
+orders: A+B  filing order: AB
+    ROUND NOT SETTLED: InvariantError: root: harvest crossed the ecological floor
+orders: A+B  filing order: BA
+    ROUND NOT SETTLED: InvariantError: root: harvest crossed the ecological floor
+recovery
+    attempt 1: InvariantError: root: harvest crossed the ecological floor
+    attempt 2: InvariantError: root: harvest crossed the ecological floor
+    round still 1; checkpoint unchanged: True; ledger problems: []
+    after withdrawing ordB: round 2 settled, applied {'A': 'ordA', 'B': None}, delivered ['1/2', '3/10', '0']

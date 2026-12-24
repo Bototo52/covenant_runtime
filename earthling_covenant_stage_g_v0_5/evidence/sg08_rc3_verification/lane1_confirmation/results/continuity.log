@@ -1,0 +1,8 @@
+test_other_approves_first (__main__.Controls.test_other_approves_first) ... ok
+test_other_rejects_first (__main__.Controls.test_other_rejects_first) ... ok
+test_retry_after_interrupted_rejection_on_live_handle (__main__.Controls.test_retry_after_interrupted_rejection_on_live_handle) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.422s
+
+OK

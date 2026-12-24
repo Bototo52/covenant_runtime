@@ -1,0 +1,18 @@
+elapsed round 3 cap 1/2 paid 1/2 grant after reboot used voters ('EM1', 'EM2')
+no_grant round4 hard_stop_withheld paid 0
+round round4 hard_stop_withheld paid 0
+round round 5 cap 1/2 paid 1/2 grant after reboot used voters ('EM1', 'EM2')
+round_reboot round4 hard_stop_withheld paid 0
+round_reboot round 5 cap 1/2 paid 1/2 grant after reboot used voters ('EM1', 'EM2')
+round_conflict round4 hard_stop_withheld paid 0
+round_conflict round 5 cap 1/2 paid 0 grant after reboot invalidated_conflict voters ('EM2',)
+no_route round4 hard_stop_withheld paid 0
+no_route round5 0 hard_stop_withheld alternate due 3
+lost_route round3 escalation_unroutable alternate due 3
+lost_route round4 hard_stop_withheld paid 0
+lost_route restart hard_stop_withheld
+tie round 3 cap 1/2 paid 0 grant after reboot invalidated_conflict voters ('EM2', 'EM3')
+round4 preview ('0', '0')
+receipt {'ctrl': 'unchanged', 'left': 'unchanged', 'mover': 'unchanged', 'peer': 'unchanged', 'root': 'unchanged', 'sub': {'alice': '1->0'}}
+round4 actual 0
+Different from proposed expectations: []

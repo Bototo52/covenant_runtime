@@ -1,0 +1,19 @@
+test_equal_supply_and_replay (test_stage_e_review.Controls) ... ok
+test_known_recovery_duration (test_stage_e_review.Controls) ... ok
+test_mixed_triage_and_retrospective_review (test_stage_e_review.Controls) ... ok
+test_no_viable_indivisible_award (test_stage_e_review.Controls) ... ok
+test_physics_grid (test_stage_e_review.Controls) ... ok
+test_post_write_interruption_emergency (test_stage_e_review.Controls) ... ok
+test_proportional_grid_with_reserve (test_stage_e_review.Controls) ... ok
+test_common_shock_trajectory_with_stateful_supplier (test_stage_e_review.Followup) ... ok
+test_deadline_is_bound_to_the_audit_record (test_stage_e_review.Followup) ... ok
+test_omitted_request_uses_stage_b_default (test_stage_e_review.Followup) ... ok
+test_open_case_can_receive_a_single_decision (test_stage_e_review.Followup) ... ok
+test_panel_cannot_finalize_zero_with_viable_supply (test_stage_e_review.Followup) ... ok
+test_survival_distinguishes_extinction_then_replenishment (test_stage_e_review.Followup) ... ok
+test_verified_above_floor_gap_survives_emergency (test_stage_e_review.Followup) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.690s
+
+OK

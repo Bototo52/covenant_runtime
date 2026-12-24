@@ -1,0 +1,112 @@
+== C1 spared order (A realloc under P1 duplicate hold; S sibling); ceilings 1, prior 0
+  admissible: ['c', 'x', 'y']
+  applied   : {'c': 'A'}
+  aside x    : P1: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside y    : S: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  counted   : {}  cost: {}
+  loss use  : {}
+  paid!=auto: {'c.a1': '1/2', 'c.a2': '3/2'}
+  solo_debit: {'x/L': '1/2', 'y/L': '1/2'}
+  replay('c', 'x', 'y'): applied=['c'] aside=['x', 'y']
+  replay('x', 'y'): applied=[] aside=['x', 'y']
+  replay('c', 'y'): applied=['c', 'y'] aside=[]
+  replay('c',): applied=['c'] aside=[]
+  replay('c', 'x'): applied=['c', 'x'] aside=[]
+== C2 duplicate hold at two tiers (A and P1 both withhold a1 1/2)
+  admissible: ['c', 'x', 'y']
+  applied   : {}
+  aside c    : A: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside x    : P1: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside y    : S: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  counted   : {}  cost: {}
+  loss use  : {}
+  paid!=auto: {}
+  solo_debit: {'c/L': '1/2', 'x/L': '1/2', 'y/L': '1/2'}
+== C3 verified displacement (A moves verified a1 to unconfirmed a2) + S sibling
+  admissible: ['c', 'y']
+  applied   : {}
+  aside c    : A: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside y    : S: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  counted   : {}  cost: {}
+  loss use  : {}
+  paid!=auto: {}
+  solo_debit: {'c/L': '1/2', 'y/L': '1/2'}
+== C4 two losses: L2 group = two solo-zero orders charged under L1 holds (fallback, pass 1)
+  admissible: ['c', 'c2', 'x', 'y']
+  applied   : {'x': 'P1', 'y': 'Q1'}
+  aside c    : A: combined debits for loss 'L2' reach or exceed its ceiling; referred for review
+  aside c2   : A2: combined debits for loss 'L2' reach or exceed its ceiling; referred for review
+  counted   : {'x': '1/2', 'y': '1/2'}  cost: {'x': '1/2', 'y': '1/2'}
+  loss use  : {'L1': '1'}
+  paid!=auto: {'c.a1': '1/2', 'c2.e1': '1/2'}
+  solo_debit: {'x/L1': '1/2', 'y/L1': '1/2'}
+== C5 split: spared A (ceiling 3/4) vs active S (ceiling 2), separate branches; P1 on L1
+  admissible: ['c', 'x', 'y']
+  applied   : {'c': 'A', 'x': 'P1', 'y': 'S'}
+  counted   : {'c': '1/2', 'x': '1/2', 'y': '1/2'}  cost: {'c': '1/2', 'x': '1/2', 'y': '1/2'}
+  loss use  : {'L': '1', 'L1': '1/2'}
+  paid!=auto: {'c.a1': '1/2', 'y.b': '1/2'}
+  solo_debit: {'x/L1': '1/2', 'y/L': '1/2'}
+== C6 prior usage 1/4 near ceiling 1 (S1 spared structure)
+  admissible: ['c', 'x', 'y']
+  applied   : {'c': 'A'}
+  aside x    : P1: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside y    : S: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  counted   : {}  cost: {}
+  loss use  : {}
+  paid!=auto: {'c.a1': '1/2', 'c.a2': '3/2'}
+  solo_debit: {'x/L': '1/2', 'y/L': '1/2'}
+== C6b prior 1/4, S cut 1/8: together 5/8 -> 7/8 < 1, nobody over
+  admissible: ['c', 'x', 'y']
+  applied   : {'c': 'A', 'x': 'P1', 'y': 'S'}
+  counted   : {'c': '1/2', 'x': '0', 'y': '1/8'}  cost: {'c': '1/2', 'x': '1/2', 'y': '1/8'}
+  loss use  : {'L': '5/8'}
+  paid!=auto: {'c.a1': '1/2', 'y.b': '7/8'}
+  solo_debit: {'x/L': '1/2', 'y/L': '1/8'}
+== C7 spared A pushed over its own ceiling by joint charge (prior 1/2; P1 on L1) -> per-order check
+  admissible: ['c', 'x', 'y']
+  applied   : {'x': 'P1', 'y': 'S'}
+  aside c    : A: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+  counted   : {'x': '1/2', 'y': '1/8'}  cost: {'x': '1/2', 'y': '1/8'}
+  loss use  : {'L': '1/8', 'L1': '1/2'}
+  paid!=auto: {'c.a1': '1/2', 'y.b': '7/8'}
+  solo_debit: {'x/L1': '1/2', 'y/L': '1/8'}
+== C8 S active + two spared on L: S referred, then spared pair over on re-settle (fallback, pass 2)
+  admissible: ['c', 'c2', 'x', 'y', 'z']
+  applied   : {'x': 'P1', 'y': 'Q1'}
+  aside c    : A: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside c2   : A2: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside z    : S: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  counted   : {'x': '1/2', 'y': '1/2'}  cost: {'x': '1/2', 'y': '1/2'}
+  loss use  : {'L1': '1'}
+  paid!=auto: {'c.a1': '1/2', 'c2.e1': '1/2'}
+  solo_debit: {'x/L1': '1/2', 'y/L1': '1/2', 'z/L': '1/2'}
+== C9 retained protection (L, a1)=3/4 lowers spared A's limit; A,S ceilings equal (no split)
+  admissible: ['c', 'x', 'y']
+  applied   : {'c': 'A', 'x': 'P1', 'y': 'S'}
+  aside g    : R: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+  counted   : {'c': '1/2', 'x': '1/2', 'y': '1/4'}  cost: {'c': '1/2', 'x': '1/2', 'y': '1/4'}
+  loss use  : {'L': '3/4', 'L1': '1/2'}
+  paid!=auto: {'g.a1': '1/2', 'y.b': '3/4'}
+  solo_debit: {'x/L1': '1/2', 'y/L': '1/4'}
+  protections: {'L/a1': '3/4'}
+== C10 actives S (ceil 1) and T (ceil 2) split; remainder only spared A, A2 (second fallback)
+  admissible: ['c', 'c2', 'w', 'x', 'y', 'z']
+  applied   : {'x': 'P1', 'y': 'Q1'}
+  aside c    : A: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside c2   : A2: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+  aside w    : T: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+  aside z    : S: competing orders for loss 'L' disagree on its effective ceiling; referred for review
+  counted   : {'x': '1/2', 'y': '1/2'}  cost: {'x': '1/2', 'y': '1/2'}
+  loss use  : {'L1': '1'}
+  paid!=auto: {'c.a1': '1/2', 'c2.e1': '1/2'}
+  solo_debit: {'w/L': '1/8', 'x/L1': '1/2', 'y/L1': '1/2', 'z/L': '1/8'}
+== C4b all-spared L2 group whose members disagree on ceiling (3/2 vs 2), under ceiling
+  admissible: ['c', 'c2', 'x', 'y']
+  applied   : {'x': 'P1', 'y': 'Q1'}
+  aside c    : A: competing orders for loss 'L2' disagree on its effective ceiling; referred for review
+  aside c2   : A2: competing orders for loss 'L2' disagree on its effective ceiling; referred for review
+  counted   : {'x': '1/2', 'y': '1/2'}  cost: {'x': '1/2', 'y': '1/2'}
+  loss use  : {'L1': '1'}
+  paid!=auto: {'c.a1': '1/2', 'c2.e1': '1/2'}
+  solo_debit: {'x/L1': '1/2', 'y/L1': '1/2'}

@@ -1,0 +1,552 @@
+scenario,settings,expected,observed,matches
+control ordinary,"(Fraction(1, 20), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(1, 20), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(1, 20), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 20), Fraction(19, 20), True)",5/22,5/22,True
+pair overdue,"(Fraction(1, 20), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 20), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(1, 20), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(1, 20), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 20), Fraction(19, 20), False)",5/22,5/22,True
+pair overdue,"(Fraction(1, 20), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 10), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(1, 10), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(1, 10), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 10), Fraction(9, 10), True)",25/98,25/98,True
+pair overdue,"(Fraction(1, 10), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 10), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(1, 10), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(1, 10), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 10), Fraction(9, 10), False)",25/98,25/98,True
+pair overdue,"(Fraction(1, 10), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 10), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(1, 10), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(1, 10), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 10), Fraction(19, 20), True)",25/98,25/98,True
+pair overdue,"(Fraction(1, 10), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 10), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(1, 10), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(1, 10), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 10), Fraction(19, 20), False)",25/98,25/98,True
+pair overdue,"(Fraction(1, 10), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 20), Fraction(17, 20), True)",1/2,1/2,True
+control r,"(Fraction(3, 20), Fraction(17, 20), True)",1/2,1/2,True
+control m,"(Fraction(3, 20), Fraction(17, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 20), Fraction(17, 20), True)",55/194,55/194,True
+pair overdue,"(Fraction(3, 20), Fraction(17, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 20), Fraction(17, 20), False)",1/2,1/2,True
+control r,"(Fraction(3, 20), Fraction(17, 20), False)",1/2,1/2,True
+control m,"(Fraction(3, 20), Fraction(17, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 20), Fraction(17, 20), False)",55/194,55/194,True
+pair overdue,"(Fraction(3, 20), Fraction(17, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 20), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(3, 20), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(3, 20), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 20), Fraction(9, 10), True)",55/194,55/194,True
+pair overdue,"(Fraction(3, 20), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 20), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(3, 20), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(3, 20), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 20), Fraction(9, 10), False)",55/194,55/194,True
+pair overdue,"(Fraction(3, 20), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 20), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(3, 20), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(3, 20), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 20), Fraction(19, 20), True)",55/194,55/194,True
+pair overdue,"(Fraction(3, 20), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 20), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(3, 20), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(3, 20), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 20), Fraction(19, 20), False)",55/194,55/194,True
+pair overdue,"(Fraction(3, 20), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(4, 5), True)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(4, 5), True)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(4, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(4, 5), True)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(4, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(4, 5), False)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(4, 5), False)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(4, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(4, 5), False)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(4, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(17, 20), True)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(17, 20), True)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(17, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(17, 20), True)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(17, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(17, 20), False)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(17, 20), False)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(17, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(17, 20), False)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(17, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(9, 10), True)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(9, 10), False)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(19, 20), True)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 5), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(1, 5), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(1, 5), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 5), Fraction(19, 20), False)",5/16,5/16,True
+pair overdue,"(Fraction(1, 5), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(3, 4), True)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(3, 4), True)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(3, 4), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(3, 4), True)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(3, 4), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(3, 4), False)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(3, 4), False)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(3, 4), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(3, 4), False)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(3, 4), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(4, 5), True)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(4, 5), True)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(4, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(4, 5), True)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(4, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(4, 5), False)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(4, 5), False)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(4, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(4, 5), False)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(4, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(17, 20), True)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(17, 20), True)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(17, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(17, 20), True)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(17, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(17, 20), False)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(17, 20), False)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(17, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(17, 20), False)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(17, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(9, 10), True)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(9, 10), False)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(19, 20), True)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(1, 4), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(1, 4), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(1, 4), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(1, 4), Fraction(19, 20), False)",13/38,13/38,True
+pair overdue,"(Fraction(1, 4), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(7, 10), True)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(7, 10), True)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(7, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(7, 10), True)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(7, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(7, 10), False)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(7, 10), False)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(7, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(7, 10), False)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(7, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(3, 4), True)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(3, 4), True)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(3, 4), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(3, 4), True)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(3, 4), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(3, 4), False)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(3, 4), False)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(3, 4), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(3, 4), False)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(3, 4), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(4, 5), True)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(4, 5), True)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(4, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(4, 5), True)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(4, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(4, 5), False)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(4, 5), False)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(4, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(4, 5), False)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(4, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(17, 20), True)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(17, 20), True)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(17, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(17, 20), True)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(17, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(17, 20), False)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(17, 20), False)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(17, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(17, 20), False)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(17, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(9, 10), True)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(9, 10), False)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(19, 20), True)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(3, 10), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(3, 10), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(3, 10), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(3, 10), Fraction(19, 20), False)",35/94,35/94,True
+pair overdue,"(Fraction(3, 10), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(13, 20), True)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(13, 20), True)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(13, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(13, 20), True)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(13, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(13, 20), False)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(13, 20), False)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(13, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(13, 20), False)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(13, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(7, 10), True)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(7, 10), True)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(7, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(7, 10), True)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(7, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(7, 10), False)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(7, 10), False)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(7, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(7, 10), False)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(7, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(3, 4), True)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(3, 4), True)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(3, 4), True)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(3, 4), True)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(3, 4), True)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(3, 4), False)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(3, 4), False)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(3, 4), False)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(3, 4), False)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(3, 4), False)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(4, 5), True)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(4, 5), True)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(4, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(4, 5), True)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(4, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(4, 5), False)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(4, 5), False)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(4, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(4, 5), False)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(4, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(17, 20), True)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(17, 20), True)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(17, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(17, 20), True)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(17, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(17, 20), False)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(17, 20), False)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(17, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(17, 20), False)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(17, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(9, 10), True)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(9, 10), False)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(19, 20), True)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(7, 20), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(7, 20), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(7, 20), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(7, 20), Fraction(19, 20), False)",25/62,25/62,True
+pair overdue,"(Fraction(7, 20), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(3, 5), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(3, 5), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(3, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(3, 5), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(3, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(3, 5), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(3, 5), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(3, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(3, 5), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(3, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(13, 20), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(13, 20), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(13, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(13, 20), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(13, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(13, 20), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(13, 20), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(13, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(13, 20), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(13, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(7, 10), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(7, 10), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(7, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(7, 10), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(7, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(7, 10), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(7, 10), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(7, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(7, 10), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(7, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(3, 4), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(3, 4), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(3, 4), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(3, 4), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(3, 4), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(3, 4), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(3, 4), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(3, 4), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(3, 4), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(3, 4), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(4, 5), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(4, 5), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(4, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(4, 5), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(4, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(4, 5), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(4, 5), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(4, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(4, 5), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(4, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(17, 20), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(17, 20), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(17, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(17, 20), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(17, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(17, 20), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(17, 20), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(17, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(17, 20), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(17, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(9, 10), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(9, 10), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(19, 20), True)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(2, 5), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(2, 5), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(2, 5), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(2, 5), Fraction(19, 20), False)",10/23,10/23,True
+pair overdue,"(Fraction(2, 5), Fraction(19, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(11, 20), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(11, 20), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(11, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(11, 20), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(11, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(11, 20), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(11, 20), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(11, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(11, 20), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(11, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(3, 5), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(3, 5), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(3, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(3, 5), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(3, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(3, 5), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(3, 5), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(3, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(3, 5), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(3, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(13, 20), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(13, 20), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(13, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(13, 20), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(13, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(13, 20), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(13, 20), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(13, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(13, 20), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(13, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(7, 10), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(7, 10), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(7, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(7, 10), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(7, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(7, 10), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(7, 10), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(7, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(7, 10), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(7, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(3, 4), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(3, 4), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(3, 4), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(3, 4), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(3, 4), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(3, 4), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(3, 4), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(3, 4), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(3, 4), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(3, 4), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(4, 5), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(4, 5), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(4, 5), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(4, 5), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(4, 5), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(4, 5), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(4, 5), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(4, 5), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(4, 5), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(4, 5), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(17, 20), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(17, 20), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(17, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(17, 20), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(17, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(17, 20), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(17, 20), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(17, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(17, 20), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(17, 20), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(9, 10), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(9, 10), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(9, 10), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(9, 10), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(9, 10), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(9, 10), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(9, 10), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(9, 10), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(9, 10), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(9, 10), False)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(19, 20), True)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(19, 20), True)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(19, 20), True)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(19, 20), True)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(19, 20), True)",1/2,1/2,True
+control ordinary,"(Fraction(9, 20), Fraction(19, 20), False)",1/2,1/2,True
+control r,"(Fraction(9, 20), Fraction(19, 20), False)",1/2,1/2,True
+control m,"(Fraction(9, 20), Fraction(19, 20), False)",1/2,1/2,True
+pair reviewed,"(Fraction(9, 20), Fraction(19, 20), False)",85/182,85/182,True
+pair overdue,"(Fraction(9, 20), Fraction(19, 20), False)",1/2,1/2,True
+stake controls,"('A', 'member', (2,))",refused,refused,True
+stake only during repeat,"('A', 'member', (3,))",refused,refused,True
+stake controls,"('A', 'member', (4,))",refused,refused,True
+stake controls,"('A', 'member', ())",closed,closed,True
+stake controls,"('A', 'alternate', (2,))",refused,refused,True
+stake only during repeat,"('A', 'alternate', (3,))",refused,refused,True
+stake controls,"('A', 'alternate', (4,))",refused,refused,True
+stake controls,"('A', 'alternate', ())",closed,closed,True
+stake controls,"('A', 'dissent', (2,))",refused,refused,True
+stake only during repeat,"('A', 'dissent', (3,))",refused,refused,True
+stake controls,"('A', 'dissent', (4,))",refused,refused,True
+stake controls,"('A', 'dissent', ())",closed,closed,True
+stake controls,"('B', 'member', (2,))",refused,refused,True
+stake only during repeat,"('B', 'member', (3,))",refused,refused,True
+stake controls,"('B', 'member', (4,))",refused,refused,True
+stake controls,"('B', 'member', ())",closed,closed,True
+stake controls,"('B', 'alternate', (2,))",refused,refused,True
+stake only during repeat,"('B', 'alternate', (3,))",refused,refused,True
+stake controls,"('B', 'alternate', (4,))",refused,refused,True
+stake controls,"('B', 'alternate', ())",closed,closed,True
+stake controls,"('B', 'dissent', (2,))",refused,refused,True
+stake only during repeat,"('B', 'dissent', (3,))",refused,refused,True
+stake controls,"('B', 'dissent', (4,))",refused,refused,True
+stake controls,"('B', 'dissent', ())",closed,closed,True
+no repeated referral,A,closed,closed,True
+no repeated referral,B,closed,closed,True
+classification controls,"(Fraction(3, 1), Fraction(3, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(3, 1), Fraction(3, 1), False, False)",1/2,1/2,True
+classification controls,"(Fraction(3, 1), Fraction(3, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(3, 1), Fraction(7, 2), True, True)",1/10,1/10,True
+classification controls,"(Fraction(3, 1), Fraction(7, 2), False, False)",1/2,1/2,True
+classification controls,"(Fraction(3, 1), Fraction(7, 2), False, True)",1/2,1/2,True
+classification controls,"(Fraction(3, 1), Fraction(15, 4), True, True)",1/10,1/10,True
+classification controls,"(Fraction(3, 1), Fraction(15, 4), False, False)",1/2,1/2,True
+classification controls,"(Fraction(3, 1), Fraction(15, 4), False, True)",1/2,1/2,True
+classification controls,"(Fraction(3, 1), Fraction(19, 5), True, True)",1/10,1/10,True
+classification controls,"(Fraction(3, 1), Fraction(19, 5), False, False)",1/2,1/2,True
+classification changed,"(Fraction(3, 1), Fraction(19, 5), False, True)",1/2,1/2,True
+classification controls,"(Fraction(3, 1), Fraction(4, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(3, 1), Fraction(4, 1), False, False)",1/2,1/2,True
+classification changed,"(Fraction(3, 1), Fraction(4, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(3, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(7, 2), Fraction(3, 1), False, False)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(3, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(7, 2), True, True)",1/10,1/10,True
+classification controls,"(Fraction(7, 2), Fraction(7, 2), False, False)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(7, 2), False, True)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(15, 4), True, True)",1/10,1/10,True
+classification controls,"(Fraction(7, 2), Fraction(15, 4), False, False)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(15, 4), False, True)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(19, 5), True, True)",1/10,1/10,True
+classification controls,"(Fraction(7, 2), Fraction(19, 5), False, False)",1/2,1/2,True
+classification changed,"(Fraction(7, 2), Fraction(19, 5), False, True)",1/2,1/2,True
+classification controls,"(Fraction(7, 2), Fraction(4, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(7, 2), Fraction(4, 1), False, False)",1/2,1/2,True
+classification changed,"(Fraction(7, 2), Fraction(4, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(3, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(15, 4), Fraction(3, 1), False, False)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(3, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(7, 2), True, True)",1/10,1/10,True
+classification controls,"(Fraction(15, 4), Fraction(7, 2), False, False)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(7, 2), False, True)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(15, 4), True, True)",1/10,1/10,True
+classification controls,"(Fraction(15, 4), Fraction(15, 4), False, False)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(15, 4), False, True)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(19, 5), True, True)",1/10,1/10,True
+classification controls,"(Fraction(15, 4), Fraction(19, 5), False, False)",1/2,1/2,True
+classification changed,"(Fraction(15, 4), Fraction(19, 5), False, True)",1/2,1/2,True
+classification controls,"(Fraction(15, 4), Fraction(4, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(15, 4), Fraction(4, 1), False, False)",1/2,1/2,True
+classification changed,"(Fraction(15, 4), Fraction(4, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(19, 5), Fraction(3, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(19, 5), Fraction(3, 1), False, False)",1/2,1/2,True
+classification changed,"(Fraction(19, 5), Fraction(3, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(19, 5), Fraction(7, 2), True, True)",1/10,1/10,True
+classification controls,"(Fraction(19, 5), Fraction(7, 2), False, False)",1/2,1/2,True
+classification changed,"(Fraction(19, 5), Fraction(7, 2), False, True)",1/2,1/2,True
+classification controls,"(Fraction(19, 5), Fraction(15, 4), True, True)",1/10,1/10,True
+classification controls,"(Fraction(19, 5), Fraction(15, 4), False, False)",1/2,1/2,True
+classification changed,"(Fraction(19, 5), Fraction(15, 4), False, True)",1/2,1/2,True
+classification controls,"(Fraction(19, 5), Fraction(19, 5), True, True)",1/10,1/10,True
+classification controls,"(Fraction(19, 5), Fraction(19, 5), False, False)",1/2,1/2,True
+classification controls,"(Fraction(19, 5), Fraction(19, 5), False, True)",1/2,1/2,True
+classification controls,"(Fraction(19, 5), Fraction(4, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(19, 5), Fraction(4, 1), False, False)",1/2,1/2,True
+classification controls,"(Fraction(19, 5), Fraction(4, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(4, 1), Fraction(3, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(4, 1), Fraction(3, 1), False, False)",1/2,1/2,True
+classification changed,"(Fraction(4, 1), Fraction(3, 1), False, True)",1/2,1/2,True
+classification controls,"(Fraction(4, 1), Fraction(7, 2), True, True)",1/10,1/10,True
+classification controls,"(Fraction(4, 1), Fraction(7, 2), False, False)",1/2,1/2,True
+classification changed,"(Fraction(4, 1), Fraction(7, 2), False, True)",1/2,1/2,True
+classification controls,"(Fraction(4, 1), Fraction(15, 4), True, True)",1/10,1/10,True
+classification controls,"(Fraction(4, 1), Fraction(15, 4), False, False)",1/2,1/2,True
+classification changed,"(Fraction(4, 1), Fraction(15, 4), False, True)",1/2,1/2,True
+classification controls,"(Fraction(4, 1), Fraction(19, 5), True, True)",1/10,1/10,True
+classification controls,"(Fraction(4, 1), Fraction(19, 5), False, False)",1/2,1/2,True
+classification controls,"(Fraction(4, 1), Fraction(19, 5), False, True)",1/2,1/2,True
+classification controls,"(Fraction(4, 1), Fraction(4, 1), True, True)",1/10,1/10,True
+classification controls,"(Fraction(4, 1), Fraction(4, 1), False, False)",1/2,1/2,True
+classification controls,"(Fraction(4, 1), Fraction(4, 1), False, True)",1/2,1/2,True

@@ -1,0 +1,9 @@
+ceiling raise: none
+    (2, ('3/5', '0', '0'), '2/5', {'mid': 'order-mid', 'root': 'order-root'}, {'mid': '', 'root': ''})
+    (3, ('3/5', '0', '0'), '4/5', {'mid': 'order-mid', 'root': 'order-root'}, {'mid': '', 'root': ''})
+ceiling raise: independent panel
+    (2, ('3/5', '0', '0'), '2/5', {'mid': 'order-mid', 'root': 'order-root'}, {'mid': '', 'root': ''})
+    (3, ('3/5', '0', '0'), '4/5', {'mid': 'order-mid', 'root': 'order-root'}, {'mid': '', 'root': ''})
+ceiling raise: overlaps mid panel
+    (2, ('3/5', '0', '0'), '2/5', {'mid': 'order-mid', 'root': 'order-root'}, {'mid': '', 'root': ''})
+    (3, ('3/5', '0', '0'), '4/5', {'mid': 'order-mid', 'root': 'order-root'}, {'mid': '', 'root': ''})

@@ -1,0 +1,21 @@
+EXCEPTION lower classes paid while short STOP_DETAIL stage_f.coupling.InvariantError: root: non-preservation service 3 during preservation shortfall
+EXCEPTION order not checked against the tree STOP_DETAIL TypeError: argument of type 'NoneType' is not iterable
+EXCEPTION refill after operating STOP_DETAIL InvariantError root: non-preservation service 7/2 exceeds ordinary allowance 5/2
+EXCEPTION one review covers later claimants STOP_DETAIL ValueError: not enough values to unpack (expected 1, got 0)
+EXCEPTION evidence joins a loss unchecked through an order STOP_DETAIL ValueError: duplicate order_id
+EXCEPTION extension on file ignored STOP_DETAIL ValueError: panel order dates fall outside registered loss effective dates
+EXCEPTION lapsed decisions not in the ledger STOP_DETAIL TypeError: 'NoneType' object is not iterable
+EXCEPTION lapsed terms not in the ledger STOP_DETAIL TypeError: 'NoneType' object is not subscriptable
+EXCEPTION order's own panel may not lower its ceiling STOP_DETAIL PermissionError: nobody on a panel of order 'o' may raise the ceiling it relies on or extend its loss; an independent panel must decide
+EXCEPTION withdrawn order still ties its panel STOP_DETAIL PermissionError: nobody on a panel of order 'o' may raise the ceiling it relies on or extend its loss; an independent panel must decide
+EXCEPTION lapsed order still ties its panel STOP_DETAIL PermissionError: nobody on a panel of order 'o' may raise the ceiling it relies on or extend its loss; an independent panel must decide
+EXCEPTION second panel closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+EXCEPTION order panel closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+EXCEPTION exception's source closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+EXCEPTION approver closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+EXCEPTION approval's source closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+EXCEPTION decisions already reviewed still bar people STOP_DETAIL PermissionError: a prohibited member or alternate is seated on the panel
+EXCEPTION judge of the loss closes the review STOP_DETAIL ValueError: this case has already been reviewed, and nothing new has happened in it
+EXCEPTION small excess over free supply accepted STOP_DETAIL stage_f.coupling.InvariantError: root: preservation 37501/5000 exceeds the 15/2 its plan authorized
+EXCEPTION shared supply checked at the root only STOP_DETAIL stage_f.coupling.InvariantError: mid: preservation 8 exceeds the 15/2 its plan authorized
+EXCEPTION negative refill reaches the ecology STOP_DETAIL ValueError: consumption, draw, and deposit must be non-negative

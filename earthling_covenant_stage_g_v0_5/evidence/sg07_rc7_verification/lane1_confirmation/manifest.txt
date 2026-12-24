@@ -1,0 +1,9 @@
+----------------------------------------------------------------------
+Ran 6 tests in 0.008s
+
+OK
+SHA256SUMS.txt 947 OK
+SHA256SUMS_stage_g.txt 33 OK
+Frozen Stage F v0.25 baseline 948 files byte-identical OK
+Stage F peer cases 6/6 OK
+Stage G v0.4 release checks passed

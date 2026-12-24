@@ -1,0 +1,13 @@
+[PASS]       SE01 Ecological floor protection & below-floor prohibition
+[PASS]       SE02 Exact piecewise-logistic growth & non-binary rationals
+[PASS]       SE03 Conservation of mass (actual spent deducted, not budget)
+[PASS]       SE04 Physical commons reserve deposit, shock, and draw
+[PASS]       SE05 Scarcity priority preservation (P > O > W)
+[PASS]       SE06 Amended emergency escalation & 5-step fallback hierarchy
+[PASS]       SE07 Matched recovery vs. unrestricted collapse
+[PASS]       SE08 Matched physical extraction delta (savings vs redistribution)
+[PASS]       SE09 Strict t+1 chronology, idempotent retry, checkpoint truncation
+[PASS]       SE10 6-round integration.csv exact match & atomic write recovery
+[PASS]       SE11 Matched 4-regime environmental counterfactual (A/B/C/D)
+
+Stage E Acceptance Gate: 11/11 passed (clean + fault caught)

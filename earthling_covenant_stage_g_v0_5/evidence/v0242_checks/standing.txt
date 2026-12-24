@@ -1,0 +1,67 @@
+test_C10 (test_amendment6.Amendment6.test_C10) ... ok
+test_C4 (test_amendment6.Amendment6.test_C4) ... ok
+test_C4b (test_amendment6.Amendment6.test_C4b) ... ok
+test_C5 (test_amendment6.Amendment6.test_C5) ... ok
+test_C8 (test_amendment6.Amendment6.test_C8) ... ok
+test_C9 (test_amendment6.Amendment6.test_C9) ... ok
+test_controls (test_amendment6.Amendment6.test_controls) ... ok
+test_pre_settlement_replay (test_amendment6.Amendment6.test_pre_settlement_replay) ... ok
+test_3687_root_and_two_holds (test_v0242_scope.PerOrderCompatibility.test_3687_root_and_two_holds) ... ok
+test_individual_referral_precedes_group (test_v0242_scope.PerOrderCompatibility.test_individual_referral_precedes_group) ... ok
+test_room_for_all (test_v0242_scope.PerOrderCompatibility.test_room_for_all) ... ok
+test_all_zero_at_limit (test_group_guard.DefensiveGuard.test_all_zero_at_limit) ... ok
+test_all_zero_below_limit (test_group_guard.DefensiveGuard.test_all_zero_below_limit) ... ok
+test_only_zero_remains_after_split (test_group_guard.DefensiveGuard.test_only_zero_remains_after_split) ... ok
+test_spared_limit_still_binds_at_equality (test_group_guard.DefensiveGuard.test_spared_limit_still_binds_at_equality) ... ok
+test_zero_does_not_force_split (test_group_guard.DefensiveGuard.test_zero_does_not_force_split) ... ok
+test_equality (test_effective_limits.EffectiveLimits.test_equality) ... ok
+test_lower_limit_single_transfer (test_effective_limits.EffectiveLimits.test_lower_limit_single_transfer) ... ok
+test_lower_limit_twin_transfer (test_effective_limits.EffectiveLimits.test_lower_limit_twin_transfer) ... ok
+test_prior_usage (test_effective_limits.EffectiveLimits.test_prior_usage) ... ok
+test_reverse (test_effective_limits.EffectiveLimits.test_reverse) ... ok
+test_slack (test_effective_limits.EffectiveLimits.test_slack) ... ok
+test_displacement_is_not_holding_back_nothing (test_v0241_ruling.StillReferredTogether.test_displacement_is_not_holding_back_nothing) ... ok
+test_duplicate_hold_at_two_tiers_is_referred_with_the_group (test_v0241_ruling.StillReferredTogether.test_duplicate_hold_at_two_tiers_is_referred_with_the_group) ... ok
+test_recipient_cap_without_a_group_breach (test_v0241_ruling.StillReferredTogether.test_recipient_cap_without_a_group_breach) ... ok
+test_spared_order_is_settled_again_not_frozen (test_v0241_ruling.StillReferredTogether.test_spared_order_is_settled_again_not_frozen) ... ok
+test_case_1502_proportional_split_solo_zero_spared (test_v0241_ruling.ZeroDebitSpared.test_case_1502_proportional_split_solo_zero_spared) ... ok
+test_case_221_pure_transfer_above_a_referred_hold (test_v0241_ruling.ZeroDebitSpared.test_case_221_pure_transfer_above_a_referred_hold) ... ok
+test_recipient_cap_parent_spared_when_the_group_is_over (test_v0241_ruling.ZeroDebitSpared.test_recipient_cap_parent_spared_when_the_group_is_over) ... ok
+test_G1_overlap_charged_once (test_peer_cases.PeerCases.test_G1_overlap_charged_once) ... ok
+test_G2_outer_order_reaches_protected_limit (test_peer_cases.PeerCases.test_G2_outer_order_reaches_protected_limit) ... ok
+test_G3_siblings_referred_together (test_peer_cases.PeerCases.test_G3_siblings_referred_together) ... ok
+test_H_joint_limit_and_all_pairs (test_peer_cases.PeerCases.test_H_joint_limit_and_all_pairs) ... ok
+test_K2_inner_limit_governs_outer_full_cost (test_peer_cases.PeerCases.test_K2_inner_limit_governs_outer_full_cost) ... ok
+test_L_verified_displacement_with_zero_idle_supply (test_peer_cases.PeerCases.test_L_verified_displacement_with_zero_idle_supply) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.293s
+
+OK
+active_rest as limit detected by C5 C9
+omit group fallback detected by C4b
+omit rest fallback detected by C10
+omit both detected by C4
+ZeroDebitSpared 3 assertion failures
+ZeroDebitSpared.test_case_1502_proportional_split_solo_zero_spared 1 assertion failures
+StillReferredTogether.test_duplicate_hold_at_two_tiers_is_referred_with_the_group 1 assertion failures
+StillReferredTogether.test_displacement_is_not_holding_back_nothing 1 assertion failures
+ZeroDebitSpared.test_recipient_cap_parent_spared_when_the_group_is_over 1 assertion failures
+seed 2412: {'cases': 4297}; cases with an applied order whose own ceiling is reached by its loss's cumulative use: 0; of which violating order has zero solo debit: 0; first: None
+seed 7: {'cases': 4252}; cases with an applied order whose own ceiling is reached by its loss's cumulative use: 0; of which violating order has zero solo debit: 0; first: None
+anc {'root': ('root',), 'root/h0': ('root/h0', 'root'), 'root/h0/h1': ('root/h0/h1', 'root/h0', 'root'), 'root/h0/h2': ('root/h0/h2', 'root/h0', 'root')}
+auto {('root/h0', 'e0'): '3/2', ('root/h0', 'e1'): '3/2', ('root/h0/h1', 'e2'): '1/2', ('root/h0/h2', 'e3'): '3/2'} unconfirmed {('root/h0/h2', 'e3')}
+used {'L': '1/4'} ceilings {'root/h0': '3/4', 'root/h0/h1': '3/4', 'root/h0/h2': '7/4'}
+ order root/h0 L {('root/h0', 'e0'): '5/4', ('root/h0', 'e1'): '7/4', ('root/h0/h1', 'e2'): '3/4', ('root/h0/h2', 'e3'): '5/4'}
+ order root/h0/h1 L {('root/h0/h1', 'e2'): '0'}
+ order root/h0/h2 L {('root/h0/h2', 'e3'): '1'}
+admissible ['root/h0', 'root/h0/h2'] solo {('root/h0/h2', 'L'): Fraction(1, 2)} prot {('L', ('root/h0/h1', 'e2')): Fraction(3, 4)}
+applied ['root/h0']
+  aside root/h0/h1 root/h0/h1: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+  aside root/h0/h2 root/h0/h2: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+paid {('root/h0', 'e0'): '5/4', ('root/h0', 'e1'): '7/4', ('root/h0/h1', 'e2'): '3/4', ('root/h0/h2', 'e3'): '5/4'}
+first joint pass uses (replay all admissible): {}
+PASS 242 {'trees': 4000, 'uses': 1917, 'protections': 1250, 'moves': 1205, 'groups': 1612, 'mixed_limits': 244}
+PASS 7 {'trees': 4000, 'uses': 1951, 'protections': 1267, 'moves': 1171, 'groups': 1614, 'mixed_limits': 279}
+PASS 99 {'trees': 4000, 'uses': 1964, 'protections': 1303, 'moves': 1203, 'groups': 1652, 'mixed_limits': 268}
+Amendment 6 checks passed

@@ -1,0 +1,7 @@
+ceiling 3/4: admissible ['h2', 'h2/h3', 'h2/h4']; applied []
+    h2: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+    h2/h3: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+    h2/h4: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+   h2 alone: applied ['h2'], debits none; h2+h3: ['h2', 'h2/h3'] costs {'h2/h3': ('1/4', '1/4'), 'h2': ('1/2', '1/4')}
+ceiling 5/4: admissible ['h2', 'h2/h3', 'h2/h4']; applied ['h2', 'h2/h3', 'h2/h4']
+   h2 alone: applied ['h2'], debits none; h2+h3: ['h2', 'h2/h3'] costs {'h2/h3': ('1/4', '1/4'), 'h2': ('1/2', '1/4')}

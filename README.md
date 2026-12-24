@@ -4,7 +4,7 @@ Covenant Runtime is a local SQLite pilot for the Earthly Covenant. It demonstrat
 
 The example tool increments a counter. Its effect and the corresponding debit share one database transaction. No external agent, tool server or API key is required.
 
-**Also in this repository:** the certified Stage G releases, v0.3 (current) and v0.2, built over Stage F v0.25. See [STAGE_G.md](STAGE_G.md).
+**Also in this repository:** the certified Stage G releases, v0.5 (current), v0.3 and v0.2, built over Stage F v0.25. See [STAGE_G.md](STAGE_G.md).
 
 ## Reproduce the checks
 

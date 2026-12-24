@@ -1,0 +1,22 @@
+test_01_active_refusal_blocks_fresh_request (test_review_clock.Clock) ... ok
+test_02_failed_reassessment_cannot_advance_fresh_filing_date (test_review_clock.Clock) ... ok
+test_03_fresh_supported_review_available_after_expiry (test_review_clock.Clock) ... ok
+test_04_expiry_alone_does_not_restore_pending_status (test_review_clock.Clock) ... ok
+test_05_no_refusal_no_extra_wait (test_review_clock.Clock) ... ok
+test_06_underlying_refusal_remains_appealable_by_id (test_review_clock.Clock) ... ok
+test_01_renewed_evidence_documents_share_canonical_loss_id_budget (tests.test_gate_v13_loss_register.GateV13LossRegister)
+Different evidence digests bound to the same loss_id must stop strictly below ceiling. ... ok
+test_02_registered_digest_cannot_be_relabelled_under_new_loss_id (tests.test_gate_v13_loss_register.GateV13LossRegister) ... ok
+test_03_ceiling_amendment_is_recorded_and_never_restores_spent_capacity (tests.test_gate_v13_loss_register.GateV13LossRegister) ... ok
+test_04_sibling_conflicting_ceilings_and_insufficient_balance_are_symmetric (tests.test_gate_v13_loss_register.GateV13LossRegister)
+All four rows of the peer review's sibling matrix: no node-name bias, no ceiling breach. ... ok
+test_05_competing_siblings_under_common_parent_order_are_both_referred (tests.test_gate_v13_loss_register.GateV13LossRegister)
+Even inside a single top-order subtree, competing siblings must not settle by node name. ... ok
+test_06_loss_registration_and_amendment_bind_into_root_checkpoint (tests.test_gate_v13_loss_register.GateV13LossRegister) ... ok
+test_07_cross_jurisdiction_exception_never_diminishes_sibling_continuity (tests.test_gate_v13_loss_register.GateV13LossRegister)
+An exception granted in A confers no authority to diminish protected continuity in B. ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.608s
+
+OK

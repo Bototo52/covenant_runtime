@@ -1,0 +1,236 @@
+rise halved                                         noticed by governance: test_an_order_ends_with_its_case
+partial ignores floor                               noticed by authority: test_affected_claimant_on_approval (stopped with an error)
+refill while short                                  noticed by interactions: test_no_refill_unless_the_ordinary_allowance_met_all_preservation
+lower classes paid while short                      noticed by governance: test_03_no_lower_class_when_whole_claim_does_not_fit (stopped with an error)
+triage largest first                                noticed by governance: test_04_smallest_viable_whole_first
+two owners of one duty                              noticed by governance: test_a_contested_duty_can_change_hands_once_and_is_never_paid_twice
+recognized amount ignored                           noticed by governance: test_a_finding_answers_only_the_question_it_was_asked
+child digests unchecked                             noticed by adversarial: test_every_single_field_edit_is_detected
+cases never close                                   noticed by authority: test_previous_unreviewed_cut_stays_overdue (stopped with an error)
+exception before reserve                            noticed by adversarial: test_reserve_is_spent_before_exceptional_harvest_even_when_the_parent_runs_short
+shock not in input digest                           noticed by adversarial: test_chronology_and_exact_retry
+parent plans for unusable demand                    noticed by governance: test_an_inner_order_neither_costs_its_holon_supply_nor_takes_a_siblings
+stall only if falling                               noticed by acceptance: stall_is_flagged: 
+breach overlap counted twice                        noticed by acceptance: overlap_counted_once: 
+full exception must grow                            noticed by acceptance: full_preservation_at_stall_point: 
+only nearest authority asked                        noticed by governance: test_two_authorities_must_recognize_the_same_duty
+panel can be one person                             noticed by governance: test_a_contested_duty_can_change_hands_once_and_is_never_paid_twice
+refill after operating                              noticed by adversarial: test_a_transparent_holon_anywhere_changes_no_award (stopped with an error)
+panel order skips lawfulness                        noticed by adversarial: test_a_panel_can_redivide_later_rounds_but_not_the_past_or_the_limit
+unrecognized gap hidden                             noticed by governance: test_a_partly_recognized_indivisible_need_is_never_called_fully_met
+Rule A on gross need (review)                       noticed by governance: test_rule_a_uses_what_is_left_after_the_reserve
+claim amount left out of retry (review)             noticed by governance: test_a_retry_with_any_changed_claim_field_is_refused
+orders never checked together                       noticed by governance: test_opposing_orders_cannot_cancel_all_preservation
+only total cancellation noticed                     noticed by interactions: test_orders_that_would_add_their_costs_together_are_both_set_aside
+order not checked against the tree                  noticed by governance: test_24_infeasible_order_explicitly_set_aside
+order outlives its case                             noticed by governance: test_an_order_ends_with_its_case
+stakeholder sits as alternate                       noticed by independence: test_alternate_seat
+unlisted claimant may sit                           noticed by authority: test_affected_claimant_on_approval
+recognition follows the document                    noticed by governance: test_recognized_priority_does_not_travel_to_another_assignment
+floor taken from the document                       noticed by governance: test_recognition_stays_with_its_assignment_commitment_and_floor
+commitment swap unnoticed                           noticed by governance: test_recognized_priority_does_not_travel_to_another_assignment
+duties need not match across levels                 noticed by governance: test_two_authorities_must_recognize_the_same_duty
+future decision hides the present one               noticed by authority: test_a_supported_reassessment_caps_everything_approved_before_it
+committed rounds can be re-decided                  noticed by governance: test_no_decision_reaches_back_into_a_committed_round
+party to a contest may judge it                     noticed by governance: test_a_contested_duty_can_change_hands_once_and_is_never_paid_twice
+order reasons not recorded                          noticed by governance: test_every_term_of_a_panel_order_changes_the_checkpoint
+recognition basis not recorded                      noticed by governance: test_recognition_evidence_and_votes_change_the_checkpoint
+sanction evidence not recorded                      noticed by governance: test_sanction_and_hold_evidence_change_the_checkpoint
+closed cases drop out of the queue                  noticed by authority: test_previous_unreviewed_cut_stays_overdue
+partial minimum reported as full                    noticed by governance: test_every_shared_level_must_settle_viability_and_the_least_favorable_counts
+exception never runs out                            noticed by authority: test_round_three_amendment_affects_round_three
+exception may cost as much as it saves              noticed by authority: test_a_rise_dated_ahead_counts_only_from_its_round
+supply kept back is forgotten each round            noticed by governance: test_42_order_and_loss_totals_agree
+panel member substantiates the loss                 noticed by authority: test_an_improper_exception_is_refused_even_before_its_loss_is_registered
+order may crowd out more than it gives              noticed by governance: test_an_order_cannot_crowd_out_more_preservation_than_it_gives
+exception reaches outside its holon                 noticed by governance: test_supply_held_by_an_exception_is_not_passed_on_by_an_order_above_it
+supply held back is passed to a sibling             noticed by governance: test_supply_held_by_an_exception_is_not_passed_on_by_an_order_above_it
+request of another holon still waits                noticed by governance: test_47_partial_path_cannot_reenter_queue_for_another_owner
+unsupported excess waits for leftovers              noticed by governance: test_48_bounds_report_no_pending_excess
+leftovers shared by size                            noticed by governance: test_49_equal_pending_shares
+weak application lowers the floor                   noticed by governance: test_a_weak_application_lowers_neither_amount_nor_floor
+finding answers other questions too                 noticed by governance: test_a_finding_answers_only_the_question_it_was_asked
+one level settles viability for all                 noticed by governance: test_every_shared_level_must_settle_viability_and_the_least_favorable_counts
+complement need not cover the rest                  noticed by governance: test_a_complement_must_cover_the_whole_rest_on_evidence
+unconfirmed minimum not expedited                   noticed by authority: test_previous_unreviewed_cut_stays_overdue
+criterion judged by its authors                     noticed by acceptance: authors_cannot_hear_the_challenge: 
+struck criterion still in use                       noticed by governance: test_a_struck_criterion_decides_nothing_more
+useless minimum loses its entitlement               noticed by governance: test_every_shared_level_must_settle_viability_and_the_least_favorable_counts
+loss forgotten each round                           noticed by authority: test_renewed_evidence_with_id_preserves_balance
+any exception switches the guard off                noticed by interactions: test_02_unrelated_exception_cannot_reverse_priority
+exception answers for the order above it            noticed by interactions: test_no_rule_breaks_when_orders_are_combined_at_random
+holon charged for the order above it                noticed by interactions: test_no_rule_breaks_when_orders_are_combined_at_random
+displaced need costs nothing                        noticed by interactions: test_an_exception_cannot_displace_more_than_it_saves
+nested units counted at every level                 noticed by interactions: test_partial_overlap_nested_exceptions_bar_cross_review
+separate units below not added up                   noticed by interactions: test_units_missed_in_separate_holons_add_up_under_an_order_above_both
+siblings in one round not added up                  noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+unlawful order takes a lawful one with it           noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+used-up exception still displaces                   noticed by interactions: test_an_exception_cannot_displace_more_than_it_saves
+holon paid beyond its own exception                 noticed by governance: test_supply_held_by_an_exception_is_not_passed_on_by_an_order_above_it
+room below zero shared out                          noticed by interactions: test_supply_kept_back_below_but_reassigned_above_never_pays_anyone_less_than_nothing (stopped with an error)
+exception use not in the ledger                     noticed by authority: test_with_the_affected_holons_approval_the_order_applies_and_says_who_goes_short
+request keeps its first route                       noticed by interactions: test_06_two_equal_pending_obligations
+first full limit stops everyone                     noticed by interactions: test_an_approved_request_leaves_no_room_for_a_second_one_beyond_the_need
+approved part waits again                           noticed by interactions: test_an_approved_request_leaves_no_room_for_a_second_one_beyond_the_need
+one review covers every later use                   noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+one review covers later claimants                   noticed by independence: test_another_order_waiting_for_the_same_reason_is_a_new_referral
+settled question asked again each round             noticed by authority: test_waiting_for_the_same_reason_asks_for_one_review
+lateness runs from the opening                      noticed by authority: test_repeat_cut_unused_exception_after_review
+refused increase ends the approval                  noticed by authority: test_ordinary_expiry_and_formal_refusal
+failed reassessment counts as a refusal             noticed by interactions: test_a_failed_reassessment_changes_nothing
+failed reassessment resets review clock             noticed by interactions: test_02_failed_reassessment_cannot_advance_fresh_filing_date
+failed reassessment blocks appeal by id             noticed by interactions: test_06_underlying_refusal_remains_appealable_by_id
+canonical loss_id ignored for digest                noticed by authority: test_an_order_on_file_names_the_loss_its_document_belongs_to
+registered ceiling amendment ignored                noticed by authority: test_round_three_amendment_affects_round_three
+unregistered loss still counts                      noticed by authority: test_waiting_for_the_same_reason_asks_for_one_review
+improper filing tied to a loss anyway               noticed by interactions: test_no_rule_breaks_when_orders_are_combined_at_random
+ended loss still in force                           noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap
+loss in force before it starts                      noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap
+amendment counts before its round                   noticed by authority: test_a_rise_dated_ahead_counts_only_from_its_round
+oldest amendment governs                            noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap (stopped with an error)
+amendment reaches into settled rounds               noticed by authority: test_nothing_is_decided_for_a_round_already_settled
+loss registered for settled rounds                  noticed by authority: test_nothing_is_decided_for_a_round_already_settled
+no holon asked about its loss                       noticed by authority: test_approval_before_attestation
+any approval covers any size                        noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+approval for another loss accepted                  noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+approval outlives its rounds                        noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+approval counts before its round                    noticed by authority: test_the_approval_must_cover_the_size_the_rounds_and_the_loss
+withdrawn approval still counts                     noticed by authority: test_a_holon_can_withdraw_from_the_next_round
+panel accepts the cost of its own order             noticed by authority: test_existing_order_and_second_panel_overlap_checks
+beneficiary approves for another holon              noticed by authority: test_who_may_not_decide_for_the_affected_holon
+approval names another holon's people               noticed by authority: test_an_approval_speaks_only_for_its_own_holon_and_only_ahead
+approval not in the ledger                          noticed by authority: test_approvals_are_bound_into_the_checkpoint
+second panel vouches for its own evidence           noticed by authority: test_an_improper_exception_is_refused_even_before_its_loss_is_registered
+blank evidence accepted                             noticed by authority: test_an_improper_exception_is_refused_even_before_its_loss_is_registered
+evidence joins a loss unchecked through an order    noticed by authority: test_a_loss_elsewhere_gets_new_evidence_only_from_people_outside_it
+order may outlast its loss                          noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap
+order may span a gap in its loss                    noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap
+extension on file ignored                           noticed by authority: test_an_order_may_span_changes_on_file_but_not_a_gap (stopped with an error)
+order and register disagree on the ceiling          noticed by authority: test_a_filing_that_fails_late_changes_nothing
+old amount stretched to the new term                noticed by authority: test_partial_support_after_expiry
+shorter approval ends a longer one                  noticed by authority: test_partial_support_after_expiry
+reassessment caps nothing before it                 noticed by authority: test_a_supported_reassessment_caps_everything_approved_before_it
+exception second panel approves affected holon      noticed by authority: test_existing_order_and_second_panel_overlap_checks
+dissenting order seat approves affected holon       noticed by authority: test_dissenting_and_conflicted_order_seats_cannot_approve_affected_holon
+supplemental attestor sits on approval panel        noticed by authority: test_supplemental_evidence_attestor_is_barred_from_approval_and_amendment
+reallocation cut opens no review                    noticed by authority: test_repeat_cut_unused_exception_after_review (stopped with an error)
+reallocation cut is not expedited                   noticed by authority: test_previous_unreviewed_cut_stays_overdue
+prohibited seat masked by eligible majority         noticed by authority: test_supplemental_attestor_on_amendment
+attestor change on same doc skips digest            noticed by authority: test_change_of_attestor_with_same_doc_has_a_record
+late attestor conflict ignored at settlement        noticed by authority: test_approval_before_attestation
+repeated reallocation cut skips review event        noticed by authority: test_repeat_cut_unused_exception_after_review
+order or second panel substantiates approval        noticed by authority: test_order_or_second_panel_member_cannot_attest_affected_holon_approval
+late evidence panel overlap ignored at settlement   noticed by authority: test_late_evidence_panel_overlapping_approval_panel_invalidates_approval
+approving panel may raise the ceiling               noticed by independence: test_alternate_seat
+dissenting approver may raise the ceiling           noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+approval's source may raise the ceiling             noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+amending panel may approve a cut                    noticed by independence: test_late_supplement_by_amending_alternate
+judge of the loss may vouch for it later            noticed by independence: test_late_supplement_by_amending_alternate
+earlier source may accept new evidence              noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+new pairing left off the record                     noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+lapsed acceptance cannot be renewed                 noticed by independence: test_confirming_the_loss_and_its_evidence_are_separate_decisions
+source may decide an order under its loss           noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+stakes read one round late                          noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+lapse forgotten once the conflict ends              noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+lapsed panel still sets terms                       noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+lapsed cut to the ceiling is undone                 noticed by authority: test_when_the_loss_ends_the_order_waits
+lapsed rise ends the loss                           noticed by authority: test_shortened_authority_stops_existing_order
+lapsed ending is undone                             noticed by authority: test_when_the_loss_ends_the_order_waits
+lapsed registration still permits                   noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+loss stands with nobody vouching                    noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+stake of the panel that accepted evidence ignored   noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+stake of the source ignored                         noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+later stake of an approver ignored                  noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+later stake of an approval's source ignored         noticed by independence: test_a_stake_held_for_one_round_ends_what_the_decision_permits_for_good
+lapsed withdrawal revives the older approval        noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+later stake of the order panel ignored              noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+order without an exception exempt                   noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+later stake of the second panel ignored             noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+later stake of the exception's source ignored       noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+lapsed terms not in the ledger                      noticed by independence: test_the_ledger_shows_what_had_lapsed (stopped with an error)
+lapsed decisions not in the ledger                  noticed by independence: test_the_ledger_shows_what_had_lapsed (stopped with an error)
+order may be filed on a lapsed loss                 noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+order's own panel raises its ceiling                noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+dissenter or alternate raises the ceiling           noticed by independence: test_no_seat_on_either_panel_may_raise_it
+order panel raises the ceiling                      noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+second panel raises the ceiling                     noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+order's own panel may not lower its ceiling         noticed by authority: test_when_the_loss_ends_the_order_waits (stopped with an error)
+raise checked in the first round only               noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+lapsed order still ties its panel                   noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+withdrawn order still ties its panel                noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+own earlier ceiling allowed at filing               noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+own ceiling or evidence counts at settlement        noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+own evidence props up its order                     noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+own evidence accepted at filing                     noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+party to the loss decides an order under it         noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+later stake in the loss ignored for its orders      noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+order panel vouches later and keeps its order       noticed by independence: test_vouching_after_the_order_is_filed_stops_the_order
+lapses missing from the checkpoint                  noticed by independence: test_the_ledger_shows_what_had_lapsed
+anyone may close a cut's review                     noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+second panel closes the review                      noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+order panel closes the review                       noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+exception's source closes the review                noticed by independence: test_nobody_closes_the_referral_of_their_own_order
+sponsor who arrived after the cut closes the review noticed by independence: test_whoever_has_bought_in_since_is_barred_too
+sponsor who has sold up closes the review           noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+stake in the loss's holon left off the record       noticed by independence: test_so_is_anyone_with_a_stake_in_the_loss_at_the_time
+approver closes the review                          noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+approval's source closes the review                 noticed by independence: test_everyone_behind_an_exception_is_barred_from_its_review
+judge of the loss closes the review                 noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+source for the loss closes the review               noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+decisions already reviewed still bar people         noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+continuing cut forgets who made it                  noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+withdrawal has no effect                            noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+withdrawal brings an older order back               noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+order that has ended can be withdrawn               noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+interested panel withdraws an order                 noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+withdrawals left out of the ledger                  noticed by independence: test_its_own_panel_may_withdraw_it_from_the_next_round
+registration counts for an order its registrars decidenoticed by independence: test_every_filing_and_every_round_match_a_separate_model
+registrar bar ignores the second panel              noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+overdue review ignored                              noticed by independence: test_overdue_reason_survives_a_second_invalidity
+one round of grace too many                         noticed by independence: test_earliest_exception_cut_even_after_claimant_changes
+deadline counted from the latest cut                noticed by independence: test_earliest_exception_cut_even_after_claimant_changes
+unrelated claimant's overdue cut holds it           noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+reviewed cuts still hold the order                  noticed by independence: test_the_deadline_runs_from_the_first_cut_not_yet_reviewed
+a cut case that has closed is forgotten             noticed by independence: test_unreviewed_exception_waits_and_stops_charging
+a referral counts as an unreviewed cut              noticed by authority: test_a_rise_dated_ahead_counts_only_from_its_round
+expired replacement resurrects older order          noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+current loss-holon sponsor closes referral          noticed by independence: test_sponsor_now_in_loss_holon_is_ineligible
+refiling same cut resets overdue deadline           noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+continued cut ignores shortage boundary             noticed by independence: test_genuine_recovery_ends_cross_tier_episode_while_preserving_accountability
+joint overdue cut ignored across paired orders      noticed by independence: test_joint_outcome_cannot_repeat_exact_overdue_cut
+repeated referral forgets temporary sponsor         noticed by independence: test_temporary_loss_holon_sponsor_cannot_close
+reclassification resets shortage episode            noticed by independence: test_reclassification_after_cut_carries_overdue_deadline_across_rounds
+sibling consumes withheld supply                    noticed by independence: test_extraction_excludes_withheld_supply
+mixed ceilings leave one sibling in force           noticed by independence: test_disagreement_even_with_room_under_both_limits
+ceiling disagreement ignored when room exists       noticed by independence: test_disagreement_even_with_room_under_both_limits
+cross-tier overdue protection limited to leaf node  noticed by independence: test_every_filing_and_every_round_match_a_separate_model
+shortage episode never advances after recovery      noticed by independence: test_genuine_recovery_ends_cross_tier_episode_while_preserving_accountability
+shared supply check skipped                         noticed by interactions: test_ordinary_no_negative_refill (stopped with an error)
+shared supply checked at the root only              noticed by interactions: test_intermediate_limit_preserves_unrelated_order (stopped with an error)
+small excess over free supply accepted              noticed by interactions: test_small_excess (stopped with an error)
+exact fit to free supply refused                    noticed by interactions: test_authorized_reserve_covers_gap
+first competing branch alone referred               noticed by interactions: test_ordinary_no_negative_refill
+unrelated branches referred with competitors        noticed by interactions: test_sibling_competition_follows_the_written_rule
+every order in a competing branch referred          noticed by interactions: test_only_the_orders_drawing_more_are_referred
+overlapping withholding charged twice               noticed by interactions: test_partial_overlap_nested_exceptions_bar_cross_review
+ancestor reimposes a cut after the lower limit bindsnoticed by interactions: test_nested_limit_reached
+nested orders referred for disagreeing ceilings     noticed by interactions: test_nested_below_lower_limit
+settlement check removed                            noticed by interactions: test_intermediate_tier
+settlement check at the root only                   noticed by interactions: test_intermediate_tier
+Rule B refill may go negative                       noticed by interactions: test_refill_is_never_negative
+negative refill reaches the ecology                 noticed by interactions: test_negative_refill_refused (stopped with an error)
+reserve draw beyond authorization accepted          noticed by interactions: test_reserve_draw_beyond_authorization_refused
+live harvest beyond authorization accepted          noticed by interactions: test_live_harvest_beyond_authorization_refused
+inner subtree ceiling checked before assembling treenoticed by interactions: test_mixed_ceilings_include_ungrouped_peer
+non-preservation eligibility guard removed          noticed by interactions: test_exception_cannot_pay_surplus_at_mid
+non-preservation eligibility guard at root only     noticed by interactions: test_exception_cannot_pay_surplus_at_mid
+cross-review bar omits overlapping withheld orders  noticed by interactions: test_partial_overlap_nested_exceptions_bar_cross_review
+cross-review bar omits overlapping child order on reallocationnoticed by interactions: test_parent_reassignment_option_a_exact_accounting
+parent reassignment still charges child exception   noticed by interactions: test_parent_reassignment_option_a_exact_accounting
+partial parent reassignment double-counts child exception in reallocationnoticed by interactions: test_neutral_parent_leaves_full_child_exception_accounted
+230/230 planted bugs noticed
+
+real	34m45.796s
+user	57m51.055s
+sys	0m14.296s
+rc=0

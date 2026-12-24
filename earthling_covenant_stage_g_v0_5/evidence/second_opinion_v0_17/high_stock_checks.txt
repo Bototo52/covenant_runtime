@@ -1,0 +1,67 @@
+test_automatic (__main__.SharedSupply.test_automatic) ... ok
+test_exact_fit_is_allowed (__main__.SharedSupply.test_exact_fit_is_allowed) ... ok
+test_fitting_pair (__main__.SharedSupply.test_fitting_pair) ... ok
+test_high_stock_does_not_waive_flow_cap (__main__.SharedSupply.test_high_stock_does_not_waive_flow_cap) ... 
+  test_high_stock_does_not_waive_flow_cap (__main__.SharedSupply.test_high_stock_does_not_waive_flow_cap) (seq='AB') ... FAIL
+  test_high_stock_does_not_waive_flow_cap (__main__.SharedSupply.test_high_stock_does_not_waive_flow_cap) (seq='BA') ... FAIL
+test_intermediate_limit_preserves_unrelated_order (__main__.SharedSupply.test_intermediate_limit_preserves_unrelated_order) ... 
+  test_intermediate_limit_preserves_unrelated_order (__main__.SharedSupply.test_intermediate_limit_preserves_unrelated_order) (seq='ABC') ... FAIL
+  test_intermediate_limit_preserves_unrelated_order (__main__.SharedSupply.test_intermediate_limit_preserves_unrelated_order) (seq='CBA') ... FAIL
+test_single_order_controls (__main__.SharedSupply.test_single_order_controls) ... ok
+test_small_excess (__main__.SharedSupply.test_small_excess) ... FAIL
+test_unrelated_order_alone (__main__.SharedSupply.test_unrelated_order_alone) ... ok
+
+======================================================================
+FAIL: test_high_stock_does_not_waive_flow_cap (__main__.SharedSupply.test_high_stock_does_not_waive_flow_cap) (seq='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 86, in test_high_stock_does_not_waive_flow_cap
+    self.check_case(seq)
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 56, in check_case
+    self.assertLessEqual(row['extraction'], CAP, row)
+AssertionError: Fraction(8, 1) not less than or equal to Fraction(15, 2) : {'delivered': (Fraction(4, 1), Fraction(4, 1), Fraction(0, 1)), 'cap': Fraction(15, 2), 'extraction': Fraction(8, 1), 'post': Fraction(727, 8), 'applied': ('A', 'B'), 'referred': (), 'conserved': True, 'ledger': [], 'retry': True}
+
+======================================================================
+FAIL: test_high_stock_does_not_waive_flow_cap (__main__.SharedSupply.test_high_stock_does_not_waive_flow_cap) (seq='BA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 86, in test_high_stock_does_not_waive_flow_cap
+    self.check_case(seq)
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 56, in check_case
+    self.assertLessEqual(row['extraction'], CAP, row)
+AssertionError: Fraction(8, 1) not less than or equal to Fraction(15, 2) : {'delivered': (Fraction(4, 1), Fraction(4, 1), Fraction(0, 1)), 'cap': Fraction(15, 2), 'extraction': Fraction(8, 1), 'post': Fraction(727, 8), 'applied': ('A', 'B'), 'referred': (), 'conserved': True, 'ledger': [], 'retry': True}
+
+======================================================================
+FAIL: test_intermediate_limit_preserves_unrelated_order (__main__.SharedSupply.test_intermediate_limit_preserves_unrelated_order) (seq='ABC')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 94, in test_intermediate_limit_preserves_unrelated_order
+    self.check_case(seq, nested=True)
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 56, in check_case
+    self.assertLessEqual(row['extraction'], CAP, row)
+AssertionError: Fraction(8, 1) not less than or equal to Fraction(15, 2) : {'delivered': (Fraction(4, 1), Fraction(4, 1), Fraction(4, 1)), 'cap': Fraction(15, 2), 'extraction': Fraction(8, 1), 'post': Fraction(727, 8), 'applied': ('A', 'B', 'C'), 'referred': (), 'conserved': True, 'ledger': [], 'retry': True}
+
+======================================================================
+FAIL: test_intermediate_limit_preserves_unrelated_order (__main__.SharedSupply.test_intermediate_limit_preserves_unrelated_order) (seq='CBA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 94, in test_intermediate_limit_preserves_unrelated_order
+    self.check_case(seq, nested=True)
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 56, in check_case
+    self.assertLessEqual(row['extraction'], CAP, row)
+AssertionError: Fraction(8, 1) not less than or equal to Fraction(15, 2) : {'delivered': (Fraction(4, 1), Fraction(4, 1), Fraction(4, 1)), 'cap': Fraction(15, 2), 'extraction': Fraction(8, 1), 'post': Fraction(727, 8), 'applied': ('A', 'B', 'C'), 'referred': (), 'conserved': True, 'ledger': [], 'retry': True}
+
+======================================================================
+FAIL: test_small_excess (__main__.SharedSupply.test_small_excess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 81, in test_small_excess
+    self.check_case('AB', CAP / 2 + STEP)
+  File "Stage_F_v017_Second_Opinion/test_shared_supply.py", line 56, in check_case
+    self.assertLessEqual(row['extraction'], CAP, row)
+AssertionError: Fraction(37501, 5000) not less than or equal to Fraction(15, 2) : {'delivered': (Fraction(37501, 10000), Fraction(37501, 10000), Fraction(0, 1)), 'cap': Fraction(15, 2), 'extraction': Fraction(37501, 5000), 'post': Fraction(228437, 2500), 'applied': ('A', 'B'), 'referred': (), 'conserved': True, 'ledger': [], 'retry': True}
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.116s
+
+FAILED (failures=5)

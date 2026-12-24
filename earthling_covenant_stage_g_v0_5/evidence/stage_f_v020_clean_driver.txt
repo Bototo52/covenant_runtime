@@ -1,0 +1,66 @@
+sponsor P5 fresh approval True rounds 2,3,4 (B delivery, debit to date) [('1/2', '0'), ('1/2', '0'), ('1/10', '2/5')]
+sponsor other fresh approval False rounds 2,3,4 (B delivery, debit to date) [('1/10', '2/5'), ('1/10', '4/5'), ('1/2', '4/5')]
+sponsor P5 fresh approval False rounds 2,3,4 (B delivery, debit to date) [('1/2', '0'), ('1/2', '0'), ('1/2', '0')]
+  [caught] siblings_get_own_stock_copy -> shared_stock_empties_in_round_16
+[PASS] SF01   Composition trap
+  [caught] each_child_gets_full_cap -> aggregate_within_shared_limit
+  [caught] omit_direct_use -> direct_use_is_charged
+[PASS] SF02   Shared limit and floor
+  [caught] count_transfer_twice -> live_harvest_matches_hand_count
+  [caught] count_draw_twice -> live_harvest_matches_hand_count
+[PASS] SF03   Conservation
+  [caught] split_by_child_before_ranking -> classes_ranked_before_children
+[PASS] SF04a  Priority across children
+  [caught] accept_child_assertion -> aliases_and_unsupported_claims_not_counted
+  [caught] refuse_genuine_obligations -> genuine_obligations_counted
+[PASS] SF04b  Shared recognition
+  [caught] surplus_by_request_size -> size_of_request_gains_nothing
+  [caught] expired_surplus_still_counts -> lapsed_recognition_stops_counting
+[PASS] SF04c  Discretionary requests
+  [caught] application_lowers_entitlement -> application_never_lowers_entitlement
+  [caught] recognition_follows_document -> recognition_stays_with_its_assignment
+[PASS] SF04d  Entitlement and scope
+  [caught] deposit_blocks_draw -> reserve_drawn_despite_deposit_request
+  [caught] erase_preservation_gap -> gap_is_recorded
+[PASS] SF05a  Reserve emergency
+  [caught] deliver_zero_when_not_full -> partial_supply_is_delivered
+  [caught] harvest_all_that_replaces_itself -> stock_rises_by_a_quarter_of_need
+[PASS] SF05b  Partial preservation (Rule A)
+  [caught] report_stall_as_recovery -> stall_is_flagged
+[PASS] SF05c  Stall flag
+  [caught] refill_from_unused_only -> reserve_refills_under_full_demand
+[PASS] SF05d  Reserve refill (Rule B)
+  [caught] hide_standing_shortage -> standing_shortage_is_reported
+  [caught] reopen_shortage_each_round -> one_case_not_one_per_round
+[PASS] SF05e  Standing shortage
+  [caught] rise_ignores_maximum_flow -> large_need_is_still_supplied
+[PASS] SF05f  Need above maximum flow
+  [caught] deliver_useless_minimum -> useless_minimum_goes_to_viable_need
+  [caught] rank_uncertain_as_verified -> verified_whole_need_first_while_unsettled
+[PASS] SF05g  Viability of a partial minimum
+  [caught] sample_closing_stock_only -> dip_and_close_reported_separately
+[PASS] SF06   Breach telemetry
+  [caught] count_withheld_as_saved -> savings_are_physical
+  [caught] pending_case_freezes_tree -> open_case_holds_nobody_up
+  [caught] restriction_leaks_to_siblings -> sibling_keeps_everything
+[PASS] SF07   Sibling isolation
+  [caught] charge_intermediate_totals -> root_charged_once_per_unit
+[PASS] SF08   Three tiers
+  [caught] trust_stored_parent_digest -> child_tampering_detected
+[PASS] SF09   Hierarchical ledger
+  [caught] leave_decisions_out_of_ledger -> every_decision_changes_the_checkpoint
+[PASS] SF09b  Decisions on record
+  [caught] publish_children_before_commit -> whole_old_or_whole_new_state
+[PASS] SF10a  Atomic commit
+  [caught] redraw_shocks_per_arm -> same_shocks_for_every_arm
+  [caught] extra_assets_for_one_arm -> same_opening_assets_for_every_arm
+[PASS] SF10b  Matched disturbances
+  [caught] orders_can_cancel -> viable_supply_is_delivered
+  [caught] withhold_without_exception -> unused_supply_is_handed_on
+[PASS] SF12a  Orders taken together
+  [caught] exception_skips_second_panel -> second_panel_is_required
+[PASS] SF12b  Constrained exception
+  [caught] order_outlives_its_case -> order_ends_with_its_case
+[PASS] SF12c  Order scope and panels
+
+Stage F gate v1.2: 24/24 cases pass clean, 37/37 planted faults caught by the intended check

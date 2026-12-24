@@ -1,0 +1,15 @@
+test_pending_deposit_cannot_strand_a_viable_distribution (test_e02_followup.Boundaries) ... ok
+test_pending_history_retained_when_decision_is_finalized (test_e02_followup.Boundaries) ... ok
+test_same_round_replenishment_does_not_hide_exhaustion (test_e02_followup.Boundaries) ... ok
+test_suspension_that_changes_gap_is_visible_in_emergency_record (test_e02_followup.Boundaries) ... ok
+test_materialized_inputs_are_sampled_once (test_e02_followup.Controls) ... ok
+test_pending_freeze_retry_and_settle_grid (test_e02_followup.Controls) ... ok
+test_pending_open_rollback (test_e02_followup.Controls) ... ok
+test_rejected_panel_award_leaves_case_resolvable (test_e02_followup.Controls) ... ok
+test_resolution_rollback_after_writes (test_e02_followup.Controls) ... ok
+test_zero_at_close_then_recovery (test_e02_followup.Controls) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.508s
+
+OK

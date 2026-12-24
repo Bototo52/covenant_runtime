@@ -1,0 +1,15 @@
+test_authorized_reserve_covers_gap (__main__.Funding) ... ok
+test_ordinary_no_negative_refill (__main__.Funding) ... ok
+test_short_no_overdraft (__main__.Funding) ... ok
+test_single_order_controls (__main__.Funding) ... ok
+test_compatible_orders_under_parent (__main__.Scope) ... ok
+test_independent_raise_removes_old_limit (__main__.Scope) ... ok
+test_nested_below_lower_limit (__main__.Scope) ... ok
+test_nested_limit_reached (__main__.Scope) ... ok
+test_ordinary_parent_alone_redistributes (__main__.Scope) ... ok
+test_parent_cannot_hide_mixed_siblings (__main__.Scope) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.143s
+
+OK

@@ -1,0 +1,13 @@
+250 completed
+500 completed
+750 completed
+1000 completed
+1250 completed
+1500 completed
+1750 completed
+2000 completed
+2250 completed
+2500 completed
+2750 completed
+3000 completed
+trees with a broken rule: 0 of 3000 {'amendment': 895, 'approved cut': 1946, 'competition: all fit': 112, 'competition: referred': 209, 'exception displaced a verified need': 305, 'exception used': 2288, 'nested and partly overlapping': 2, 'one loss, nested holons': 73, 'one loss, separate holons': 39, 'order asked beyond automatic total': 5467, 'order refused': 184, 'order set aside': 5720, 'orders drew free supply': 28, 'orders nested': 710, 'ordinary reallocation cut': 2263, 'sibling beside exception': 275, 'verified and unconfirmed compete': 9080, 'waits: ceiling': 305, 'waits: no approval': 547, 'waits: no registered loss': 879, 'waits: not in force': 19, 'waits: review overdue': 886}

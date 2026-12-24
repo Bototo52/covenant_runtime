@@ -1,0 +1,35 @@
+test_each_order_alone_applies (__main__.SharedSlack.test_each_order_alone_applies) ... ok
+test_every_grid_setting_settles_and_treats_siblings_alike (__main__.SharedSlack.test_every_grid_setting_settles_and_treats_siblings_alike) ... FAIL
+test_mirror_image_siblings_treated_alike (__main__.SharedSlack.test_mirror_image_siblings_treated_alike) ... FAIL
+test_no_orders_control (__main__.SharedSlack.test_no_orders_control) ... ok
+test_root_supply_never_exceeded (__main__.SharedSlack.test_root_supply_never_exceeded) ... ok
+test_round_settles_with_both_orders (__main__.SharedSlack.test_round_settles_with_both_orders) ... ok
+
+======================================================================
+FAIL: test_every_grid_setting_settles_and_treats_siblings_alike (__main__.SharedSlack.test_every_grid_setting_settles_and_treats_siblings_alike)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<release>/independent_review_v0_17/test_v017.py", line 79, in test_every_grid_setting_settles_and_treats_siblings_alike
+    self.assertEqual(failures, [], f'{len(failures)} of {eligible} settings')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [(Fraction(1, 5), Fraction(2, 5), Fraction[1985 chars]ic')] != []
+
+First list contains 25 additional elements.
+First extra element 0:
+(Fraction(1, 5), Fraction(2, 5), Fraction(3, 5), Fraction(1, 2), 'asymmetric')
+
+Diff is 2432 characters long. Set self.maxDiff to None to see it. : 25 of 48 settings
+
+======================================================================
+FAIL: test_mirror_image_siblings_treated_alike (__main__.SharedSlack.test_mirror_image_siblings_treated_alike)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<release>/independent_review_v0_17/test_v017.py", line 62, in test_mirror_image_siblings_treated_alike
+    self.assertEqual(bool(r['applied']['A']), bool(r['applied']['B']), r['applied'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True != False : {'A': 'ordA', 'B': None}
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.488s
+
+FAILED (failures=2)

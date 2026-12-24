@@ -1,0 +1,8 @@
+move False grant False restart False preview None paid 0 scope None status None attributed None
+move False grant True restart False preview None paid 1 scope ('left', 'root') status used attributed 1
+move True grant False restart False preview 0 paid 0 scope None status None attributed None
+move True grant True restart False preview 0 paid 0 scope ('left', 'root') status invalidated_scope_change attributed 0
+move False grant False restart True preview None paid 0 scope None status None attributed None
+move False grant True restart True preview None paid 1 scope ('left', 'root') status used attributed 1
+move True grant False restart True preview 0 paid 0 scope None status None attributed None
+move True grant True restart True preview 0 paid 0 scope ('left', 'root') status invalidated_scope_change attributed 0

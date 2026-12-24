@@ -1,0 +1,16 @@
+test_01_plain_order_control (__main__.Interactions.test_01_plain_order_control) ... ok
+test_02_unrelated_exception_cannot_reverse_priority (__main__.Interactions.test_02_unrelated_exception_cannot_reverse_priority) ... ok
+test_03_single_order_controls (__main__.Interactions.test_03_single_order_controls) ... ok
+test_04_same_delivery_same_loss_count_once (__main__.Interactions.test_04_same_delivery_same_loss_count_once) ... ok
+test_05_no_duplicate_control (__main__.Interactions.test_05_no_duplicate_control) ... ok
+test_06_two_equal_pending_obligations (__main__.Interactions.test_06_two_equal_pending_obligations) ... ok
+test_07_no_stranded_surplus_with_alternative_route (__main__.Interactions.test_07_no_stranded_surplus_with_alternative_route) ... ok
+test_08_existing_approval_control (__main__.Interactions.test_08_existing_approval_control) ... ok
+test_09_refusal_of_increment_respects_active_base (__main__.Interactions.test_09_refusal_of_increment_respects_active_base) ... ok
+test_10_no_new_hold_no_review_control (__main__.Interactions.test_10_no_new_hold_no_review_control) ... ok
+test_11_new_use_after_review_requires_review (__main__.Interactions.test_11_new_use_after_review_requires_review) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.401s
+
+OK

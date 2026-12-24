@@ -1,0 +1,2 @@
+T1 {'alice': '2', 'bob': '0'} grant ('sub', 'bob') 3/2 paid {'alice': '0', 'bob': '3/2'} used
+lab {'alice': '0', 'bob': '3'} grant ('sub', 'bob') 3/2 paid {'alice': '0', 'bob': '3/2'} used

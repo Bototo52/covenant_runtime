@@ -1,0 +1,14 @@
+test_fail_tie_then_approve (__main__.InitialBallots.test_fail_tie_then_approve) ... ok
+test_failed_vote_cannot_pay (__main__.InitialBallots.test_failed_vote_cannot_pay) ... ok
+test_failed_vote_durable (__main__.InitialBallots.test_failed_vote_durable) ... ok
+test_failure_crash_boundaries (__main__.InitialBallots.test_failure_crash_boundaries) ... ok
+test_missing_map_before_lock (__main__.InitialBallots.test_missing_map_before_lock) ... ok
+test_missing_map_direct_recovery (__main__.InitialBallots.test_missing_map_direct_recovery) ... ok
+test_missing_physical_map (__main__.InitialBallots.test_missing_physical_map) ... ok
+test_no_rebind_on_retry (__main__.InitialBallots.test_no_rebind_on_retry) ... ok
+test_valid_control_and_replay (__main__.InitialBallots.test_valid_control_and_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.049s
+
+OK

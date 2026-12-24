@@ -1,0 +1,11 @@
+test_disjoint_siblings_sharing_loss_id_can_review_each_other (tests.stage_f_v019_checks.Amendment5CrossReview) ... ok
+test_partial_overlap_nested_exceptions_bar_cross_review (tests.stage_f_v019_checks.Amendment5CrossReview) ... ok
+test_neutral_parent_leaves_full_child_exception_accounted (tests.stage_f_v019_checks.ParentReassignment) ... ok
+test_parent_reassignment_option_a_exact_accounting (tests.stage_f_v019_checks.ParentReassignment) ... ok
+test_parent_reassignment_qualification_partial_additional_deprivation (tests.stage_f_v019_checks.ParentReassignment) ... ok
+test_exception_cannot_pay_operating_at_root_or_mid (tests.stage_f_v019_checks.SourceEligibilityOperating) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.213s
+
+OK

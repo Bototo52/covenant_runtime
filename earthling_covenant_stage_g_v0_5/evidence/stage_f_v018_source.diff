@@ -1,0 +1,756 @@
+diff --git a/plant_bugs.py b/plant_bugs.py
+index b81ca76..7e680d5 100644
+--- a/plant_bugs.py
++++ b/plant_bugs.py
+@@ -1,10 +1,10 @@
+-"""Plant 207 bugs that the fault switches do not cover, one at a time, in temporary copies.
++"""Plant 223 bugs that the fault switches do not cover, one at a time, in temporary copies.
+ 
+ Each must be noticed by a failing check or test, whose name is reported. A copy that cannot even be
+ imported does not count. The first 20 date from v0.1, two come from the independent review of v0.2, 18
+ target what v0.3 changed, 18 what v0.4 changed, 22 what v0.7 changed, 4 what v0.8 changed, 28 what v0.9
+-changed, 11 what v0.10 and v0.11 changed, 29 what v0.12 changed, 34 what v0.13 changed and 9 what v0.14
+-changed. Takes about thirty minutes on two cores.
++changed, 11 what v0.10 and v0.11 changed, 29 what v0.12 changed, 34 what v0.13 changed, 9 what v0.14
++changed, 12 what v0.15 to v0.17 changed and 16 what v0.18 changed. Takes about thirty minutes on two cores.
+ """
+ from concurrent.futures import ThreadPoolExecutor
+ import os
+@@ -139,11 +139,11 @@ BUGS = [
+      'outcome = Continuity.UNCONFIRMED',
+      'outcome = Continuity.MET'),
+     ('exception never runs out', 'orders.py',
+-     '            elif not used.get(loss, ZERO) + together < min(limits):\n',
+-     '            elif False:\n'),
++     '            if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in rest):\n',
++     '            if False:\n'),
+     ('exception may cost as much as it saves', 'orders.py',
+-     '+ together < min(limits)',
+-     '+ together <= min(limits)'),
++     '+ together < min(self._limit(n, use) for n, use in rest)',
++     '+ together <= min(self._limit(n, use) for n, use in rest)'),
+     ('supply kept back is forgotten each round', 'coupling.py',
+      'by_order[use.order_id] = by_order.get(use.order_id, ZERO) + use.cost',
+      'by_order[use.order_id] = use.cost'),
+@@ -631,7 +631,8 @@ BUGS = [
+      'had_short_n = any(c.kind is (CaseKind.STANDING_SHORTAGE if wanted_n > policy[n].max_flow else CaseKind.TEMPORARY_SHORTAGE) for c in old.nodes[n].open_cases)'),
+     ('sibling consumes withheld supply', 'orders.py',
+      '            subtree_results: List[Dict[EntityKey, Fraction]] = []\n'
+-     '            for top in (n for n in left if not any(a in left for a in self.ancestors[n][1:])):\n'
++     '            tops = [n for n in left if not any(a in left for a in self.ancestors[n][1:])]\n'
++     '            for top in tops:\n'
+      '                members = [n for n in left if top in self.ancestors[n]]\n'
+      '                problems, result, mine = self._together(members, left, self.auto, self.loss_so_far)\n'
+      '                dropped.update(problems)\n'
+@@ -640,7 +641,8 @@ BUGS = [
+      '                    uses.update(mine)\n'
+      '            for result in subtree_results:\n'
+      '                paid.update(result)',
+-     '            for top in (n for n in left if not any(a in left for a in self.ancestors[n][1:])):\n'
++     '            tops = [n for n in left if not any(a in left for a in self.ancestors[n][1:])]\n'
++     '            for top in tops:\n'
+      '                members = [n for n in left if top in self.ancestors[n]]\n'
+      '                problems, result, mine = self._together(members, left, paid, self.loss_so_far)\n'
+      '                dropped.update(problems)\n'
+@@ -648,26 +650,77 @@ BUGS = [
+      '                    paid.update(result)\n'
+      '                    uses.update(mine)'),
+     ('mixed ceilings leave one sibling in force', 'orders.py',
+-     '            if len(limits) > 1:\n'
+-     '                reason = f"competing orders for loss {loss!r} disagree on its effective ceiling; referred for review"\n'
+-     '                for n, _ in group:\n'
+-     '                    out[n] = reason\n'
+-     '            elif not used.get(loss, ZERO) + together < min(limits):\n'
+-     '                reason = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"\n'
+-     '                for n, _ in group:\n'
+-     '                    out[n] = reason',
++     '            split = {n for n, use in group for m, other in group\n'
++     '                     if self.ceilings[use.order_id] != self.ceilings[other.order_id] and not self._related(n, m)}\n'
++     '            for n in split:\n'
++     '                out[n] = f"competing orders for loss {loss!r} disagree on its effective ceiling; referred for review"\n'
++     '            rest = [(n, use) for n, use in group if n not in split]\n'
++     '            together = sum((use.counted for _, use in rest), ZERO)\n'
++     '            if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in rest):\n'
++     '                for n, _ in rest:\n'
++     '                    out[n] = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"',
++     '            together = sum((use.counted for _, use in group), ZERO)\n'
+      '            for n, use in group:\n'
+      '                if not used.get(loss, ZERO) + together < self.ceilings[use.order_id]:\n'
+      '                    out[n] = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"'),
+     ('ceiling disagreement ignored when room exists', 'orders.py',
+-     '            if len(limits) > 1:\n',
+-     '            if False:\n'),
++     '            for n in split:\n',
++     '            for n in ():\n'),
+     ('cross-tier overdue protection limited to leaf node', 'coupling.py',
+      'return tuple(f"{a}#{active_episodes[a]}" for a in self.topology.ancestors[node_id] if a in active_episodes)',
+      'return tuple(f"{a}#{active_episodes[a]}" for a in self.topology.ancestors[node_id][:1] if a in active_episodes)'),
+     ('shortage episode never advances after recovery', 'coupling.py',
+      'active_episodes[n] = old.nodes[n].shortage_episode + (0 if had_short_n else 1)',
+      'active_episodes[n] = 1'),
++    # v0.18: Gate v1.3 Amendment 4
++    ('shared supply check skipped', 'orders.py',
++     'competing = self._competing(left, tops, paid)',
++     'competing = {}'),
++    ('shared supply checked at the root only', 'orders.py',
++     'for name, keys, room in self.shared:',
++     'for name, keys, room in self.shared[-1:]:'),
++    ('small excess over free supply accepted', 'orders.py',
++     'if sum(more.values(), ZERO) > free:',
++     'if sum(more.values(), ZERO) > free + Fraction(1, 1000):'),
++    ('exact fit to free supply refused', 'orders.py',
++     'if sum(more.values(), ZERO) > free:',
++     'if sum(more.values(), ZERO) >= free:'),
++    ('first competing branch alone referred', 'orders.py',
++     '                for top in more:\n',
++     '                for top in list(more)[:1]:\n'),
++    ('unrelated branches referred with competitors', 'orders.py',
++     '                for top in more:\n',
++     '                for top in tops:\n'),
++    ('every order in a competing branch referred', 'orders.py',
++     '                    for n in grows or members:\n',
++     '                    for n in members:\n'),
++    ('overlapping withholding charged twice', 'orders.py',
++     'max(min(lost[i], own[n][i]) for i in (0, 1)), count[n] - below, self._cuts(n, left[n]))',
++     'max(min(lost[i], own[n][i]) for i in (0, 1)), count[n], self._cuts(n, left[n]))'),
++    ('ancestor reimposes a cut after the lower limit binds', 'orders.py',
++     'within = {m for k, _ in use.affected for m in self.ancestors[k[0]] if m != n and n in self.ancestors[m]}',
++     'within = set()'),
++    ('nested orders referred for disagreeing ceilings', 'orders.py',
++     ' and not self._related(n, m)}',
++     '}'),
++    ('settlement check removed', 'coupling.py',
++     'if spent > plans[n].preservation_capacity:',
++     'if False:'),
++    ('settlement check at the root only', 'coupling.py',
++     '            for n in commons:\n                spent = total(paid_p, n)',
++     '            for n in commons[-1:]:\n                spent = total(paid_p, n)'),
++    ('Rule B refill may go negative', 'supply.py',
++     'return max(ZERO, min(policy.refill_per_round, eco.reserve_cap - eco.reserve, plan.ordinary - preservation_paid))',
++     'return min(policy.refill_per_round, eco.reserve_cap - eco.reserve, plan.ordinary - preservation_paid)'),
++    ('negative refill reaches the ecology', 'coupling.py',
++     'if strict and refill[i] < 0:',
++     'if False:'),
++    ('reserve draw beyond authorization accepted', 'coupling.py',
++     'if strict and flow.step.reserve_draw > plans[i].reserve_draw:',
++     'if False:'),
++    ('live harvest beyond authorization accepted', 'coupling.py',
++     'if strict and flow.step.extraction > plans[i].ordinary + plans[i].exception:',
++     'if False:'),
+ ]
+ 
+ 
+diff --git a/stage_f/coupling.py b/stage_f/coupling.py
+index 3714565..1ac5ad4 100644
+--- a/stage_f/coupling.py
++++ b/stage_f/coupling.py
+@@ -1228,8 +1228,11 @@ class HolonTree:
+                 loss_so_far[loss] = loss_so_far.get(loss, ZERO) + v
+         ceilings = {s.order.order_id: self._order_terms(s.order, round_num, lapsed)[0]
+                     for s in standing.values() if s.order.exception is not None}
++        names = {frozenset(keys): n for n, keys in inside.items()}
++        shared = [(names.get(frozenset(keys), "a shared commons"), keys, room) for keys, room in groups]
+         return Orders(t.ancestors, inside, need, stated, auto, divide, loss_so_far, ceilings,
+-                      lambda order, k: self._may_lose(order, k, round_num, lapsed), f, overdue_cuts).settle(standing, aside)
++                      lambda order, k: self._may_lose(order, k, round_num, lapsed), f, overdue_cuts,
++                      shared).settle(standing, aside)
+ 
+     def _prepare(self, round_num: int, inputs: Mapping[str, NodeRoundInput], txn: str, digest: str) -> TreeState:
+         t, f, old = self.topology, self.faults, self._state
+@@ -1304,6 +1307,15 @@ class HolonTree:
+         def total(table: Mapping[EntityKey, Fraction], n: str) -> Fraction:
+             return sum((v for k, v in table.items() if k[0] in t.subtree[n]), ZERO)
+ 
++        # Gate v1.3 Amendment 4 section 2: an independent check, whatever the orders decided. No commons pays more
++        # preservation than its plan authorized. Refused before Rule B, so nothing is ever computed from an overdraft.
++        if strict:
++            for n in commons:
++                spent = total(paid_p, n)
++                if spent > plans[n].preservation_capacity:
++                    raise InvariantError(f"{n}: preservation {spent} exceeds the {plans[n].preservation_capacity} "
++                                         "its plan authorized")
++
+         # Rule B, then operating claims, then surplus, all from what the ordinary allowance has left.
+         refill, left = {}, {}
+         for n in commons:
+@@ -1395,9 +1407,17 @@ class HolonTree:
+                         made = min(requested, unused, room)
+                         if made < requested:
+                             reason = "only_unused_ordinary_harvest_and_free_space_can_be_stored"
++                if strict and refill[i] < 0:
++                    raise InvariantError(f"{i}: Rule B refill {refill[i]} is negative")
+                 flow = settle(eco[i], plans[i], p_used, other, made, refill[i], Fraction(x[i].shock), extra, f)
+                 if strict and not flow.step.conservation_holds():
+                     raise InvariantError(f"{i}: conservation fails")
++                if strict and flow.step.reserve_draw > plans[i].reserve_draw:
++                    raise InvariantError(f"{i}: reserve draw {flow.step.reserve_draw} exceeds the "
++                                         f"{plans[i].reserve_draw} authorized")
++                if strict and flow.step.extraction > plans[i].ordinary + plans[i].exception:
++                    raise InvariantError(f"{i}: live harvest {flow.step.extraction} exceeds the "
++                                         f"{plans[i].ordinary + plans[i].exception} authorized")
+                 breach = BreachReport.of(flow.step, eco[i].floor, f)
+                 if strict and breach.caused_by_harvest and policy[i].rule.value in ("stage_f", "reserve_last", "stage_e"):
+                     raise InvariantError(f"{i}: harvest crossed the ecological floor")
+diff --git a/stage_f/ledger.py b/stage_f/ledger.py
+index 34a0a84..57fd9ab 100644
+--- a/stage_f/ledger.py
++++ b/stage_f/ledger.py
+@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+ from stage_e.stage_bcde_bridge import _encode_value, canonical_digest
+ from stage_f.faults import StageFFaults
+ 
+-MODEL_VERSION = "stage_f_v0.17"
++MODEL_VERSION = "stage_f_v0.18"
+ GENESIS = "0" * 64
+ 
+ __all__ = ["MODEL_VERSION", "GENESIS", "LedgerRecord", "RootCheckpoint", "canonical_digest",
+diff --git a/stage_f/orders.py b/stage_f/orders.py
+index 18fb99b..8adf6f1 100644
+--- a/stage_f/orders.py
++++ b/stage_f/orders.py
+@@ -15,6 +15,14 @@ intact pending review (Gate v1.3, Amendment 1). Its whole order is set aside, no
+ - a holon other than the order's own would lose more than it has separately approved, or
+ - the count would reach the loss's ceiling. Debits are added up against the balance before the round, and
+   every order that competes for too little room is set aside, so no order wins by its place in the tree.
++
++Gate v1.3 Amendment 4 (v0.18):
++- Every branch is settled against the same automatic division. Where branches together want more of a shared
++  commons than the automatic division leaves free there, the orders competing for that extra supply are
++  referred together and the rest are settled again. Supply an exception keeps back is never free.
++- Separate branches that rely on different effective ceilings for one loss are referred together. Nested
++  orders covering the same withholding count it once, and their cumulative use must stay strictly below every
++  effective ceiling that governs it, so a higher tier cannot reimpose a cut once a lower limit binds.
+ """
+ from __future__ import annotations
+ 
+@@ -77,40 +85,90 @@ class Orders:
+         may_lose: Callable[[Any, EntityKey], Fraction],
+         faults: StageFFaults = StageFFaults(),
+         overdue_cuts: Callable[[Mapping[str, Any], Table], Dict[str, str]] = lambda _orders, _paid: {},
++        shared: Sequence[Tuple[str, Collection[EntityKey], Fraction]] = (),
+     ) -> None:
+         """`divide(asks, spent, kept)` shares out what `spent` and the supply kept in each holon leave.
+ 
+         `ceilings` gives, for each order, the ceiling it may rely on this round. `may_lose(order, claimant)` is
+         what the claimant's own holon has approved for the order's exception. `overdue_cuts(orders, paid)` checks
+-        proposed awards against inherited overdue review deadlines.
++        proposed awards against inherited overdue review deadlines. `shared` lists each commons as (name, the
++        claimants drawing on it, the preservation it may supply this round).
+         """
+         self.ancestors, self.inside, self.need, self.auto = ancestors, inside, need, auto
+         self.verified = {n: [k for k in keys if k not in unconfirmed] for n, keys in inside.items()}
+         self.divide, self.loss_so_far, self.faults = divide, loss_so_far, faults
+         self.ceilings, self.may_lose, self.overdue_cuts = ceilings, may_lose, overdue_cuts
++        self.shared = tuple((name, frozenset(keys), room) for name, keys, room in shared)
++        self._standing: Mapping[str, Standing] = {}
++
++    def _related(self, a: str, b: str) -> bool:
++        """One holon is the other or lies inside it."""
++        return a in self.ancestors[b] or b in self.ancestors[a]
++
++    def _limit(self, n: str, use: Use) -> Fraction:
++        """The lowest effective ceiling governing what n's order withholds (Amendment 4 section 3).
++
++        Besides its own, that is the ceiling of every order carried out as written this round that cites the same
++        loss from a holon inside n where n's order takes someone below the automatic division.
++        """
++        within = {m for k, _ in use.affected for m in self.ancestors[k[0]] if m != n and n in self.ancestors[m]}
++        return min([self.ceilings[use.order_id]] + [
++            self.ceilings[s.order.order_id] for m, s in self._standing.items()
++            if m in within and s.order.exception is not None and s.order.loss_id == use.loss])
+ 
+     def _over_budget(self, uses: Mapping[str, Use], used: Mapping[str, Fraction]) -> Dict[str, str]:
+-        """Group active exception uses by loss; refer the entire group if ceilings conflict or joint debit reaches the limit."""
++        """Group active exception uses by loss.
++
++        Separate branches that rely on different effective ceilings are referred together. The rest are referred
++        together if their joint debit, counted once, would reach the lowest ceiling governing any of them.
++        """
+         by_loss: Dict[str, List[Tuple[str, Use]]] = {}
+         for n, use in uses.items():
+             by_loss.setdefault(use.loss, []).append((n, use))
+         out: Dict[str, str] = {}
+         for loss, group in by_loss.items():
+-            limits = {self.ceilings[use.order_id] for _, use in group}
+-            together = sum((use.counted for _, use in group), ZERO)
+-            if len(limits) > 1:
+-                reason = f"competing orders for loss {loss!r} disagree on its effective ceiling; referred for review"
+-                for n, _ in group:
+-                    out[n] = reason
+-            elif not used.get(loss, ZERO) + together < min(limits):
+-                reason = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"
+-                for n, _ in group:
+-                    out[n] = reason
++            split = {n for n, use in group for m, other in group
++                     if self.ceilings[use.order_id] != self.ceilings[other.order_id] and not self._related(n, m)}
++            for n in split:
++                out[n] = f"competing orders for loss {loss!r} disagree on its effective ceiling; referred for review"
++            rest = [(n, use) for n, use in group if n not in split]
++            together = sum((use.counted for _, use in rest), ZERO)
++            if rest and not used.get(loss, ZERO) + together < min(self._limit(n, use) for n, use in rest):
++                for n, _ in rest:
++                    out[n] = f"combined debits for loss {loss!r} reach or exceed its ceiling; referred for review"
++        return out
++
++    def _competing(self, left: Mapping[str, Standing], tops: Sequence[str], paid: Table) -> Dict[str, str]:
++        """Orders whose branches want more of a shared commons than is free there (Amendment 4 section 1).
++
++        Free supply is what the commons may supply less what the automatic division already gives. Supply an
++        exception keeps back stays part of that division, so it is never free. Within a competing branch, the
++        orders that would draw more than the automatic division by themselves are referred; if none would, all are.
++        """
++        out: Dict[str, str] = {}
++        for name, keys, room in self.shared:
++            more = {}
++            for top in tops:
++                mine = [k for k in self.inside[top] if k in keys]
++                extra = total(paid, mine) - total(self.auto, mine)
++                if extra > 0:
++                    more[top] = extra
++            free = room - total(self.auto, keys)
++            if sum(more.values(), ZERO) > free:
++                wanted = sum(more.values(), ZERO)
++                for top in more:
++                    members = [n for n in left if top in self.ancestors[n]]
++                    grows = [n for n in members
++                             if total(left[n].result, self.inside[n]) > total(self.auto, self.inside[n])]
++                    for n in grows or members:
++                        out[n] = (f"competing orders together want {wanted} more of {name}'s supply, and only {free} "
++                                  "is free; referred for review")
+         return out
+ 
+     def settle(self, standing: Mapping[str, Standing], aside: Mapping[str, str]) -> Division:
+         """`standing` holds the orders that can be carried out as written, children before parents."""
+         left, aside = dict(standing), dict(aside)
++        self._standing = dict(standing)
+ 
+         def drop(why: Mapping[str, str]) -> None:
+             for n, reason in why.items():
+@@ -140,7 +198,8 @@ class Orders:
+             # Solve each independent top subtree against the immutable pre-order baseline self.auto so no sibling
+             # can consume supply withheld by another sibling's exception, regardless of holon name or traversal order.
+             subtree_results: List[Dict[EntityKey, Fraction]] = []
+-            for top in (n for n in left if not any(a in left for a in self.ancestors[n][1:])):
++            tops = [n for n in left if not any(a in left for a in self.ancestors[n][1:])]
++            for top in tops:
+                 members = [n for n in left if top in self.ancestors[n]]
+                 problems, result, mine = self._together(members, left, self.auto, self.loss_so_far)
+                 dropped.update(problems)
+@@ -152,6 +211,10 @@ class Orders:
+             if dropped:
+                 drop(dropped)                                  # and settle the others again without them
+                 continue
++            competing = self._competing(left, tops, paid)      # branches wanting the same free supply
++            if competing:
++                drop(competing)
++                continue
+             over = self._over_budget(uses, self.loss_so_far)   # siblings drawing on one loss count together
+             if over:
+                 drop(over)
+diff --git a/stage_f/supply.py b/stage_f/supply.py
+index ed89ca2..424b753 100644
+--- a/stage_f/supply.py
++++ b/stage_f/supply.py
+@@ -189,12 +189,12 @@ def refill_amount(
+     preservation_paid: Fraction,
+     faults: StageFFaults = StageFFaults(),
+ ) -> Fraction:
+-    """Rule B. Zero unless the ordinary allowance alone has met every unit of preservation."""
++    """Rule B. Zero unless the ordinary allowance alone has met every unit of preservation. Never negative."""
+     if faults.refill_from_unused_only or policy.rule is not SupplyRule.STAGE_F:
+         return ZERO
+     if plan.source is not Source.ORDINARY or preservation_paid < plan.preservation_demand:
+         return ZERO
+-    return min(policy.refill_per_round, eco.reserve_cap - eco.reserve, plan.ordinary - preservation_paid)
++    return max(ZERO, min(policy.refill_per_round, eco.reserve_cap - eco.reserve, plan.ordinary - preservation_paid))
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/tests/random_orders.py b/tests/random_orders.py
+index 7bdff4e..6b91c86 100644
+--- a/tests/random_orders.py
++++ b/tests/random_orders.py
+@@ -5,7 +5,8 @@ Used by test_stage_f_interactions.py. Run alone for a longer search:
+ The measure in every round is the same tree, in the same state, with no orders at all. Losses go through the
+ shared register. In even-numbered trees every loss is registered and approved, so that most orders apply and meet
+ each other. In odd ones approvals, amendments and missing registrations come at random. The test keeps its own
+-record of all three.
++record of all three. Since v0.18 about a third of the orders ask for more than their holon's automatic total, so
++branches compete for supply the automatic division leaves free, and every round must still settle.
+ """
+ from __future__ import annotations
+ 
+@@ -21,7 +22,7 @@ from stage_f.coupling import ContinuityException
+ from stage_f.holon import SHORTAGES
+ from tests.stage_f_fixtures import (
+     APPEAL_VOTES, FRESH_VOTES, APPROVAL_VOTES, PANEL, REGISTRAR_VOTES, REVIEW_PANEL, REVIEW_VOTES, VOTES, Holon, HolonTree, NodeRoundInput,
+-    commons, person, recognize,
++    commons, family, person, recognize, with_shock,
+ )
+ 
+ SHAPES = (
+@@ -120,6 +121,24 @@ def play(seed: int, rounds: int = 4) -> Tuple[List[str], Counter]:
+         paid = {(n, e): a.preservation for n, r in rep.nodes.items() for e, a in r.awards.items()}
+         book = {o.order_id: o for o in tree.orders}
+         applied = {n: book[rep.nodes[n].panel_order_applied] for n in scarce if rep.nodes[n].panel_order_applied}
++        # 9. No commons pays more preservation than its plan authorized (Amendment 4 section 2).
++        for n in t.order:
++            flow = rep.nodes[n].flow
++            if flow is not None and flow.preservation_paid > flow.plan.preservation_capacity:
++                broken.append(f"r{rnd}: {n} paid preservation beyond its authorized supply")
++        # 10. Branches draw more than the automatic division only from supply it leaves free (section 1).
++        tops = [m for m in applied if not any(a in applied for a in t.ancestors[m][1:])]
++        for g in t.order:
++            flow = rep.nodes[g].flow
++            if flow is None:
++                continue
++            extra = sum((max(F(0), sum((paid[k] - auto[k] for k in inside[m]), F(0)))
++                         for m in tops if g in t.ancestors[m]), F(0))
++            if extra > flow.plan.preservation_capacity - sum((v for k, v in auto.items() if k[0] in t.subtree[g]), F(0)):
++                broken.append(f"r{rnd}: orders under {g} drew more than the supply left free")
++            seen["orders drew free supply"] += extra > 0
++        seen["referred: shared supply"] += any("together want" in (rep.nodes[n].panel_order_set_aside or "")
++                                               for n in scarce)
+         used = {n: o for n, o in applied.items() if o.exception is not None and rep.nodes[n].exception_cost > 0}
+         if late & {o.order_id for o in applied.values()}:
+             broken.append(f"r{rnd}: an order acted while the review of one of its cuts was overdue")
+@@ -148,7 +167,8 @@ def play(seed: int, rounds: int = 4) -> Tuple[List[str], Counter]:
+                 if lost(inside[n]) > sum(rep.nodes[m].kept_back for m in outer):
+                     broken.append(f"r{rnd}: {n} supply went missing without being recorded as kept back")
+                 # Sibling isolation: no top-level applied subtree may absorb supply withheld by a disjoint sibling.
+-                if not mine and any(m not in t.subtree[n] and n not in t.subtree[m] for m in used):
++                grows = sum(applied[n].allocations.values(), F(0)) > sum((auto[k] for k in inside[n]), F(0))
++                if not mine and not grows and any(m not in t.subtree[n] and n not in t.subtree[m] for m in used):
+                     seen["sibling beside exception"] += 1
+                     if lost(inside[n]) < 0:
+                         broken.append(f"r{rnd}: {n} absorbed supply withheld by a sibling's exception")
+@@ -242,6 +262,9 @@ def play(seed: int, rounds: int = 4) -> Tuple[List[str], Counter]:
+                 exception = ContinuityException(ceiling(loss, rnd + 1) or F(1), "a greater loss of continuity", loss, "lab",
+                                                 True, True, APPEAL_VOTES, PANEL)
+             room = sum((auto[k] for k in inside[n]), F(0))
++            if rng.random() < F(1, 3):                         # v0.18: ask beyond the automatic total
++                room += F(rng.randint(1, 4), 4)
++                seen["order asked beyond automatic total"] += 1
+             terms = allocation(rng, inside[n], need, whole, room)
+             if any(terms.values()):
+                 last = rnd + rng.randint(1, 3)
+@@ -260,11 +283,92 @@ def play(seed: int, rounds: int = 4) -> Tuple[List[str], Counter]:
+     return broken, seen
+ 
+ 
++def compete(seed: int) -> Tuple[List[str], Counter]:
++    """Sibling orders that want supply the automatic division leaves free at their shared root (Amendment 4).
++
++    Each child has a small and a large all-or-nothing claim in a commons where the large one fits alone but not
++    after the small one. An outsider's claim takes up more of the root. Each order moves its holon's preservation
++    from the small claim to the large one. The rule, written here without the engine's code: if the orders that
++    apply alone together want more than the root leaves free, each of them that wants more is set aside and its
++    holon gets the automatic division; otherwise each pays what it would alone. Filing order and holon names
++    change nothing, every round settles, and no commons pays more than its plan authorized.
++    """
++    rng, broken, seen = random.Random(seed), [], Counter()
++    names = rng.sample("PQRSTUVW", rng.randint(2, 3) + 1)
++    kids, outsider = names[:-1], names[-1]
++    small = {n: F(rng.randint(1, 4), 10) for n in kids}
++    large = {n: small[n] + F(rng.randint(1, 3), 10) for n in kids}
++    room = {n: large[n] + F(rng.randint(0, int(small[n] * 10) - 1), 10) for n in kids}   # large fits, both do not
++    root_room = sum(small.values(), F(0)) + F(rng.randint(0, 15), 10)
++    people = {n: (person(f"{n.lower()}s", small[n], 0, 0, True), person(f"{n.lower()}l", large[n], 0, 0, True))
++              for n in kids}
++    people[outsider] = (person(f"{outsider.lower()}o", F(rng.randint(2, 6), 10), 0, 0, True),)
++    target = {"root": 20 + root_room, **{n: 20 + room[n] for n in kids}}
++    panels = dict(zip(kids, (VOTES, FRESH_VOTES, APPEAL_VOTES)))
++
++    def build(shocks):
++        t, x = family(commons(20 + root_room), people, {n: commons(20 + room[n]) for n in kids})
++        data = dict(x)
++        for n, v in shocks.items():
++            data = with_shock(data, n, v)
++        return t, x, data
++
++    t0, _, d0 = build({})
++    opening = t0.run_round(1, d0)
++    shocks = {n: target[n] - opening.nodes[n].flow.step.closing_stock for n in target}
++
++    def run(filed):
++        t, x, data = build(shocks)
++        first = t.run_round(1, data)
++        for n in filed:
++            case = next((c for c in first.nodes[n].open_cases if c.kind in SHORTAGES), None)
++            if case is None:
++                return None
++            t.issue_panel_order(f"o{n}", case.case_id, {(n, f"{n.lower()}s"): F(0), (n, f"{n.lower()}l"): large[n]},
++                                "growth", panels[n], PANEL, 2, 2)
++        rep = t.run_round(2, x)
++        if t.run_round(2, x) is not rep or t.problems(t.checkpoint()):
++            broken.append("retry or ledger")
++        for n, node in rep.nodes.items():
++            if node.flow is not None and node.flow.preservation_paid > node.flow.plan.preservation_capacity:
++                broken.append(f"{n} paid preservation beyond its authorized supply")
++        return rep
++
++    auto = run([])
++    if any(run([n]) is None for n in kids):
++        return broken, seen                                    # a child was not short, so nothing could be filed
++    filed = rng.sample(kids, rng.randint(2, len(kids)))
++    alone = {n: run([n]) for n in filed}
++    works = [n for n in filed if alone[n].nodes[n].panel_order_applied]
++    extra = {n: alone[n].nodes[n].delivered_total - auto.nodes[n].delivered_total for n in works}
++    free = auto.nodes["root"].flow.plan.preservation_capacity - auto.nodes["root"].flow.preservation_paid
++    wanting = [n for n in works if extra[n] > 0]
++    referred = sum((extra[n] for n in wanting), F(0)) > free
++    expected = {n: (alone[n] if n in works and not (referred and n in wanting) else auto).nodes[n].delivered_total
++                for n in names}
++    seen["competition: referred" if referred else "competition: all fit"] += len(wanting) > 1
++    for order in (filed, filed[::-1]):
++        try:
++            rep = run(order)
++        except Exception as e:                                 # the round could not be settled at all
++            broken.append(f"{'+'.join(order)}: round not settled: {type(e).__name__}: {e}")
++            continue
++        got = {n: rep.nodes[n].delivered_total for n in names}
++        if got != expected:
++            broken.append(f"{'+'.join(order)}: delivered {got}, rule says {expected}")
++        applied = {n for n in filed if rep.nodes[n].panel_order_applied}
++        if applied != {n for n in works if not (referred and n in wanting)}:
++            broken.append(f"{'+'.join(order)}: applied {sorted(applied)}")
++    return broken, seen
++
++
+ if __name__ == "__main__":
+     total, bad = Counter(), 0
+     for seed in range(int(sys.argv[1]) if len(sys.argv) > 1 else 500):
+         try:
+             broken, seen = play(seed)
++            more, also = compete(seed)
++            broken, seen = broken + more, seen + also
+         except Exception as e:                                 # a round that cannot be settled at all
+             broken, seen = [f"{type(e).__name__}: {e}"], Counter()
+         total += seen
+diff --git a/tests/stage_f_v018_checks.py b/tests/stage_f_v018_checks.py
+new file mode 100644
+index 0000000..05aec99
+--- /dev/null
++++ b/tests/stage_f_v018_checks.py
+@@ -0,0 +1,183 @@
++"""Checks for Gate v1.3 Amendment 4 that the bundled v0.18 supplements do not reach. Used by test_stage_f_interactions.
++
++- Rule B, checked on the function itself: it refills nothing while preservation is short or unpaid, and is never
++  negative. The settlement check refuses an overdraft before Rule B runs, which hides the function from the
++  end-to-end cases that used to reach it.
++- The preservation check refuses an overdraft itself, naming the tier, before Rule B runs. The later checks would
++  also refuse it, so the guard tests alone cannot tell which layer did.
++- Each authorized source is checked again at settlement: a negative refill, a reserve draw beyond its
++  authorization and a live harvest beyond its authorization are each injected into one physical step. Every one
++  must be refused with nothing written, and the round must settle normally once the injection is removed.
++- Within a branch that competes for free supply, only the orders that would draw more by themselves are referred.
++- A randomized search for sibling orders competing for free supply, against a rule written without the engine's code.
++"""
++from __future__ import annotations
++
++from collections import Counter
++from dataclasses import replace
++from fractions import Fraction as F
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++import stage_f.coupling as coupling
++from stage_f.coupling import InvariantError, preservation_fill
++from stage_f.orders import Orders, Standing
++from stage_f.supply import Source, SupplyPlan, refill_amount
++from tests.random_orders import compete
++from tests.stage_f_fixtures import Holon, HolonTree, NodeRoundInput, commons, family, person, recognize
++
++ZERO = F(0)
++
++
++class RuleBRefill(unittest.TestCase):
++    def test_no_refill_unless_the_ordinary_allowance_met_all_preservation(self):
++        c = commons(80, reserve=0, cap=5)
++        short = SupplyPlan(F(10), F(15, 2), ZERO, ZERO, Source.SHORT)
++        self.assertEqual(refill_amount(c.opening, c.policy, short, F(5)), 0)       # short: nothing to refill from
++        ordinary = SupplyPlan(F(5), F(15, 2), ZERO, ZERO, Source.ORDINARY)
++        self.assertEqual(refill_amount(c.opening, c.policy, ordinary, F(4)), 0)    # some preservation unpaid
++
++    def test_refill_is_never_negative(self):
++        c = commons(80, reserve=0, cap=5)
++        plan = SupplyPlan(F(5), F(15, 2), ZERO, ZERO, Source.ORDINARY)
++        self.assertEqual(refill_amount(c.opening, c.policy, plan, F(5)), 1)        # ordinary refill still works
++        self.assertEqual(refill_amount(c.opening, c.policy, plan, F(15, 2)), 0)
++        self.assertEqual(refill_amount(c.opening, c.policy, plan, F(8)), 0)        # an overdraft refills nothing
++
++
++class PreservationRefusal(unittest.TestCase):
++    """A and B are each paid 1/4 more than the plan allows, 8 against 15/2, at the root or at an intermediate tier."""
++
++    def refuse(self, tier):
++        people = {n: (person(n, 4, 0, 0),) for n in "AB"}
++        if tier == "root":
++            tree, data = family(commons(), people)
++        else:
++            mid = Holon("mid", tuple(Holon(n, commons=commons()) for n in "AB"), commons())
++            tree = HolonTree(Holon("root", (mid,), commons(flow=15)))
++            data = {n: NodeRoundInput(p) for n, p in people.items()}
++            recognize(tree, data)
++        tree.run_round(1, data)
++        before, real = tree.checkpoint(), tree._pay_preservation
++
++        def overdraw(*args, **kwargs):
++            division = real(*args, **kwargs)
++            return replace(division, paid={k: v + F(1, 4) for k, v in division.paid.items()})
++
++        with patch.object(tree, "_pay_preservation", side_effect=overdraw):
++            with self.assertRaises(InvariantError) as caught:
++                tree.run_round(2, data)
++        self.assertEqual(str(caught.exception), f"{tier}: preservation 8 exceeds the 15/2 its plan authorized")
++        self.assertEqual(tree.checkpoint(), before)
++
++    def test_root(self):
++        self.refuse("root")
++
++    def test_intermediate_tier(self):
++        self.refuse("mid")
++
++
++class SettlementChecks(unittest.TestCase):
++    """The root may supply 15/2 of ordinary harvest and draw 1/2 from its reserve. A and B need 4 each."""
++
++    def setUp(self):
++        self.tree, self.x = family(commons(80, reserve=2, cap=5), {n: (person(n.lower(), 4, 0, 0),) for n in "AB"})
++        self.tree.run_round(1, self.x)
++
++    def refused(self, target, replacement, message):
++        t = self.tree
++        before, state = t.checkpoint(), t.state
++        with patch(target, replacement):
++            with self.assertRaises(InvariantError) as caught:
++                t.run_round(2, self.x)
++        self.assertIn(message, str(caught.exception))
++        self.assertEqual(t.checkpoint(), before)
++        self.assertEqual(t.state, state)
++        self.assertFalse(t.problems(before))
++        clean = t.run_round(2, self.x)
++        root = clean.nodes["root"].flow
++        self.assertEqual((root.preservation_paid, root.step.reserve_draw, root.step.extraction),
++                         (F(8), F(1, 2), F(15, 2)))
++        self.assertEqual((root.plan.ordinary, root.plan.reserve_draw, root.plan.exception), (F(15, 2), F(1, 2), ZERO))
++
++    def test_negative_refill_refused(self):
++        self.refused("stage_f.coupling.refill_amount", lambda *_args, **_kw: F(-1, 2), "Rule B refill")
++
++    def test_reserve_draw_beyond_authorization_refused(self):
++        real = coupling.settle
++
++        def draws_more(eco, plan, *rest):
++            if plan.reserve_draw > 0:                          # the step believes it may draw a further 1/2
++                plan = replace(plan, ordinary=plan.ordinary - F(1, 2), reserve_draw=plan.reserve_draw + F(1, 2))
++            return real(eco, plan, *rest)
++
++        self.refused("stage_f.coupling.settle", draws_more, "reserve draw")
++
++    def test_live_harvest_beyond_authorization_refused(self):
++        real = coupling.settle
++
++        def harvests_more(eco, plan, paid, other, deposit, refill, shock, extra=ZERO, *rest):
++            if plan.reserve_draw > 0:                          # one more unit taken from the live stock
++                extra += 1
++            return real(eco, plan, paid, other, deposit, refill, shock, extra, *rest)
++
++        self.refused("stage_f.coupling.settle", harvests_more, "live harvest")
++
++
++class BranchAttribution(unittest.TestCase):
++    """Branches P (with an inner order at P2) and Q compete for the root's free 3/10.
++
++    P's order moves P1's preservation to its large claim; the inner order at P2 asks only what P2 already gets.
++    Q's order does the same as P's in Q. Together P and Q want 2/5 more. P's and Q's orders are referred; the
++    order at P2, which draws nothing extra, stays applied.
++    """
++
++    def test_only_the_orders_drawing_more_are_referred(self):
++        ancestors = {"root": ("root",), "P": ("P", "root"), "P1": ("P1", "P", "root"), "P2": ("P2", "P", "root"),
++                     "Q": ("Q", "root"), "C": ("C", "root")}
++        need = {("P1", "p1s"): F(3, 10), ("P1", "p1l"): F(1, 2), ("P2", "p2"): F(1, 5),
++                ("Q", "qs"): F(3, 10), ("Q", "ql"): F(1, 2), ("C", "c"): F(1, 2)}
++        whole = set(need)
++        inside = {n: [k for k in need if n in ancestors[k[0]]] for n in ancestors}
++        rooms = {"P1": F(3, 5), "P2": F(1), "P": F(2), "Q": F(3, 5), "C": F(1), "root": F(11, 10)}
++        groups = [(inside[n], rooms[n]) for n in ("P1", "P2", "P", "Q", "C", "root")]
++        auto = preservation_fill(need, whole, groups)
++        self.assertEqual(sum(auto.values()), F(4, 5))          # 3/10 of the root's 11/10 left free
++
++        def divide(asks, spent, kept):
++            rest = [([k for k in keys if k in asks], max(ZERO, room - sum((spent.get(k, ZERO) for k in keys), ZERO)))
++                    for keys, room in groups if any(k in asks for k in keys)]
++            return preservation_fill(asks, whole, rest)
++
++        def standing(n, allocations):
++            asks = {k: min(need[k], allocations.get(k, ZERO)) for k in inside[n]}
++            order = SimpleNamespace(order_id=f"o{n}", exception=None, loss_id=None)
++            return Standing(order, asks, divide(asks, {k: v for k, v in auto.items() if k not in asks}, {}))
++
++        orders = {"P2": standing("P2", {("P2", "p2"): F(1, 5)}),
++                  "P": standing("P", {("P1", "p1l"): F(1, 2), ("P2", "p2"): F(1, 5)}),
++                  "Q": standing("Q", {("Q", "ql"): F(1, 2)})}
++        shared = [(n, inside[n], rooms[n]) for n in ("P1", "P2", "P", "Q", "C", "root")]
++        result = Orders(ancestors, inside, need, (), auto, divide, {}, {}, lambda *_: ZERO,
++                        shared=shared).settle(orders, {})
++        self.assertEqual(result.applied, {"P2": "oP2"})
++        self.assertEqual(sorted(result.aside), ["P", "Q"])
++        self.assertTrue(all("want 2/5 more of root's supply, and only 3/10 is free" in why
++                            for why in result.aside.values()))
++        self.assertEqual(result.paid, auto)
++
++
++class CompetitionSearch(unittest.TestCase):
++    def test_sibling_competition_follows_the_written_rule(self):
++        seen = Counter()
++        for seed in range(150):
++            broken, exercised = compete(seed)
++            self.assertEqual(broken, [], f"seed {seed}")
++            seen += exercised
++        for what in ("competition: referred", "competition: all fit"):
++            self.assertGreater(seen[what], 0, what)
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+diff --git a/tests/test_stage_f_interactions.py b/tests/test_stage_f_interactions.py
+index f5929d4..61dc9c0 100644
+--- a/tests/test_stage_f_interactions.py
++++ b/tests/test_stage_f_interactions.py
+@@ -6,7 +6,9 @@ Each rule here held on its own before v0.7. These tests put two or more of them
+ from collections import Counter
+ from fractions import Fraction as F
+ from itertools import combinations
++from pathlib import Path
+ import random
++import sys
+ import unittest
+ 
+ from stage_b.models import NeedClass
+@@ -24,6 +26,23 @@ from test_v05_followup import Followup                                        #
+ from test_v06_interactions import Interactions, routed                        # noqa: F401  (v0.6 review, 11 checks)
+ from tests.test_gate_v13_loss_register import Clock, GateV13LossRegister      # noqa: F401  (Gate v1.3, 13 checks)
+ 
++# Gate v1.3 Amendment 4 (v0.18): the review evidence behind it, run unchanged from evidence/, and the checks no
++# supplement reaches (tests/stage_f_v018_checks.py).
++from tests.stage_f_v018_checks import (                                       # noqa: F401  (9 checks)
++    BranchAttribution, CompetitionSearch, PreservationRefusal, RuleBRefill, SettlementChecks,
++)
++_EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
++for _kit in ("v018_supplement_guard", "second_opinion_v0_17", "independent_review_v0_17"):
++    sys.path.insert(0, str(_EVIDENCE / _kit))
++import test_v018_boundaries as v18_boundaries                                 # noqa: E402  (10 checks)
++import test_v018_guard as v18_guard                                           # noqa: E402  (3 checks)
++import test_shared_supply as second_opinion                                   # noqa: E402  (8 checks)
++import test_v017 as v17_review                                                # noqa: E402  (9 checks)
++BoundaryScope, BoundaryFunding = v18_boundaries.Scope, v18_boundaries.Funding
++FinalGuard, ExactLimit = v18_guard.FinalGuard, v18_guard.ExactLimit
++SharedSupply = second_opinion.SharedSupply
++SharedSlack, NestedCeilingScope = v17_review.SharedSlack, v17_review.NestedCeilingScope
++
+ W = NeedClass.DISCRETIONARY
+ LATER, LATER_VOTES = [VerifierProfile(i) for i in "ST"], [PanelVote(i, True) for i in "ST"]
+ 

@@ -1,0 +1,13 @@
+084 unregistered loss still counts                           DETECTED   authority:test_waiting_for_the_same_reason_asks_for_one_review
+104 evidence joins a loss unchecked through an order         DETECTED   authority:test_a_loss_elsewhere_gets_new_evidence_only_from_people_outside_it
+166 order panel vouches later and keeps its order            DETECTED   independence:test_vouching_after_the_order_is_filed_stops_the_order
+181 withdrawal has no effect                                 DETECTED   independence:test_its_own_panel_may_withdraw_it_from_the_next_round
+182 withdrawal brings an older order back                    DETECTED   independence:test_it_brings_no_older_order_back
+186 registration counts for an order its registrars decide   DETECTED   independence:test_independent_confirmation_never_frees_original_registrars
+187 registrar bar ignores the second panel                   DETECTED   independence:test_no_seat_on_either_panel
+191 unrelated claimant's overdue cut holds it                DETECTED   independence:test_refiling_the_same_cut_inherits_the_overdue_deadline_while_unrelated_cuts_proceed
+195 expired replacement resurrects older order               DETECTED   independence:test_it_brings_no_older_order_back
+196 current loss-holon sponsor closes referral               DETECTED   independence:test_sponsor_now_in_loss_holon_is_ineligible
+197 refiling same cut resets overdue deadline                DETECTED   independence:test_refiling_same_ordinary_cut_carries_deadline
+198 continued cut ignores shortage boundary                  DETECTED   independence:test_refiling_same_exception_carries_deadline
+12/12 changed/new v0.15 mutations caught via AssertionError, 0 errors, 0 escapes; 199/199 patterns unique & compile cleanly

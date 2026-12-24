@@ -1,0 +1,9 @@
+PASS recipients 3 restart False tick_first False (('transferred_to_alternate', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+PASS recipients 3 restart False tick_first True (('transferred_to_alternate', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+PASS recipients 3 restart True tick_first False (('transferred_to_alternate', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+PASS recipients 3 restart True tick_first True (('transferred_to_alternate', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+PASS recipients 0 restart False tick_first False (('escalation_unroutable', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+PASS recipients 0 restart False tick_first True (('escalation_unroutable', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+PASS recipients 0 restart True tick_first False (('escalation_unroutable', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+PASS recipients 0 restart True tick_first True (('escalation_unroutable', 3, 82, Fraction(1, 1)), ('hard_stop_withheld', 3, 82, Fraction(0, 1)))
+0/8 traces differ from proposed policy

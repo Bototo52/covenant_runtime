@@ -1,0 +1,11 @@
+040 exception never runs out                             DETECTED   independence:test_shared_low_ceiling_sets_both_aside
+041 exception may cost as much as it saves               DETECTED   independence:test_a_second_loss_does_not_get_round_the_first_ceiling
+191 unrelated claimant's overdue cut holds it            DETECTED   independence:test_unrelated_claim_remains_eligible_across_tiers
+198 continued cut ignores shortage boundary              DETECTED   independence:test_genuine_recovery_ends_cross_tier_episode_while_preserving_accountability
+201 reclassification resets shortage episode             DETECTED   independence:test_reclassification_after_cut_carries_overdue_deadline_across_rounds
+202 sibling consumes withheld supply                     DETECTED   independence:test_holon_name_neutral
+203 mixed ceilings leave one sibling in force            DETECTED   independence:test_mixed_ceiling_requires_both_to_wait
+204 ceiling disagreement ignored when room exists        DETECTED   independence:test_disagreement_even_with_room_under_both_limits
+205 cross-tier overdue protection limited to leaf node   DETECTED   independence:test_downward_handoff_waits_for_review
+206 shortage episode never advances after recovery       DETECTED   independence:test_genuine_recovery_ends_cross_tier_episode_while_preserving_accountability
+10/10 changed/new v0.17 mutations caught via AssertionError, 0 errors, 0 escapes; 207/207 patterns unique & compile cleanly

@@ -1,0 +1,547 @@
+family,parameters,expected,observed,match
+hold before B,A HB 1 1/12 1/4,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold after B,Z HB 1 1/12 1/4,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold before B,A HB 1 1/12 1/2,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold after B,Z HB 1 1/12 1/2,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold before B,A HB 1 1/12 1,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold after B,Z HB 1 1/12 1,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+single or no order,none HB 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+single or no order,hold HB 1 1/12,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+single or no order,other HB 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+hold before B,A BH 1 1/12 1/4,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold after B,Z BH 1 1/12 1/4,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold before B,A BH 1 1/12 1/2,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold after B,Z BH 1 1/12 1/2,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold before B,A BH 1 1/12 1,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+hold after B,Z BH 1 1/12 1,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+single or no order,none BH 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+single or no order,hold BH 1 1/12,5/12 1/2 11/12 1/12 1/12,5/12 1/2 11/12 1/12 1/12,True
+single or no order,other BH 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+hold before B,A HB 1 1/6 1/4,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold after B,Z HB 1 1/6 1/4,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold before B,A HB 1 1/6 1/2,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold after B,Z HB 1 1/6 1/2,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold before B,A HB 1 1/6 1,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold after B,Z HB 1 1/6 1,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+single or no order,none HB 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+single or no order,hold HB 1 1/6,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+single or no order,other HB 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+hold before B,A BH 1 1/6 1/4,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold after B,Z BH 1 1/6 1/4,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold before B,A BH 1 1/6 1/2,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold after B,Z BH 1 1/6 1/2,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold before B,A BH 1 1/6 1,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+hold after B,Z BH 1 1/6 1,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+single or no order,none BH 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+single or no order,hold BH 1 1/6,1/3 1/2 5/6 1/6 1/6,1/3 1/2 5/6 1/6 1/6,True
+single or no order,other BH 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+hold before B,A HB 1 1/4 1/4,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold after B,Z HB 1 1/4 1/4,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold before B,A HB 1 1/4 1/2,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold after B,Z HB 1 1/4 1/2,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold before B,A HB 1 1/4 1,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold after B,Z HB 1 1/4 1,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+single or no order,none HB 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+single or no order,hold HB 1 1/4,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+single or no order,other HB 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+hold before B,A BH 1 1/4 1/4,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold after B,Z BH 1 1/4 1/4,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold before B,A BH 1 1/4 1/2,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold after B,Z BH 1 1/4 1/2,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold before B,A BH 1 1/4 1,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+hold after B,Z BH 1 1/4 1,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+single or no order,none BH 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+single or no order,hold BH 1 1/4,1/4 1/2 3/4 1/4 1/4,1/4 1/2 3/4 1/4 1/4,True
+single or no order,other BH 1 0,1/2 1/2 1 0 0,1/2 1/2 1 0 0,True
+hold before B,A HB 6/5 1/10 3/10,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold after B,Z HB 6/5 1/10 3/10,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold before B,A HB 6/5 1/10 3/5,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold after B,Z HB 6/5 1/10 3/5,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold before B,A HB 6/5 1/10 1,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold after B,Z HB 6/5 1/10 1,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+single or no order,none HB 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+single or no order,hold HB 6/5 1/10,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+single or no order,other HB 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+hold before B,A BH 6/5 1/10 3/10,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold after B,Z BH 6/5 1/10 3/10,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold before B,A BH 6/5 1/10 3/5,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold after B,Z BH 6/5 1/10 3/5,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold before B,A BH 6/5 1/10 1,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+hold after B,Z BH 6/5 1/10 1,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+single or no order,none BH 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+single or no order,hold BH 6/5 1/10,1/2 3/5 11/10 1/10 1/10,1/2 3/5 11/10 1/10 1/10,True
+single or no order,other BH 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+hold before B,A HB 6/5 1/5 3/10,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold after B,Z HB 6/5 1/5 3/10,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold before B,A HB 6/5 1/5 3/5,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold after B,Z HB 6/5 1/5 3/5,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold before B,A HB 6/5 1/5 1,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold after B,Z HB 6/5 1/5 1,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+single or no order,none HB 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+single or no order,hold HB 6/5 1/5,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+single or no order,other HB 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+hold before B,A BH 6/5 1/5 3/10,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold after B,Z BH 6/5 1/5 3/10,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold before B,A BH 6/5 1/5 3/5,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold after B,Z BH 6/5 1/5 3/5,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold before B,A BH 6/5 1/5 1,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+hold after B,Z BH 6/5 1/5 1,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+single or no order,none BH 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+single or no order,hold BH 6/5 1/5,2/5 3/5 1 1/5 1/5,2/5 3/5 1 1/5 1/5,True
+single or no order,other BH 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+hold before B,A HB 6/5 3/10 3/10,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold after B,Z HB 6/5 3/10 3/10,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold before B,A HB 6/5 3/10 3/5,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold after B,Z HB 6/5 3/10 3/5,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold before B,A HB 6/5 3/10 1,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold after B,Z HB 6/5 3/10 1,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+single or no order,none HB 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+single or no order,hold HB 6/5 3/10,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+single or no order,other HB 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+hold before B,A BH 6/5 3/10 3/10,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold after B,Z BH 6/5 3/10 3/10,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold before B,A BH 6/5 3/10 3/5,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold after B,Z BH 6/5 3/10 3/5,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold before B,A BH 6/5 3/10 1,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+hold after B,Z BH 6/5 3/10 1,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+single or no order,none BH 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+single or no order,hold BH 6/5 3/10,3/10 3/5 9/10 3/10 3/10,3/10 3/5 9/10 3/10 3/10,True
+single or no order,other BH 6/5 0,3/5 3/5 6/5 0 0,3/5 3/5 6/5 0 0,True
+hold before B,A HB 7/5 7/60 7/20,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold after B,Z HB 7/5 7/60 7/20,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold before B,A HB 7/5 7/60 7/10,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold after B,Z HB 7/5 7/60 7/10,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold before B,A HB 7/5 7/60 1,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold after B,Z HB 7/5 7/60 1,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+single or no order,none HB 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+single or no order,hold HB 7/5 7/60,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+single or no order,other HB 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+hold before B,A BH 7/5 7/60 7/20,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold after B,Z BH 7/5 7/60 7/20,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold before B,A BH 7/5 7/60 7/10,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold after B,Z BH 7/5 7/60 7/10,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold before B,A BH 7/5 7/60 1,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+hold after B,Z BH 7/5 7/60 1,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+single or no order,none BH 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+single or no order,hold BH 7/5 7/60,7/12 7/10 77/60 7/60 7/60,7/12 7/10 77/60 7/60 7/60,True
+single or no order,other BH 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+hold before B,A HB 7/5 7/30 7/20,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold after B,Z HB 7/5 7/30 7/20,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold before B,A HB 7/5 7/30 7/10,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold after B,Z HB 7/5 7/30 7/10,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold before B,A HB 7/5 7/30 1,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold after B,Z HB 7/5 7/30 1,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+single or no order,none HB 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+single or no order,hold HB 7/5 7/30,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+single or no order,other HB 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+hold before B,A BH 7/5 7/30 7/20,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold after B,Z BH 7/5 7/30 7/20,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold before B,A BH 7/5 7/30 7/10,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold after B,Z BH 7/5 7/30 7/10,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold before B,A BH 7/5 7/30 1,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+hold after B,Z BH 7/5 7/30 1,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+single or no order,none BH 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+single or no order,hold BH 7/5 7/30,7/15 7/10 7/6 7/30 7/30,7/15 7/10 7/6 7/30 7/30,True
+single or no order,other BH 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+hold before B,A HB 7/5 7/20 7/20,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold after B,Z HB 7/5 7/20 7/20,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold before B,A HB 7/5 7/20 7/10,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold after B,Z HB 7/5 7/20 7/10,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold before B,A HB 7/5 7/20 1,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold after B,Z HB 7/5 7/20 1,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+single or no order,none HB 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+single or no order,hold HB 7/5 7/20,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+single or no order,other HB 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+hold before B,A BH 7/5 7/20 7/20,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold after B,Z BH 7/5 7/20 7/20,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold before B,A BH 7/5 7/20 7/10,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold after B,Z BH 7/5 7/20 7/10,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold before B,A BH 7/5 7/20 1,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+hold after B,Z BH 7/5 7/20 1,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+single or no order,none BH 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+single or no order,hold BH 7/5 7/20,7/20 7/10 21/20 7/20 7/20,7/20 7/10 21/20 7/20 7/20,True
+single or no order,other BH 7/5 0,7/10 7/10 7/5 0 0,7/10 7/10 7/5 0 0,True
+hold before B,A HB 8/5 2/15 2/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold after B,Z HB 8/5 2/15 2/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold before B,A HB 8/5 2/15 4/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold after B,Z HB 8/5 2/15 4/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold before B,A HB 8/5 2/15 1,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold after B,Z HB 8/5 2/15 1,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+single or no order,none HB 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+single or no order,hold HB 8/5 2/15,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+single or no order,other HB 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+hold before B,A BH 8/5 2/15 2/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold after B,Z BH 8/5 2/15 2/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold before B,A BH 8/5 2/15 4/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold after B,Z BH 8/5 2/15 4/5,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold before B,A BH 8/5 2/15 1,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+hold after B,Z BH 8/5 2/15 1,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+single or no order,none BH 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+single or no order,hold BH 8/5 2/15,2/3 4/5 22/15 2/15 2/15,2/3 4/5 22/15 2/15 2/15,True
+single or no order,other BH 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+hold before B,A HB 8/5 4/15 2/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold after B,Z HB 8/5 4/15 2/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold before B,A HB 8/5 4/15 4/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold after B,Z HB 8/5 4/15 4/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold before B,A HB 8/5 4/15 1,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold after B,Z HB 8/5 4/15 1,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+single or no order,none HB 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+single or no order,hold HB 8/5 4/15,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+single or no order,other HB 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+hold before B,A BH 8/5 4/15 2/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold after B,Z BH 8/5 4/15 2/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold before B,A BH 8/5 4/15 4/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold after B,Z BH 8/5 4/15 4/5,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold before B,A BH 8/5 4/15 1,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+hold after B,Z BH 8/5 4/15 1,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+single or no order,none BH 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+single or no order,hold BH 8/5 4/15,8/15 4/5 4/3 4/15 4/15,8/15 4/5 4/3 4/15 4/15,True
+single or no order,other BH 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+hold before B,A HB 8/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold after B,Z HB 8/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold before B,A HB 8/5 2/5 4/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold after B,Z HB 8/5 2/5 4/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold before B,A HB 8/5 2/5 1,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold after B,Z HB 8/5 2/5 1,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+single or no order,none HB 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+single or no order,hold HB 8/5 2/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+single or no order,other HB 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+hold before B,A BH 8/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold after B,Z BH 8/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold before B,A BH 8/5 2/5 4/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold after B,Z BH 8/5 2/5 4/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold before B,A BH 8/5 2/5 1,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+hold after B,Z BH 8/5 2/5 1,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+single or no order,none BH 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+single or no order,hold BH 8/5 2/5,2/5 4/5 6/5 2/5 2/5,2/5 4/5 6/5 2/5 2/5,True
+single or no order,other BH 8/5 0,4/5 4/5 8/5 0 0,4/5 4/5 8/5 0 0,True
+hold before B,A HB 9/5 3/20 9/20,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold after B,Z HB 9/5 3/20 9/20,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold before B,A HB 9/5 3/20 9/10,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold after B,Z HB 9/5 3/20 9/10,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold before B,A HB 9/5 3/20 1,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold after B,Z HB 9/5 3/20 1,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+single or no order,none HB 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+single or no order,hold HB 9/5 3/20,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+single or no order,other HB 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+hold before B,A BH 9/5 3/20 9/20,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold after B,Z BH 9/5 3/20 9/20,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold before B,A BH 9/5 3/20 9/10,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold after B,Z BH 9/5 3/20 9/10,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold before B,A BH 9/5 3/20 1,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+hold after B,Z BH 9/5 3/20 1,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+single or no order,none BH 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+single or no order,hold BH 9/5 3/20,3/4 9/10 33/20 3/20 3/20,3/4 9/10 33/20 3/20 3/20,True
+single or no order,other BH 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+hold before B,A HB 9/5 3/10 9/20,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold after B,Z HB 9/5 3/10 9/20,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold before B,A HB 9/5 3/10 9/10,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold after B,Z HB 9/5 3/10 9/10,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold before B,A HB 9/5 3/10 1,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold after B,Z HB 9/5 3/10 1,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+single or no order,none HB 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+single or no order,hold HB 9/5 3/10,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+single or no order,other HB 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+hold before B,A BH 9/5 3/10 9/20,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold after B,Z BH 9/5 3/10 9/20,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold before B,A BH 9/5 3/10 9/10,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold after B,Z BH 9/5 3/10 9/10,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold before B,A BH 9/5 3/10 1,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+hold after B,Z BH 9/5 3/10 1,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+single or no order,none BH 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+single or no order,hold BH 9/5 3/10,3/5 9/10 3/2 3/10 3/10,3/5 9/10 3/2 3/10 3/10,True
+single or no order,other BH 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+hold before B,A HB 9/5 9/20 9/20,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold after B,Z HB 9/5 9/20 9/20,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold before B,A HB 9/5 9/20 9/10,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold after B,Z HB 9/5 9/20 9/10,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold before B,A HB 9/5 9/20 1,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold after B,Z HB 9/5 9/20 1,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+single or no order,none HB 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+single or no order,hold HB 9/5 9/20,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+single or no order,other HB 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+hold before B,A BH 9/5 9/20 9/20,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold after B,Z BH 9/5 9/20 9/20,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold before B,A BH 9/5 9/20 9/10,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold after B,Z BH 9/5 9/20 9/10,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold before B,A BH 9/5 9/20 1,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+hold after B,Z BH 9/5 9/20 1,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+single or no order,none BH 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+single or no order,hold BH 9/5 9/20,9/20 9/10 27/20 9/20 9/20,9/20 9/10 27/20 9/20 9/20,True
+single or no order,other BH 9/5 0,9/10 9/10 9/5 0 0,9/10 9/10 9/5 0 0,True
+"different limits, jointly tight",1/10 AB A 7/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, jointly tight",1/10 AB A 2/5 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, ample",1/10 AB A 9/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, jointly tight",1/10 AB B 7/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, jointly tight",1/10 AB B 2/5 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, ample",1/10 AB B 9/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+common limit,1/10 AB both 7/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+common limit,1/10 AB both 2/5 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+common limit,1/10 AB both 9/20 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+common limit,1/10 AB neither 7/20 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+common limit,1/10 AB neither 2/5 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+common limit,1/10 AB neither 9/20 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+"different limits, jointly tight",1/10 BA A 7/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, jointly tight",1/10 BA A 2/5 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, ample",1/10 BA A 9/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, jointly tight",1/10 BA B 7/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, jointly tight",1/10 BA B 2/5 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+"different limits, ample",1/10 BA B 9/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+common limit,1/10 BA both 7/20 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+common limit,1/10 BA both 2/5 3/5,1 1 1/5 2 2,1 1 1/5 2 2,True
+common limit,1/10 BA both 9/20 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+common limit,1/10 BA neither 7/20 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+common limit,1/10 BA neither 2/5 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+common limit,1/10 BA neither 9/20 3/5,9/10 9/10 2/5 0 0,9/10 9/10 2/5 0 0,True
+"different limits, jointly tight",3/20 AB A 21/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, jointly tight",3/20 AB A 3/5 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, ample",3/20 AB A 27/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, jointly tight",3/20 AB B 21/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, jointly tight",3/20 AB B 3/5 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, ample",3/20 AB B 27/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+common limit,3/20 AB both 21/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+common limit,3/20 AB both 3/5 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+common limit,3/20 AB both 27/40 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+common limit,3/20 AB neither 21/40 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+common limit,3/20 AB neither 3/5 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+common limit,3/20 AB neither 27/40 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+"different limits, jointly tight",3/20 BA A 21/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, jointly tight",3/20 BA A 3/5 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, ample",3/20 BA A 27/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, jointly tight",3/20 BA B 21/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, jointly tight",3/20 BA B 3/5 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+"different limits, ample",3/20 BA B 27/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+common limit,3/20 BA both 21/40 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+common limit,3/20 BA both 3/5 9/10,1 1 3/10 2 2,1 1 3/10 2 2,True
+common limit,3/20 BA both 27/40 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+common limit,3/20 BA neither 21/40 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+common limit,3/20 BA neither 3/5 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+common limit,3/20 BA neither 27/40 9/10,17/20 17/20 3/5 0 0,17/20 17/20 3/5 0 0,True
+"different limits, jointly tight",1/5 AB A 7/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, jointly tight",1/5 AB A 4/5 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, ample",1/5 AB A 9/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, jointly tight",1/5 AB B 7/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, jointly tight",1/5 AB B 4/5 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, ample",1/5 AB B 9/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+common limit,1/5 AB both 7/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+common limit,1/5 AB both 4/5 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+common limit,1/5 AB both 9/10 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+common limit,1/5 AB neither 7/10 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+common limit,1/5 AB neither 4/5 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+common limit,1/5 AB neither 9/10 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+"different limits, jointly tight",1/5 BA A 7/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, jointly tight",1/5 BA A 4/5 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, ample",1/5 BA A 9/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, jointly tight",1/5 BA B 7/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, jointly tight",1/5 BA B 4/5 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+"different limits, ample",1/5 BA B 9/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+common limit,1/5 BA both 7/10 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+common limit,1/5 BA both 4/5 6/5,1 1 2/5 2 2,1 1 2/5 2 2,True
+common limit,1/5 BA both 9/10 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+common limit,1/5 BA neither 7/10 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+common limit,1/5 BA neither 4/5 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+common limit,1/5 BA neither 9/10 6/5,4/5 4/5 4/5 0 0,4/5 4/5 4/5 0 0,True
+"different limits, jointly tight",1/4 AB A 7/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, jointly tight",1/4 AB A 1 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, ample",1/4 AB A 9/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, jointly tight",1/4 AB B 7/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, jointly tight",1/4 AB B 1 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, ample",1/4 AB B 9/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+common limit,1/4 AB both 7/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+common limit,1/4 AB both 1 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+common limit,1/4 AB both 9/8 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+common limit,1/4 AB neither 7/8 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+common limit,1/4 AB neither 1 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+common limit,1/4 AB neither 9/8 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+"different limits, jointly tight",1/4 BA A 7/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, jointly tight",1/4 BA A 1 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, ample",1/4 BA A 9/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, jointly tight",1/4 BA B 7/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, jointly tight",1/4 BA B 1 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+"different limits, ample",1/4 BA B 9/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+common limit,1/4 BA both 7/8 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+common limit,1/4 BA both 1 3/2,1 1 1/2 2 2,1 1 1/2 2 2,True
+common limit,1/4 BA both 9/8 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+common limit,1/4 BA neither 7/8 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+common limit,1/4 BA neither 1 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+common limit,1/4 BA neither 9/8 3/2,3/4 3/4 1 0 0,3/4 3/4 1 0 0,True
+tier controls,mid None 5/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,mid mid 5/4 1/10 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 5/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,mid root 5/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,mid mid 5/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,root None 5/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,root root 5/4 1/10 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 5/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,root mid 5/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,root root 5/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,mid None 5/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,mid mid 5/4 1/10 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 5/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,mid root 5/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,mid mid 5/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,root None 5/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,root root 5/4 1/10 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 5/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,root mid 5/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,root root 5/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,mid None 5/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,mid mid 5/4 1/4 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 5/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,mid root 5/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,mid mid 5/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,root None 5/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,root root 5/4 1/4 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 5/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,root mid 5/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,root root 5/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,mid None 5/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,mid mid 5/4 1/4 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 5/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,mid root 5/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,mid mid 5/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,root None 5/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,root root 5/4 1/4 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 5/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,root mid 5/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,root root 5/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,mid None 5/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,mid mid 5/4 2/5 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 5/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,mid root 5/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,mid mid 5/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,root None 5/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,root root 5/4 2/5 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 5/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,root mid 5/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,root root 5/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,mid None 5/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,mid mid 5/4 2/5 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 5/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,mid root 5/4 2/5 True True,2/5 False,2/5 False,True
+tier controls,mid mid 5/4 2/5 True True,2/5 False,2/5 False,True
+tier controls,root None 5/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,root root 5/4 2/5 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 5/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,root mid 5/4 2/5 True True,2/5 False,2/5 False,True
+tier controls,root root 5/4 2/5 True True,2/5 False,2/5 False,True
+tier controls,mid None 3/2 1/10 False False,1/2 True,1/2 True,True
+tier controls,mid mid 3/2 1/10 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 3/2 1/10 False False,1/2 True,1/2 True,True
+tier controls,mid root 3/2 1/10 False True,1/10 False,1/10 False,True
+tier controls,mid mid 3/2 1/10 False True,1/10 False,1/10 False,True
+tier controls,root None 3/2 1/10 False False,1/2 True,1/2 True,True
+tier controls,root root 3/2 1/10 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 3/2 1/10 False False,1/2 True,1/2 True,True
+tier controls,root mid 3/2 1/10 False True,1/10 False,1/10 False,True
+tier controls,root root 3/2 1/10 False True,1/10 False,1/10 False,True
+tier controls,mid None 3/2 1/10 True False,1/2 True,1/2 True,True
+tier controls,mid mid 3/2 1/10 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 3/2 1/10 True False,1/2 True,1/2 True,True
+tier controls,mid root 3/2 1/10 True True,1/10 False,1/10 False,True
+tier controls,mid mid 3/2 1/10 True True,1/10 False,1/10 False,True
+tier controls,root None 3/2 1/10 True False,1/2 True,1/2 True,True
+tier controls,root root 3/2 1/10 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 3/2 1/10 True False,1/2 True,1/2 True,True
+tier controls,root mid 3/2 1/10 True True,1/10 False,1/10 False,True
+tier controls,root root 3/2 1/10 True True,1/10 False,1/10 False,True
+tier controls,mid None 3/2 1/4 False False,1/2 True,1/2 True,True
+tier controls,mid mid 3/2 1/4 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 3/2 1/4 False False,1/2 True,1/2 True,True
+tier controls,mid root 3/2 1/4 False True,1/4 False,1/4 False,True
+tier controls,mid mid 3/2 1/4 False True,1/4 False,1/4 False,True
+tier controls,root None 3/2 1/4 False False,1/2 True,1/2 True,True
+tier controls,root root 3/2 1/4 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 3/2 1/4 False False,1/2 True,1/2 True,True
+tier controls,root mid 3/2 1/4 False True,1/4 False,1/4 False,True
+tier controls,root root 3/2 1/4 False True,1/4 False,1/4 False,True
+tier controls,mid None 3/2 1/4 True False,1/2 True,1/2 True,True
+tier controls,mid mid 3/2 1/4 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 3/2 1/4 True False,1/2 True,1/2 True,True
+tier controls,mid root 3/2 1/4 True True,1/4 False,1/4 False,True
+tier controls,mid mid 3/2 1/4 True True,1/4 False,1/4 False,True
+tier controls,root None 3/2 1/4 True False,1/2 True,1/2 True,True
+tier controls,root root 3/2 1/4 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 3/2 1/4 True False,1/2 True,1/2 True,True
+tier controls,root mid 3/2 1/4 True True,1/4 False,1/4 False,True
+tier controls,root root 3/2 1/4 True True,1/4 False,1/4 False,True
+tier controls,mid None 3/2 2/5 False False,1/2 True,1/2 True,True
+tier controls,mid mid 3/2 2/5 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 3/2 2/5 False False,1/2 True,1/2 True,True
+tier controls,mid root 3/2 2/5 False True,2/5 False,2/5 False,True
+tier controls,mid mid 3/2 2/5 False True,2/5 False,2/5 False,True
+tier controls,root None 3/2 2/5 False False,1/2 True,1/2 True,True
+tier controls,root root 3/2 2/5 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 3/2 2/5 False False,1/2 True,1/2 True,True
+tier controls,root mid 3/2 2/5 False True,2/5 False,2/5 False,True
+tier controls,root root 3/2 2/5 False True,2/5 False,2/5 False,True
+tier controls,mid None 3/2 2/5 True False,1/2 True,1/2 True,True
+tier controls,mid mid 3/2 2/5 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 3/2 2/5 True False,1/2 True,1/2 True,True
+tier controls,mid root 3/2 2/5 True True,2/5 False,2/5 False,True
+tier controls,mid mid 3/2 2/5 True True,2/5 False,2/5 False,True
+tier controls,root None 3/2 2/5 True False,1/2 True,1/2 True,True
+tier controls,root root 3/2 2/5 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 3/2 2/5 True False,1/2 True,1/2 True,True
+tier controls,root mid 3/2 2/5 True True,2/5 False,2/5 False,True
+tier controls,root root 3/2 2/5 True True,2/5 False,2/5 False,True
+tier controls,mid None 7/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,mid mid 7/4 1/10 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 7/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,mid root 7/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,mid mid 7/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,root None 7/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,root root 7/4 1/10 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 7/4 1/10 False False,1/2 True,1/2 True,True
+tier controls,root mid 7/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,root root 7/4 1/10 False True,1/10 False,1/10 False,True
+tier controls,mid None 7/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,mid mid 7/4 1/10 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 7/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,mid root 7/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,mid mid 7/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,root None 7/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,root root 7/4 1/10 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 7/4 1/10 True False,1/2 True,1/2 True,True
+tier controls,root mid 7/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,root root 7/4 1/10 True True,1/10 False,1/10 False,True
+tier controls,mid None 7/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,mid mid 7/4 1/4 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 7/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,mid root 7/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,mid mid 7/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,root None 7/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,root root 7/4 1/4 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 7/4 1/4 False False,1/2 True,1/2 True,True
+tier controls,root mid 7/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,root root 7/4 1/4 False True,1/4 False,1/4 False,True
+tier controls,mid None 7/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,mid mid 7/4 1/4 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 7/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,mid root 7/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,mid mid 7/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,root None 7/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,root root 7/4 1/4 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 7/4 1/4 True False,1/2 True,1/2 True,True
+tier controls,root mid 7/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,root root 7/4 1/4 True True,1/4 False,1/4 False,True
+tier controls,mid None 7/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,mid mid 7/4 2/5 False False,1/2 True,1/2 True,True
+moved across tiers,mid root 7/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,mid root 7/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,mid mid 7/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,root None 7/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,root root 7/4 2/5 False False,1/2 True,1/2 True,True
+moved across tiers,root mid 7/4 2/5 False False,1/2 True,1/2 True,True
+tier controls,root mid 7/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,root root 7/4 2/5 False True,2/5 False,2/5 False,True
+tier controls,mid None 7/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,mid mid 7/4 2/5 True False,1/2 True,1/2 True,True
+moved across tiers,mid root 7/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,mid root 7/4 2/5 True True,2/5 False,2/5 False,True
+tier controls,mid mid 7/4 2/5 True True,2/5 False,2/5 False,True
+tier controls,root None 7/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,root root 7/4 2/5 True False,1/2 True,1/2 True,True
+moved across tiers,root mid 7/4 2/5 True False,1/2 True,1/2 True,True
+tier controls,root mid 7/4 2/5 True True,2/5 False,2/5 False,True
+tier controls,root root 7/4 2/5 True True,2/5 False,2/5 False,True

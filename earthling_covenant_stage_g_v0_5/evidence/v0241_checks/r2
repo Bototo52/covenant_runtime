@@ -1,0 +1,12 @@
+test_displacement_is_not_holding_back_nothing (test_v0241_ruling.StillReferredTogether.test_displacement_is_not_holding_back_nothing) ... ok
+test_duplicate_hold_at_two_tiers_is_referred_with_the_group (test_v0241_ruling.StillReferredTogether.test_duplicate_hold_at_two_tiers_is_referred_with_the_group) ... ok
+test_recipient_cap_without_a_group_breach (test_v0241_ruling.StillReferredTogether.test_recipient_cap_without_a_group_breach) ... ok
+test_spared_order_is_settled_again_not_frozen (test_v0241_ruling.StillReferredTogether.test_spared_order_is_settled_again_not_frozen) ... ok
+test_case_1502_proportional_split_solo_zero_spared (test_v0241_ruling.ZeroDebitSpared.test_case_1502_proportional_split_solo_zero_spared) ... ok
+test_case_221_pure_transfer_above_a_referred_hold (test_v0241_ruling.ZeroDebitSpared.test_case_221_pure_transfer_above_a_referred_hold) ... ok
+test_recipient_cap_parent_spared_when_the_group_is_over (test_v0241_ruling.ZeroDebitSpared.test_recipient_cap_parent_spared_when_the_group_is_over) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.015s
+
+OK

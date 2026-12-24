@@ -1,0 +1,12 @@
+anc {'root': ('root',), 'root/h0': ('root/h0', 'root'), 'root/h0/h1': ('root/h0/h1', 'root/h0', 'root'), 'root/h0/h2': ('root/h0/h2', 'root/h0', 'root')}
+auto {('root/h0', 'e0'): '3/2', ('root/h0', 'e1'): '3/2', ('root/h0/h1', 'e2'): '1/2', ('root/h0/h2', 'e3'): '3/2'} unconfirmed {('root/h0/h2', 'e3')}
+used {'L': '1/4'} ceilings {'root/h0': '3/4', 'root/h0/h1': '3/4', 'root/h0/h2': '7/4'}
+ order root/h0 L {('root/h0', 'e0'): '5/4', ('root/h0', 'e1'): '7/4', ('root/h0/h1', 'e2'): '3/4', ('root/h0/h2', 'e3'): '5/4'}
+ order root/h0/h1 L {('root/h0/h1', 'e2'): '0'}
+ order root/h0/h2 L {('root/h0/h2', 'e3'): '1'}
+admissible ['root/h0', 'root/h0/h2'] solo {('root/h0/h2', 'L'): Fraction(1, 2)} prot {('L', ('root/h0/h1', 'e2')): Fraction(3, 4)}
+applied ['root/h0']
+  aside root/h0/h1 root/h0/h1: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review
+  aside root/h0/h2 root/h0/h2: combined debits for loss 'L' reach or exceed its ceiling; referred for review
+paid {('root/h0', 'e0'): '5/4', ('root/h0', 'e1'): '7/4', ('root/h0/h1', 'e2'): '3/4', ('root/h0/h2', 'e3'): '5/4'}
+first joint pass uses (replay all admissible): {}

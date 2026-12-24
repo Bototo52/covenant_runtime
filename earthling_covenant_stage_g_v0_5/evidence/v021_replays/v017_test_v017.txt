@@ -1,0 +1,14 @@
+test_nested_orders_apply_after_an_independent_raise (__main__.NestedCeilingScope.test_nested_orders_apply_after_an_independent_raise) ... ok
+test_nested_orders_apply_without_a_ceiling_change (__main__.NestedCeilingScope.test_nested_orders_apply_without_a_ceiling_change) ... ok
+test_nested_orders_with_room_keep_applying_after_an_overlapping_raise (__main__.NestedCeilingScope.test_nested_orders_with_room_keep_applying_after_an_overlapping_raise) ... ok
+test_each_order_alone_applies (__main__.SharedSlack.test_each_order_alone_applies) ... ok
+test_every_grid_setting_settles_and_treats_siblings_alike (__main__.SharedSlack.test_every_grid_setting_settles_and_treats_siblings_alike) ... ok
+test_mirror_image_siblings_treated_alike (__main__.SharedSlack.test_mirror_image_siblings_treated_alike) ... ok
+test_no_orders_control (__main__.SharedSlack.test_no_orders_control) ... ok
+test_root_supply_never_exceeded (__main__.SharedSlack.test_root_supply_never_exceeded) ... ok
+test_round_settles_with_both_orders (__main__.SharedSlack.test_round_settles_with_both_orders) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.581s
+
+OK

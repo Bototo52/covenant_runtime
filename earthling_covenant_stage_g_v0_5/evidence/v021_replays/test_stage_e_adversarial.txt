@@ -1,0 +1,11 @@
+test_600_round_exact_trajectories_match_gate_review_vectors (tests.test_stage_e_adversarial.TestStageEAdversarial.test_600_round_exact_trajectories_match_gate_review_vectors) ... ok
+test_atomic_write_failure_matrix_across_all_state_containers (tests.test_stage_e_adversarial.TestStageEAdversarial.test_atomic_write_failure_matrix_across_all_state_containers) ... ok
+test_ecology_additional_fault_subcases_and_shock_bounds (tests.test_stage_e_adversarial.TestStageEAdversarial.test_ecology_additional_fault_subcases_and_shock_bounds) ... ok
+test_field_level_ledger_tamper_detected (tests.test_stage_e_adversarial.TestStageEAdversarial.test_field_level_ledger_tamper_detected) ... ok
+test_se06_full_five_step_hierarchy_and_prior_external_breach (tests.test_stage_e_adversarial.TestStageEAdversarial.test_se06_full_five_step_hierarchy_and_prior_external_breach) ... ok
+test_v02_pending_case_lifecycle_blocks_round_advance_and_resolves_once (tests.test_stage_e_adversarial.TestStageEAdversarial.test_v02_pending_case_lifecycle_blocks_round_advance_and_resolves_once) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.102s
+
+OK

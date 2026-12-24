@@ -1,0 +1,18 @@
+unit_five_suites exit=0 secs=119
+acceptance exit=0 secs=16
+switch_audit exit=0 secs=21
+replays exit=0 secs=101
+targeted_v024 exit=0 secs=3
+ecology exit=0 secs=12
+props_2412 exit=0 secs=4
+props_7 exit=0 secs=4
+props_99 exit=0 secs=4
+v018_check_release exit=0 secs=0
+random_orders exit=0 secs=363
+random_roles exit=0 secs=158
+random_causal exit=0 secs=127
+eight_cases exit=0 secs=1
+ceiling_grid exit=0 secs=1
+transfer_grid exit=0 secs=1
+review_amendment6 exit=0 secs=0
+CAMPAIGNS_DONE

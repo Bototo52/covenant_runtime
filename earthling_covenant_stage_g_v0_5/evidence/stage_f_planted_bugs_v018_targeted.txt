@@ -1,0 +1,23 @@
+003 refill while short                                   noticed by interactions: test_no_refill_unless_the_ordinary_allowance_met_all_preservation
+041 exception never runs out                             noticed by authority: test_round_three_amendment_affects_round_three
+042 exception may cost as much as it saves               noticed by authority: test_a_rise_dated_ahead_counts_only_from_its_round
+203 sibling consumes withheld supply                     noticed by independence: test_extraction_excludes_withheld_supply
+204 mixed ceilings leave one sibling in force            noticed by independence: test_disagreement_even_with_room_under_both_limits
+205 ceiling disagreement ignored when room exists        noticed by independence: test_disagreement_even_with_room_under_both_limits
+208 shared supply check skipped                          noticed by interactions: test_ordinary_no_negative_refill (stopped with an error)
+209 shared supply checked at the root only               noticed by interactions: test_intermediate_limit_preserves_unrelated_order (stopped with an error)
+210 small excess over free supply accepted               noticed by interactions: test_small_excess (stopped with an error)
+211 exact fit to free supply refused                     noticed by interactions: test_authorized_reserve_covers_gap
+212 first competing branch alone referred                noticed by interactions: test_ordinary_no_negative_refill
+213 unrelated branches referred with competitors         noticed by interactions: test_sibling_competition_follows_the_written_rule
+214 every order in a competing branch referred           noticed by interactions: test_only_the_orders_drawing_more_are_referred
+215 overlapping withholding charged twice                noticed by interactions: test_independent_raise_removes_old_limit
+216 ancestor reimposes a cut after the lower limit binds noticed by interactions: test_nested_limit_reached
+217 nested orders referred for disagreeing ceilings      noticed by interactions: test_nested_below_lower_limit
+218 settlement check removed                             noticed by interactions: test_intermediate_tier
+219 settlement check at the root only                    noticed by interactions: test_intermediate_tier
+220 Rule B refill may go negative                        noticed by interactions: test_refill_is_never_negative
+221 negative refill reaches the ecology                  noticed by interactions: test_negative_refill_refused (stopped with an error)
+222 reserve draw beyond authorization accepted           noticed by interactions: test_reserve_draw_beyond_authorization_refused
+223 live harvest beyond authorization accepted           noticed by interactions: test_live_harvest_beyond_authorization_refused
+22/22 noticed (18 by failing assertions, 4 by tests stopping with an error): 16 new v0.18 mutations, 5 updated for the changed code, and 'refill while short', which only a negative refill used to expose and the new Rule B tests now notice directly. From the full sweep in stage_f_planted_bugs.txt.

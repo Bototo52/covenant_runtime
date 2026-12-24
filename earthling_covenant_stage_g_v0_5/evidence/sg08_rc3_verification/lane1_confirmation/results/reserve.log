@@ -1,0 +1,33 @@
+rule alpha opening_reserve paid extraction draw stock_close reserve_close
+stage_f None 0 2 2 0 523/8 0
+stage_f 1 0 2 2 0 523/8 0
+stage_f 2/5 0 2 2 0 523/8 0
+stage_f 0 0 0 0 0 135/2 0
+stage_f None 1 2 1 1 1063/16 0
+stage_f 1 1 2 1 1 1063/16 0
+stage_f 2/5 1 2 1 1 1063/16 0
+stage_f 0 1 1 0 1 135/2 0
+stage_f None 4 2 0 2 135/2 2
+stage_f 1 4 2 0 2 135/2 2
+stage_f 2/5 4 2 0 2 135/2 2
+stage_f 0 4 2 0 2 135/2 2
+reserve_last None 0 2 2 0 523/8 0
+reserve_last 1 0 2 2 0 523/8 0
+reserve_last 2/5 0 2 2 0 523/8 0
+reserve_last 0 0 0 0 0 135/2 0
+reserve_last None 1 2 2 0 523/8 1
+reserve_last 1 1 2 2 0 523/8 1
+reserve_last 2/5 1 2 2 0 523/8 1
+reserve_last 0 1 1 0 1 135/2 0
+reserve_last None 4 2 2 0 523/8 4
+reserve_last 1 4 2 2 0 523/8 4
+reserve_last 2/5 4 2 2 0 523/8 4
+reserve_last 0 4 2 0 2 135/2 2
+Round 1 shock -70, last column is round 2 paid
+stage_f None 2 2 0 2 0 0 0
+stage_f 1 2 2 0 2 0 0 0
+stage_f 2/5 2 2 0 2 0 0 0
+reserve_last None 2 2 2 0 0 2 2
+reserve_last 1 2 2 2 0 0 2 2
+reserve_last 2/5 2 2 2 0 0 2 2
+changed despite sufficient regrowth []

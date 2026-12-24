@@ -1,0 +1,2 @@
+Transfer A->B, hold C: ord_mid aside = None examined = ['ord_mid', 'ord_sib']
+Physically hold A (control): None aside = ord_mid: its exception does not cover what it would cost: the ceiling for loss 'L' would be reached; referred for review examined = ['ord_sib']

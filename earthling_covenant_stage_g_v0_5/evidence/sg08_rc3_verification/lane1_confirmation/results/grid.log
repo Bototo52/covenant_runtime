@@ -1,0 +1,13 @@
+('stage_f', 'implicit') 784 cases 0 differences
+telemetry 23520 cases 0 differences
+('stage_f', 'explicit 1') 784 cases 0 differences
+('reserve_last', 'implicit') 784 cases 0 differences
+('reserve_last', 'explicit 1') 784 cases 0 differences
+('stage_e', 'implicit') 784 cases 0 differences
+('stage_e', 'explicit 1') 784 cases 0 differences
+('floor_only', 'implicit') 784 cases 0 differences
+('floor_only', 'explicit 1') 784 cases 0 differences
+('fixed_cap', 'implicit') 784 cases 0 differences
+('fixed_cap', 'explicit 1') 784 cases 0 differences
+('open_access', 'implicit') 784 cases 0 differences
+('open_access', 'explicit 1') 784 cases 0 differences

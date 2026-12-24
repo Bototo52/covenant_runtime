@@ -1,0 +1,15 @@
+1 fixed B total in rounds 2-11 23/5 cuts while overdue 0
+1 rotate B total in rounds 2-11 23/5 cuts while overdue 0
+1 reviewed B total in rounds 2-11 1 cuts while overdue 0
+2 fixed B total in rounds 2-11 23/5 cuts while overdue 0
+2 rotate B total in rounds 2-11 23/5 cuts while overdue 0
+2 reviewed B total in rounds 2-11 1 cuts while overdue 0
+3 fixed B total in rounds 2-11 23/5 cuts while overdue 0
+3 rotate B total in rounds 2-11 23/5 cuts while overdue 0
+3 reviewed B total in rounds 2-11 1 cuts while overdue 0
+5 fixed B total in rounds 2-11 23/5 cuts while overdue 0
+5 rotate B total in rounds 2-11 23/5 cuts while overdue 0
+5 reviewed B total in rounds 2-11 1 cuts while overdue 0
+10 fixed B total in rounds 2-11 23/5 cuts while overdue 0
+10 rotate B total in rounds 2-11 23/5 cuts while overdue 0
+10 reviewed B total in rounds 2-11 1 cuts while overdue 0

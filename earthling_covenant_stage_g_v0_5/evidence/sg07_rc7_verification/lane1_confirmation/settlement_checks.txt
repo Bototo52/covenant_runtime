@@ -1,0 +1,10 @@
+no_replacement PASS status=hard_stop_withheld after_restart_paid=0
+both PASS status=closed after_restart_paid=1
+left_only PASS status=hard_stop_withheld after_restart_paid=0
+clock PASS r6 paid=0 status=hard_stop_withheld time=10
+elapsed PASS r6 paid=0 status=hard_stop_withheld time=16
+clean_grant PASS voters=('EM1', 'EM2') paid=1/2
+prior_stake PASS rejected: emergency preservation authorization failed: barred_member_seated
+incoming_stake PASS voters=('EM1', 'EM2') paid=0
+early PASS rejected: emergency preservation for 'sg07_case:recognition:preservation:sub/alice:preservation' cannot be authorized before hard stop (status='open', as_of_ts=11 < alt_deadline_ts=82)
+past PASS rejected: emergency grant interval_round 1 is already settled (last_committed_round=2)

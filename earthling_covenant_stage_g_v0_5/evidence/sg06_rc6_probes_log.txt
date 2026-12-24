@@ -1,0 +1,104 @@
+Command: PYTHONDONTWRITEBYTECODE=1 python3 -B evidence/sg06_rc6_probes.py .
+RC6 archive SHA-256: 2d0fbb9027bdee57442d002e4e0f031d68989d3a5223633de522d44a832e1a2d
+Elapsed: 18.8s
+Return code: 0
+---
+--- RC1 findings, recognition supplied
+[clean move + reboot] ({'a': ('2', '0'), 'b': ('2', '0')}, [], [])
+[off-roster names] EXC TopologyHandoffError panel authorization failed for 'sub': insufficient_conflict_free_panel_votes
+[tamper child] EXC RecoveryError sealed epoch 1 holon_records node set mismatch
+[tamper root rec] EXC RecoveryError sealed epoch 1 Stage F verification failed: root record 1: broken chain position; root record 1: contents do not match digest; root record 1: wrong path, topology or round; root history differs from t
+[tamper map] EXC RecoveryError sealed epoch 1 stored topology_version disagrees with parent_map
+[tamper old root hash] EXC RecoveryError round_commits root_hash mismatch at round 1
+[tamper amounts in old report] ('TAMPERED, booted; stored round 1 now says a got', Fraction(999, 1))
+[tamper stock after handoff] EXC RecoveryError restored TreeState.digest() disagrees with committed state_digest
+[tamper stock + its digest] ('TAMPERED, booted, stock', Fraction(5, 1))
+[v0.2 upgrade + epoch-1 retry] ('retry ok round', 1)
+[crash before_publish] ('epoch', 1, [], {'a': ('2', '0'), 'b': ('2', '0')})
+[crash mid_write] ('epoch', 1, [], {'a': ('2', '0'), 'b': ('2', '0')})
+[crash after_publish] ('epoch', 2, [], {'a': ('2', '0'), 'b': ('2', '0')})
+[back-to-back / away and back] ('epoch', 3, [], {'a': ('2', '0'), 'b': ('2', '0')})
+--- new: recognition
+[smaller amount recognized] EXC TopologyHandoffError newly joined commons 'sib' has not recognized full preservation 2 (floor 0) for ('sub', 'a') ('sub/a:preservation') in force for round 2
+[future-dated recognition] EXC TopologyHandoffError newly joined commons 'sib' has not recognized full preservation 2 (floor 0) for ('sub', 'a') ('sub/a:preservation') in force for round 2
+[refused rival claim hides a real need] EXC TopologyHandoffError newly joined commons 'sib' has not recognized full preservation 2 (floor 0) for ('sub', 'a') ('sub/a:preservation') in force for round 2
+[undisclosed operating loss] EXC TopologyHandoffError undisclosed operating/discretionary recognition loss for 'sub/a:a-job' at 'sib' (amount 2->0, floor 2->0)
+[false projection] ("plan 'unchanged' accepted; before", {'a': ('2', '0'), 'b': ('2', '0')}, {'sx': ('2', '0')}, 'after', {'a': ('1', '0'), 'b': ('1', '0')}, {'sx': ('1', '0')})
+[move under a holon with no commons] ('ok', {'a': ('2', '0'), 'b': ('2', '0')})
+--- new: approvals
+[names only, no votes] EXC TopologyHandoffError panel approval for 'sub' has no PanelVotes attached
+[claimant sits as dissenter] EXC TopologyHandoffError prohibited stakeholder(s) ['a'] seated on panel for 'sub'
+[claimant sits as alternate] EXC TopologyHandoffError prohibited stakeholder(s) ['a'] seated on panel for 'sub'
+[conflicted voters counted] EXC TopologyHandoffError panel authorization failed for 'sub': insufficient_conflict_free_panel_votes
+[3 of 5 voted no] EXC TopologyHandoffError panel for 'sub' failed strict majority (2 yes vs 2 no)
+[empty roster] EXC TopologyHandoffError authorized_roster is empty; handoff refused
+[mutated votes on retry] EXC ValueError handoff transaction 'h' already committed with different contents
+--- new: orders and bars
+['inapplicable' order] ('recorded', 'set_aside_for_independent_review', '| review queue before/after', [], [], '| next round root order applied:', None, {'a': ('1', '0'), 'b': ('1', '0')})
+[arbitrary disposition] EXC TopologyHandoffError invalid affected order disposition status 'nothing to see'; must be one of ['set_aside_for_independent_review', 'still_applies']
+[barred claimant as alternate reviewer] EXC ValueError SG06 monotone review bar: actors ['a'] are permanently barred from complete_review on case 'child:standing_shortage:r1'
+[referral recipient] ([('EXT', 'dispatched')], 'a in persisted bars:', True)
+[bars table deleted] EXC RecoveryError persisted review_bars table disagrees with audit-anchored review_bars_digest
+--- RC3: preservation
+[existing member unrecognized] EXC TopologyHandoffError existing member ('sib', 'sx') in 'sib' would lose or have reduced preservation (2, floor 0) for 'sib/sx:preservation' because 'sib' has not recognized the full need
+[move of a holon with no claimants] EXC TopologyHandoffError existing member ('sib', 'sx') in 'sib' would lose or have reduced preservation (2, floor 0) for 'sib/sx:preservation' because 'sib' has not recognized the full need
+[existing member short last round] EXC TopologyHandoffError existing member ('sib', 'sx') in 'sib' would lose or have reduced preservation (2, floor 0) for 'sib/sx:preservation' because 'sib' has not recognized the full need
+[existing member's operating loss undisclosed] EXC TopologyHandoffError undisclosed operating/discretionary recognition loss for 'sib/sx:sx-job' at 'sib' (amount 2->0, floor 2->0)
+--- RC3: dry run
+[false 'unchanged', no dry run supplied] EXC TopologyHandoffError dry_run_inputs are mandatory once a round has settled
+[false 'unchanged', dry run supplied] EXC TopologyHandoffError projected_settlement for 'sub' ('unchanged') does not match dry run ({'a': '2->1', 'b': '2->1'})
+[false text 'no change', dry run supplied] EXC TopologyHandoffError projected_settlement for 'sub' ('no change') does not match dry run ({'a': '2->1', 'b': '2->1'})
+[only an unrelated node listed, dry run supplied] EXC TopologyHandoffError projected_settlement omits preservation change for node 'sib' ({'sx': '2->1'})
+[true 'unchanged', dry run supplied] ('ACCEPTED', {'a': ('2', '0'), 'b': ('2', '0')}, {'sx': ('2', '0')}, '->', {'a': ('2', '0'), 'b': ('2', '0')}, {'sx': ('2', '0')})
+[wrong dry-run inputs] EXC TopologyHandoffError dry_run_inputs do not match last committed round input_digest
+--- RC3: orders
+[plan sets aside an unrelated order] EXC TopologyHandoffError plan lists unaffected or nonexistent panel order 'far_order'
+[control: same order, not listed] ('applied', 'far_order')
+[set aside: review queued?] EXC TopologyHandoffError projected_settlement for 'sub' ('improves') does not match dry run ({'a': '1->2', 'b': '1->2'})
+[claims still_applies] EXC TopologyHandoffError projected_settlement for 'sub' ('improves') does not match dry run ({'a': '1->2', 'b': '1->2'})
+[nonexistent order] EXC TopologyHandoffError plan lists unaffected or nonexistent panel order 'ghost'
+[active order set aside] ('applied order set aside; new review cases', [], '(existing', ['sub:reallocation_cut:r2'], '); audit', ['set_aside_for_independent_review'])
+--- RC4: orders
+[set-aside referral] ('order_set_aside_review', 'EXT', 'due after', 2, '| withdrawal round', 1, '| acknowledged', 'EXT')
+[expired order, not listed] ('ACCEPTED; withdrawn', False, 'referrals', [])
+[expired order, still_applies] EXC TopologyHandoffError plan lists unaffected or nonexistent panel order 'o'
+[expired order, set aside] EXC TopologyHandoffError plan lists unaffected or nonexistent panel order 'o'
+[order starting in round 4] ('still_applies', 'ACCEPTED; round 4 applied', 'ro')
+[order starting in round 4] ('set_aside_for_independent_review', 'ACCEPTED; round 4 applied', None)
+[control] ('if simply left alone after the move, round 4 applies', 'ro', None)
+[genuine exhaustion after set-aside] ('existing', [('child:standing_shortage:r1', 'order_set_aside_review', 2)], '| roster now empty: escalate_now', False, 'due', None, '| new referrals', [])
+[review recipient is a mover] ('order at sib set aside; review sent to', 'EXT', "who now lives in sib's subtree:", True)
+[review recipient sat on the order's exception panel] ("order's own exception panel:", ('X1', 'X2'), '; review sent to', 'EXT')
+--- RC4: recognition
+[member with a custom obligation id, fully recognized] ('sib recognized', ['custom-duty'], 'ACCEPTED', {'sx': ('2', '0')})
+[operating floor removed] EXC TopologyHandoffError undisclosed operating/discretionary recognition loss for 'sub/a:a-job' at 'sib' (amount 2->2, floor 2->0)
+[receipt + reboot after set-aside] ('projection in receipt', {'child': {'c': '1->2'}, 'root': 'unchanged', 'sib': 'unchanged', 'sub': {'a': '1->2', 'b': '1->2'}}, '| verify', [])
+[handoff retry after reboot] ('same receipt after reboot', True)
+[handoff before round 1, sib without log] EXC TopologyHandoffError newly joined commons 'sib' has not recognized full preservation 2 (floor 0) for ('sub', 'a') ('sub/a:preservation') in force for round 1
+--- RC4: restart after referral activity
+[set-aside handoff, then restart] (('sidecar seq', 0, 'epoch seq', 0), 'rebooted')
+   before ack ('sidecar seq', 1, 'epoch seq', 1) after ack ('sidecar seq', 1, 'epoch seq', 1)
+[no set-aside: ordinary ack one round after a handoff, then restart] rebooted
+[set-aside handoff, one more round, then restart] (('sidecar seq', 1, 'epoch seq', 1), 'rebooted')
+--- RC5: recognition log outside a handoff
+[ensure_authority('sib'), then an ordinary round] EXC ValueError creating recognition log on 'sib' would reduce or drop preservation (2, floor 0) for ('sib', 'sx') ('sib/sx:preservation') in force for round 2
+[refused handoff leaves log behind] ('movers recognized first, handoff', 'refused', '; then an ordinary round: sx', {'sx': ('2', '0')}, '->', {'sx': ('0', '0')})
+--- RC5: failure timing
+[set-aside handoff + before_publish, restart, retry, restart] ('epoch', 2, ['dispatched'], [])
+[set-aside handoff + mid_write, restart, retry, restart] ('epoch', 2, ['dispatched'], [])
+[set-aside handoff + after_publish, restart, retry, restart] ('epoch', 2, ['dispatched'], [])
+[set-aside handoff + transport, restart, retry, restart] ('epoch', 2, ['dispatched'], [])
+[second back-to-back handoff crashes after commit] ('epoch', 3, [])
+[database rolled back past two handoffs (same topology hash)] EXC RecoveryError external decision-journal anchor seq 6 is ahead of DB audit seq 5 (possible DB truncation or post-round decision rollback)
+[order paused for an overdue review] ('applied r2/r3', ('o', None), '; still_applies refused')
+--- RC6: first recognition log
+[movers only] ('refused: ValueError', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[sx at half] ('refused: ValueError', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[sx future-dated] ('refused: ValueError', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[sx full, one step] ('ACCEPTED', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[review_recognition: mover first] ('refused: ValueError', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[review_recognition: sx full] ('ACCEPTED', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[quorum too high to recognize sx] ('refused: ValueError', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[write fails while creating] ('refused: OSError', 'sx', {'sx': ('2', '0')}, '->', {'sx': ('2', '0')}, [])
+[preservation only, sx also has operating] ('ACCEPTED', 'sx', {'sx': ('2', '2')}, '->', {'sx': ('2', '0')}, [])
+[...then a round, then a handoff without disclosing it] EXC TopologyHandoffError undisclosed operating/discretionary recognition loss for 'sub/a:a-job' at 'sib' (amount 2->0, floor 2->0)

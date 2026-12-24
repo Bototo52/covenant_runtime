@@ -1,0 +1,15 @@
+test_exhausted_ceiling_protects_same_claim_in_both_paths (tests.stage_f_v022_checks.Admission.test_exhausted_ceiling_protects_same_claim_in_both_paths) ... ok
+test_final_debit_is_checked_on_solo_settlement (tests.stage_f_v022_checks.Admission.test_final_debit_is_checked_on_solo_settlement) ... ok
+test_idle_exception_does_not_authorize_joint_displacement (tests.stage_f_v022_checks.Admission.test_idle_exception_does_not_authorize_joint_displacement) ... ok
+test_joint_constraints_do_not_disqualify_a_solo_order (tests.stage_f_v022_checks.Admission.test_joint_constraints_do_not_disqualify_a_solo_order) ... ok
+test_physical_refusal_is_a_solo_failure (tests.stage_f_v022_checks.Admission.test_physical_refusal_is_a_solo_failure) ... ok
+test_rejected_unapproved_lower_limit_does_not_bind_parent (tests.stage_f_v022_checks.Admission.test_rejected_unapproved_lower_limit_does_not_bind_parent) ... ok
+test_spent_limit_does_not_move_to_another_claimant (tests.stage_f_v022_checks.Admission.test_spent_limit_does_not_move_to_another_claimant) ... ok
+test_limit_excludes_without_creating_evidence (tests.stage_f_v022_checks.Referral.test_limit_excludes_without_creating_evidence) ... ok
+test_proof_and_overlap_stay_distinct (tests.stage_f_v022_checks.Referral.test_proof_and_overlap_stay_distinct) ... ok
+test_signal_now_with_original_deadlines (tests.stage_f_v022_checks.Referral.test_signal_now_with_original_deadlines) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.117s
+
+OK

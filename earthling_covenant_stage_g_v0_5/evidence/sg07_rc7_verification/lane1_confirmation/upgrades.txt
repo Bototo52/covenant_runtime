@@ -1,0 +1,10 @@
+ready
+original 1
+migrated ('sg07_v1', 1, ['legacy_unverified'])
+reboot ('sg07_v1', 1, ['legacy_unverified'])
+next award 1
+v3
+original 1
+migrated ('sg07_v1', 1, ['legacy_unverified'])
+reboot ('sg07_v1', 1, ['legacy_unverified'])
+next award 1

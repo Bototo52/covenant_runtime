@@ -1,0 +1,4 @@
+{'trees': 36000, 'passes with a split': 1151, 'passes with split and any survivors': 101, 'passes with split and eligible survivors': 50, 'same-pass partial split': 1, 'outcome differs': 1}
+seed 2412 index 3995 applied only if survivors wait: ['root/h2/h3'] applied only same-pass: []
+   limits {'root/h0': '3/2', 'root/h0/h1': '1', 'root/h2': '5/4', 'root/h2/h3': '3/2'}
+   shipped reason for root/h2/h3 -> root/h2/h3: combined debits for loss 'L' reach or exceed its ceiling; referred for review

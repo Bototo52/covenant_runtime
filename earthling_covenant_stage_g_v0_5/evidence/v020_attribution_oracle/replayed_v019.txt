@@ -1,0 +1,44 @@
+1/4 0 3/4 realloc recorded transfer 1/4 expected 5/24 attribution error 1/24
+1/4 0 7/8 realloc recorded transfer 1/4 expected 5/22 attribution error 1/44
+1/4 1/8 3/4 realloc recorded transfer 1/4 expected 5/44 attribution error 3/22
+1/4 1/8 7/8 realloc recorded transfer 1/4 expected 1/8 attribution error 1/8
+1/4 1/4 3/4 realloc recorded transfer 5/24 expected 0 attribution error 5/24
+1/4 1/4 7/8 realloc recorded transfer 1/4 expected 1/8 attribution error 1/8
+1/4 3/8 3/4 realloc recorded transfer 15/92 expected 0 attribution error 15/92
+1/4 3/8 7/8 realloc recorded transfer 5/22 expected 1/8 attribution error 9/88
+1/4 1/2 3/4 realloc recorded transfer 5/44 expected 0 attribution error 5/44
+1/4 1/2 7/8 realloc recorded transfer 5/28 expected 1/8 attribution error 3/56
+1/4 5/8 3/4 realloc recorded transfer 5/84 expected 0 attribution error 5/84
+3/8 1/8 3/4 realloc recorded transfer 1/4 expected 5/24 attribution error 1/24
+3/8 1/8 7/8 realloc recorded transfer 1/4 expected 5/22 attribution error 1/44
+3/8 1/4 3/4 realloc recorded transfer 5/24 expected 5/44 attribution error 25/264
+3/8 1/4 7/8 realloc recorded transfer 1/4 expected 1/8 attribution error 1/8
+3/8 3/8 3/4 realloc recorded transfer 15/92 expected 0 attribution error 15/92
+3/8 3/8 7/8 realloc recorded transfer 5/22 expected 1/8 attribution error 9/88
+3/8 1/2 3/4 realloc recorded transfer 5/44 expected 0 attribution error 5/44
+3/8 1/2 7/8 realloc recorded transfer 5/28 expected 1/8 attribution error 3/56
+3/8 5/8 3/4 realloc recorded transfer 5/84 expected 0 attribution error 5/84
+1/2 1/4 7/8 realloc recorded transfer 1/4 expected 5/22 attribution error 1/44
+1/2 3/8 3/4 realloc recorded transfer 15/92 expected 5/44 attribution error 25/506
+1/2 3/8 7/8 realloc recorded transfer 5/22 expected 1/8 attribution error 9/88
+1/2 1/2 3/4 realloc recorded transfer 5/44 expected 0 attribution error 5/44
+1/2 1/2 7/8 realloc recorded transfer 5/28 expected 1/8 attribution error 3/56
+1/2 5/8 3/4 realloc recorded transfer 5/84 expected 0 attribution error 5/84
+5/8 1/4 3/4 realloc recorded transfer 5/24 expected 1/4 attribution error -1/24
+5/8 3/8 3/4 realloc recorded transfer 15/92 expected 5/24 attribution error -25/552
+5/8 1/2 7/8 realloc recorded transfer 5/28 expected 1/8 attribution error 3/56
+5/8 5/8 3/4 realloc recorded transfer 5/84 expected 0 attribution error 5/84
+rows=72 mismatches=30 over=28 under=2 positive_transfer_without_gain=10 matches_parent_alone=72
+child,mid,root (False, False, False) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (), 'got': ('2/3', '2/3', '2/3'), 'applied': (), 'extraction': {'mid': '4/3', 'root': '2'}, 'kept_back_A': '0', 'loss_L': '0', 'realloc_A': (), 'problems': []}
+child,mid,root (False, False, True) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (('c', Fraction(1, 6), ('root-holds-c',)),), 'got': ('2/3', '5/6', '1/2'), 'applied': ('root',), 'extraction': {'mid': '3/2', 'root': '2'}, 'kept_back_A': '0', 'loss_L': '0', 'realloc_A': (), 'problems': []}
+child,mid,root (False, True, False) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (), 'got': ('1/2', '5/6', '2/3'), 'applied': ('mid',), 'extraction': {'mid': '4/3', 'root': '2'}, 'kept_back_A': '0', 'loss_L': '0', 'realloc_A': (('a', Fraction(1, 6), ('mid-moves',)),), 'problems': []}
+child,mid,root (False, True, True) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (), 'got': ('2/3', '2/3', '2/3'), 'applied': (), 'extraction': {'mid': '4/3', 'root': '2'}, 'kept_back_A': '0', 'loss_L': '0', 'realloc_A': (), 'problems': []}
+child,mid,root (True, False, False) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (), 'got': ('1/2', '2/3', '2/3'), 'applied': ('A',), 'extraction': {'mid': '7/6', 'root': '11/6'}, 'kept_back_A': '1/6', 'loss_L': '1/6', 'realloc_A': (), 'problems': []}
+child,mid,root (True, False, True) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (('c', Fraction(1, 6), ('root-holds-c',)),), 'got': ('1/2', '5/6', '1/2'), 'applied': ('A', 'root'), 'extraction': {'mid': '4/3', 'root': '11/6'}, 'kept_back_A': '1/6', 'loss_L': '1/6', 'realloc_A': (), 'problems': []}
+child,mid,root (True, True, False) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (), 'got': ('1/2', '5/6', '2/3'), 'applied': ('A', 'mid'), 'extraction': {'mid': '4/3', 'root': '2'}, 'kept_back_A': '0', 'loss_L': '0', 'realloc_A': (('a', Fraction(1, 6), ('mid-moves',)),), 'problems': []}
+child,mid,root (True, True, True) {'loss_M': '0', 'root_cost': '0', 'realloc_C': (('c', Fraction(1, 6), ('root-holds-c',)),), 'got': ('1/2', '5/6', '1/2'), 'applied': ('A', 'mid', 'root'), 'extraction': {'mid': '4/3', 'root': '11/6'}, 'kept_back_A': '1/6', 'loss_L': '1/6', 'realloc_A': (('a', Fraction(8, 75), ('mid-moves', 'root-holds-c')),), 'problems': []}
+nested mismatch kept_back_A expected 0 got 1/6
+nested mismatch loss_L expected 0 got 1/6
+nested mismatch realloc_A expected (('a', Fraction(1, 6), ('mid-moves',)),) got (('a', Fraction(8, 75), ('mid-moves', 'root-holds-c')),)
+nested mismatch A cut
+nested mismatch B gain used once

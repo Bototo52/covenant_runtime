@@ -1,0 +1,11 @@
+test_new_id_while_old_term_is_live_does_not_reset_review (__main__.NoAutomaticRenewal.test_new_id_while_old_term_is_live_does_not_reset_review) ... ok
+test_refiling_same_exception_carries_deadline (__main__.NoAutomaticRenewal.test_refiling_same_exception_carries_deadline) ... ok
+test_refiling_same_ordinary_cut_carries_deadline (__main__.NoAutomaticRenewal.test_refiling_same_ordinary_cut_carries_deadline) ... ok
+test_confirmed_loss_still_bars_original_panel (__main__.PermanentSeparation.test_confirmed_loss_still_bars_original_panel) ... ok
+test_confirmed_loss_still_bars_original_second_panel (__main__.PermanentSeparation.test_confirmed_loss_still_bars_original_second_panel) ... ok
+test_original_panel_cannot_split_into_confirmers_and_order_writers (__main__.PermanentSeparation.test_original_panel_cannot_split_into_confirmers_and_order_writers) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.766s
+
+OK

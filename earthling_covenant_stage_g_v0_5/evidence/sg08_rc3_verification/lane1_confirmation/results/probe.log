@@ -1,0 +1,5 @@
+/root/c1 2
+[] /root/c2/c1
+replenishment authorization failed: below_quorum:1<2
+audit entries added 1
+(SG08BallotEntry(kind='failed_attempt', seq=1, yes_voters=('J1',), no_voters=('J2', 'J3'), recused_voters=(), approved=False, reason='below_quorum:1<2', scope_digest='4144d722b9843880f48dfd60227fa2fcb5cba70b51f712ec99329e9bbfe9cd1e', cap_or_alpha='3', voted_at_ts=0), SG08BallotEntry(kind='initial', seq=2, yes_voters=('J5', 'J6'), no_voters=('J7',), recused_voters=(), approved=True, reason='strict_majority_approved', scope_digest='4144d722b9843880f48dfd60227fa2fcb5cba70b51f712ec99329e9bbfe9cd1e', cap_or_alpha='3', voted_at_ts=0)) []

@@ -1,0 +1,28 @@
+stage_f_v0.20 second-round transfer reviewed False
+round 2 awards ('1/2', '5/6', '1/2') applied ['hold-a', 'mid-moves', 'root-holds-c']
+round 3 awards ('2/3', '5/6', '1/2') applied ['root-holds-c']
+opening stocks and shocks [('C', '21', '0'), ('A', '21', '0'), ('B', '21', '0'), ('mid', '43/2', '0'), ('root', '22', '0')]
+reasons [('A', 'hold-a: the review of a cut it made is overdue; it waits until an independent panel completes it'), ('mid', 'mid-moves: the review of a cut it made is overdue; it waits until an independent panel completes it')]
+transfers [('root-holds-c', ('C', 'c'), ('B', 'b'), Fraction(1, 6))]
+loss balances 0 1/6
+stage_f_v0.20 second-round transfer reviewed True
+round 2 awards ('1/2', '5/6', '1/2') applied ['hold-a', 'mid-moves', 'root-holds-c']
+round 3 awards ('1/2', '5/6', '1/2') applied ['hold-a', 'mid-moves', 'root-holds-c']
+opening stocks and shocks [('C', '21', '0'), ('A', '21', '0'), ('B', '21', '0'), ('mid', '43/2', '0'), ('root', '22', '0')]
+reasons []
+transfers [('mid-moves', ('A', 'a'), ('B', 'b'), Fraction(1, 6))]
+loss balances 0 1/3
+stage_f_v0.21 second-round transfer reviewed False
+round 2 awards ('1/2', '5/6', '1/2') applied ['hold-a', 'mid-moves', 'root-holds-c']
+round 3 awards ('2/3', '2/3', '2/3') applied []
+opening stocks and shocks [('C', '21', '0'), ('A', '21', '0'), ('B', '21', '0'), ('mid', '43/2', '0'), ('root', '22', '0')]
+reasons [('A', 'hold-a: the review of a cut it made is overdue; it waits until an independent panel completes it'), ('mid', 'mid-moves: the review of a cut it made is overdue; it waits until an independent panel completes it'), ('root', 'root-holds-c: the review of a cut it made is overdue; it waits until an independent panel completes it')]
+transfers []
+loss balances 0 1/6
+stage_f_v0.21 second-round transfer reviewed True
+round 2 awards ('1/2', '5/6', '1/2') applied ['hold-a', 'mid-moves', 'root-holds-c']
+round 3 awards ('1/2', '5/6', '1/2') applied ['hold-a', 'mid-moves', 'root-holds-c']
+opening stocks and shocks [('C', '21', '0'), ('A', '21', '0'), ('B', '21', '0'), ('mid', '43/2', '0'), ('root', '22', '0')]
+reasons []
+transfers [('mid-moves', ('A', 'a'), ('B', 'b'), Fraction(1, 6))]
+loss balances 0 1/3

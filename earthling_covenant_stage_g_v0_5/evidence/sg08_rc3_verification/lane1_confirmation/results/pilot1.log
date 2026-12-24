@@ -1,0 +1,13 @@
+created sg08_v1 []
+Traceback (most recent call last):
+  File "pilot1/../rc1_store.py", line 6, in <module>
+    h=StageGHost.open(_pilot_tree,db,Path("cp"),("J1","J2","J3"))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "rc/stage_g/host.py", line 219, in open
+    recovered = recover_host(tree_factory, store, faults=faults)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "rc/stage_g/recovery.py", line 156, in recover_host
+    _verify_db_consistency(tree, store, db_round, faults=faults)
+  File "rc/stage_g/recovery.py", line 334, in _verify_db_consistency
+    raise RecoveryError("persisted SG08 ecology tables disagree with audit-anchored sg08_ecology_digest")
+stage_g.recovery.RecoveryError: persisted SG08 ecology tables disagree with audit-anchored sg08_ecology_digest

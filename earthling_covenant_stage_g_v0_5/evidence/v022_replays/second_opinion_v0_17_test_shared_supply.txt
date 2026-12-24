@@ -1,0 +1,13 @@
+test_automatic (__main__.SharedSupply.test_automatic) ... ok
+test_exact_fit_is_allowed (__main__.SharedSupply.test_exact_fit_is_allowed) ... ok
+test_fitting_pair (__main__.SharedSupply.test_fitting_pair) ... ok
+test_high_stock_does_not_waive_flow_cap (__main__.SharedSupply.test_high_stock_does_not_waive_flow_cap) ... ok
+test_intermediate_limit_preserves_unrelated_order (__main__.SharedSupply.test_intermediate_limit_preserves_unrelated_order) ... ok
+test_single_order_controls (__main__.SharedSupply.test_single_order_controls) ... ok
+test_small_excess (__main__.SharedSupply.test_small_excess) ... ok
+test_unrelated_order_alone (__main__.SharedSupply.test_unrelated_order_alone) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.168s
+
+OK

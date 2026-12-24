@@ -1,0 +1,62 @@
+test_01_partial_plan_stops_at_floor (tests.mutation_boundaries.MutationBoundaries.test_01_partial_plan_stops_at_floor) ... ok
+test_02_no_refill_after_shortage (tests.mutation_boundaries.MutationBoundaries.test_02_no_refill_after_shortage) ... ok
+test_03_no_lower_class_when_whole_claim_does_not_fit (tests.mutation_boundaries.MutationBoundaries.test_03_no_lower_class_when_whole_claim_does_not_fit) ... ok
+test_04_smallest_viable_whole_first (tests.mutation_boundaries.MutationBoundaries.test_04_smallest_viable_whole_first) ... ok
+test_24_infeasible_order_explicitly_set_aside (tests.mutation_boundaries.MutationBoundaries.test_24_infeasible_order_explicitly_set_aside) ... ok
+test_42_order_and_loss_totals_agree (tests.mutation_boundaries.MutationBoundaries.test_42_order_and_loss_totals_agree) ... ok
+test_47_partial_path_cannot_reenter_queue_for_another_owner (tests.mutation_boundaries.MutationBoundaries.test_47_partial_path_cannot_reenter_queue_for_another_owner) ... ok
+test_48_awards_do_not_requeue_excess (tests.mutation_boundaries.MutationBoundaries.test_48_awards_do_not_requeue_excess) ... ok
+test_48_bounds_report_no_pending_excess (tests.mutation_boundaries.MutationBoundaries.test_48_bounds_report_no_pending_excess) ... ok
+test_49_equal_pending_shares (tests.mutation_boundaries.MutationBoundaries.test_49_equal_pending_shares) ... ok
+test_a_retry_with_any_changed_claim_field_is_refused (tests.test_stage_f_governance.DecisionsAreOnRecord.test_a_retry_with_any_changed_claim_field_is_refused) ... ok
+test_every_term_of_a_panel_order_changes_the_checkpoint (tests.test_stage_f_governance.DecisionsAreOnRecord.test_every_term_of_a_panel_order_changes_the_checkpoint) ... ok
+test_recognition_evidence_and_votes_change_the_checkpoint (tests.test_stage_f_governance.DecisionsAreOnRecord.test_recognition_evidence_and_votes_change_the_checkpoint) ... ok
+test_sanction_and_hold_evidence_change_the_checkpoint (tests.test_stage_f_governance.DecisionsAreOnRecord.test_sanction_and_hold_evidence_change_the_checkpoint) ... ok
+test_asking_for_more_takes_nothing_from_verified_or_smaller_requests (tests.test_stage_f_governance.DiscretionaryRequests.test_asking_for_more_takes_nothing_from_verified_or_smaller_requests)
+Random sizes, verification and supply. One entity then inflates its request a hundredfold. ... ok
+test_leftovers_are_shared_by_claimant_not_by_size (tests.test_stage_f_governance.DiscretionaryRequests.test_leftovers_are_shared_by_claimant_not_by_size) ... ok
+test_no_route_exists_to_cut_recognized_preservation_by_reassessment (tests.test_stage_f_governance.DiscretionaryRequests.test_no_route_exists_to_cut_recognized_preservation_by_reassessment) ... ok
+test_a_complement_must_cover_the_whole_rest_on_evidence (tests.test_stage_f_governance.EntitlementAndViability.test_a_complement_must_cover_the_whole_rest_on_evidence) ... ok
+test_a_finding_answers_only_the_question_it_was_asked (tests.test_stage_f_governance.EntitlementAndViability.test_a_finding_answers_only_the_question_it_was_asked) ... ok
+test_a_struck_criterion_decides_nothing_more (tests.test_stage_f_governance.EntitlementAndViability.test_a_struck_criterion_decides_nothing_more) ... ok
+test_a_weak_application_lowers_neither_amount_nor_floor (tests.test_stage_f_governance.EntitlementAndViability.test_a_weak_application_lowers_neither_amount_nor_floor) ... ok
+test_every_shared_level_must_settle_viability_and_the_least_favorable_counts (tests.test_stage_f_governance.EntitlementAndViability.test_every_shared_level_must_settle_viability_and_the_least_favorable_counts) ... ok
+test_what_was_checked_and_not_supported_does_not_wait_for_leftovers (tests.test_stage_f_governance.EntitlementAndViability.test_what_was_checked_and_not_supported_does_not_wait_for_leftovers)
+A asks 200 and is verified for 1. B is unsettled at 2. The 3 units go 1 to A and 2 to B. ... ok
+test_an_order_ends_with_its_case (tests.test_stage_f_governance.OrderScope.test_an_order_ends_with_its_case) ... ok
+test_nobody_with_a_stake_sits_in_any_seat (tests.test_stage_f_governance.OrderScope.test_nobody_with_a_stake_sits_in_any_seat) ... ok
+test_an_exception_holds_back_only_inside_its_own_holon (tests.test_stage_f_governance.OrdersTogether.test_an_exception_holds_back_only_inside_its_own_holon) ... ok
+test_an_inner_order_neither_costs_its_holon_supply_nor_takes_a_siblings (tests.test_stage_f_governance.OrdersTogether.test_an_inner_order_neither_costs_its_holon_supply_nor_takes_a_siblings) ... ok
+test_an_order_cannot_crowd_out_more_preservation_than_it_gives (tests.test_stage_f_governance.OrdersTogether.test_an_order_cannot_crowd_out_more_preservation_than_it_gives)
+Supply 72/17. Automatic triage meets two whole needs of 2. Giving C its 3 would waste the rest. ... ok
+test_compatible_orders_at_two_levels_both_apply (tests.test_stage_f_governance.OrdersTogether.test_compatible_orders_at_two_levels_both_apply) ... ok
+test_one_lawful_order_cannot_strand_supply_against_a_physical_limit (tests.test_stage_f_governance.OrdersTogether.test_one_lawful_order_cannot_strand_supply_against_a_physical_limit)
+The root panel gives everything to A, whose own commons is at its floor. v0.2 paid nobody. ... ok
+test_opposing_orders_cannot_cancel_all_preservation (tests.test_stage_f_governance.OrdersTogether.test_opposing_orders_cannot_cancel_all_preservation) ... ok
+test_partly_overlapping_orders_cannot_strand_half_the_supply (tests.test_stage_f_governance.OrdersTogether.test_partly_overlapping_orders_cannot_strand_half_the_supply) ... ok
+test_random_orders_never_deliver_less_than_the_automatic_division (tests.test_stage_f_governance.OrdersTogether.test_random_orders_never_deliver_less_than_the_automatic_division)
+Black box: rerun the same round with no order, with each order alone, and with all of them. ... ok
+test_supply_an_order_leaves_is_handed_on (tests.test_stage_f_governance.OrdersTogether.test_supply_an_order_leaves_is_handed_on)
+The root assigns 0.6 of the 1 available. Written reasons alone no longer keep the rest back. ... ok
+test_supply_held_by_an_exception_is_not_passed_on_by_an_order_above_it (tests.test_stage_f_governance.OrdersTogether.test_supply_held_by_an_exception_is_not_passed_on_by_an_order_above_it)
+Root supplies 1 to A, B and C. The middle panel holds back B's third. The root order leaves the rest. ... ok
+test_a_contested_duty_can_change_hands_once_and_is_never_paid_twice (tests.test_stage_f_governance.RecognitionScope.test_a_contested_duty_can_change_hands_once_and_is_never_paid_twice) ... ok
+test_a_refused_filing_does_not_occupy_the_duty (tests.test_stage_f_governance.RecognitionScope.test_a_refused_filing_does_not_occupy_the_duty) ... ok
+test_an_approved_transfer_does_move_it (tests.test_stage_f_governance.RecognitionScope.test_an_approved_transfer_does_move_it) ... ok
+test_history_and_future_dates_are_kept_apart (tests.test_stage_f_governance.RecognitionScope.test_history_and_future_dates_are_kept_apart) ... ok
+test_no_decision_reaches_back_into_a_committed_round (tests.test_stage_f_governance.RecognitionScope.test_no_decision_reaches_back_into_a_committed_round) ... ok
+test_recognition_stays_with_its_assignment_commitment_and_floor (tests.test_stage_f_governance.RecognitionScope.test_recognition_stays_with_its_assignment_commitment_and_floor) ... ok
+test_recognized_priority_does_not_travel_to_another_assignment (tests.test_stage_f_governance.RecognitionScope.test_recognized_priority_does_not_travel_to_another_assignment)
+Here the floor itself is recognized, so only the link to the assignment stands in the way. ... ok
+test_two_authorities_must_recognize_the_same_duty (tests.test_stage_f_governance.RecognitionScope.test_two_authorities_must_recognize_the_same_duty)
+The middle recognizes one duty and the root another, each for 2. v0.2 still paid 2. ... ok
+test_rule_a_uses_what_is_left_after_the_reserve (tests.test_stage_f_governance.ResidualNeed.test_rule_a_uses_what_is_left_after_the_reserve) ... ok
+test_a_partly_recognized_indivisible_need_is_never_called_fully_met (tests.test_stage_f_governance.ReviewQueue.test_a_partly_recognized_indivisible_need_is_never_called_fully_met)
+Delivery is unchanged from v0.2 until the policy question is settled. Reporting is not. ... ok
+test_an_order_counts_as_the_review (tests.test_stage_f_governance.ReviewQueue.test_an_order_counts_as_the_review) ... ok
+test_every_shortage_waits_for_a_panel_even_after_it_ends (tests.test_stage_f_governance.ReviewQueue.test_every_shortage_waits_for_a_panel_even_after_it_ends) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 14.819s
+
+OK

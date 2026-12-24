@@ -1,0 +1,1 @@
+PASS 7 {'trees': 4000, 'uses': 1951, 'protections': 1267, 'moves': 1171, 'groups': 1614, 'mixed_limits': 279}

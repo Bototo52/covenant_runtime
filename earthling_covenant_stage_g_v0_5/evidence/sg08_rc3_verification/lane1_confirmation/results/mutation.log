@@ -1,0 +1,21 @@
+test_12_b11_reserve_last_ordering_shock_and_differential_grid (tests.test_stage_g_sg08.TestStageGSG08.test_12_b11_reserve_last_ordering_shock_and_differential_grid) ... FAIL
+
+======================================================================
+FAIL: test_12_b11_reserve_last_ordering_shock_and_differential_grid (tests.test_stage_g_sg08.TestStageGSG08.test_12_b11_reserve_last_ordering_shock_and_differential_grid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "mutation/tests/test_stage_g_sg08.py", line 931, in test_12_b11_reserve_last_ordering_shock_and_differential_grid
+    self.assertEqual(run_shock(SupplyRule.RESERVE_LAST, alpha), (F(2), F(0), F(2), F(2)))
+AssertionError: Tuples differ: (Fraction(0, 1), Fraction(2, 1), Fraction(0, 1), Fraction(0, 1)) != (Fraction(2, 1), Fraction(0, 1), Fraction(2, 1), Fraction(2, 1))
+
+First differing element 0:
+Fraction(0, 1)
+Fraction(2, 1)
+
+- (Fraction(0, 1), Fraction(2, 1), Fraction(0, 1), Fraction(0, 1))
++ (Fraction(2, 1), Fraction(0, 1), Fraction(2, 1), Fraction(2, 1))
+
+----------------------------------------------------------------------
+Ran 1 test in 0.304s
+
+FAILED (failures=1)

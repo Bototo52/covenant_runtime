@@ -1,0 +1,5 @@
+Initial vote: ('M1', 'M2') ('M3',)
+After revalidation and restart: ('M1', 'M2') ('M3',)
+Grant ID unchanged: True paid: 1
+emergency_preservation ['authority_scope', 'authorized_decision_ids', 'authorized_voters', 'beneficiary', 'cap_amount', 'case_id', 'grant_id', 'interval_round', 'obligation_id', 'original_no_voters', 'original_yes_voters', 'recused_voters', 'review_bars_digest', 'sg07_attestations_digest', 'sg07_independence_digest', 'sg07_last_ts'] ['M1', 'M2']
+emergency_preservation_revalidated ['authorized_decision_ids', 'authorized_voters', 'beneficiary', 'cap_amount', 'case_id', 'grant_id', 'interval_round', 'new_authority_scope', 'old_authority_scope', 'original_no_voters', 'original_yes_voters', 'revalidation_no_voters', 'revalidation_recused_voters', 'revalidation_seq', 'revalidation_yes_voters', 'review_bars_digest', 'sg07_attestations_digest', 'sg07_independence_digest', 'sg07_last_ts'] ['M4', 'M5']

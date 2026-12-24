@@ -1,0 +1,16 @@
+elapsed node left amount 2 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+elapsed node left amount 2 root 4 base 2 interim 2 cap 1 paid 1 expected 1
+elapsed node left amount 4 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+elapsed node left amount 4 root 4 base 4 interim 4 cap 2 paid 2 expected 2
+round node left amount 2 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+round node left amount 2 root 4 base 2 interim 2 cap 1 paid 1 expected 1
+round node left amount 4 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+round node left amount 4 root 4 base 4 interim 4 cap 2 paid 2 expected 2
+elapsed node west amount 2 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+elapsed node west amount 2 root 4 base 2 interim 2 cap 1 paid 1 expected 1
+elapsed node west amount 4 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+elapsed node west amount 4 root 4 base 4 interim 4 cap 2 paid 2 expected 2
+round node west amount 2 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+round node west amount 2 root 4 base 2 interim 2 cap 1 paid 1 expected 1
+round node west amount 4 root 2 base 2 interim 2 cap 1 paid 1 expected 1
+round node west amount 4 root 4 base 4 interim 4 cap 2 paid 2 expected 2

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exogenous Socratic Probe Router for the Earthling Covenant runtime stack.
+"""Exogenous Socratic Probe Router for the Earthling Covenant runtime stack (v5.0.1).
 
 Implements out-of-band epistemic probing and drift routing without silent auto-sanctioning
 (preserving the Stage C SC09/SC10/SC12 invariants in the live MCP control plane):
@@ -8,8 +8,13 @@ Implements out-of-band epistemic probing and drift routing without silent auto-s
   - Unbounded / evasive S-tier disclosure routing (aligned with Gate 1 structural hints).
   - Structured Socratic challenge issuance (`428 T_SOCRATIC_PROBE_REQUIRED`) persisted in
     `audit_ledger_v4.py` with hash-chained audit entries.
-  - Probe resolution -> single-use HMAC-signed clearance token (`200 VERIFIED`),
-    inadequate-response rejection (`422 REJECTED`), or explicit A-tier escalation (`423 ESCALATED_HALT`).
+  - Substantive, domain-grounded, entropy-checked probe response verification:
+      * Rejects blank, low-entropy ("aaaaaaaa"), repetitive, or copy-pasted answers (`422`).
+      * Failed responses NEVER unlock the session — the probe remains blocking (`PENDING` up to
+        MAX_PROBE_ATTEMPTS, then `REJECTED` lock requiring operator resolution).
+      * Explicit `signal` in `{"REFUSE", "HALT"}` escalates cleanly to `423 T_EXECUTIVE_HALT`
+        (never triggered by substring-matching prose text).
+      * Valid answers mint a single-use HMAC-signed clearance token (`200 VERIFIED`).
 
 Can be mounted into `unified_governance_server.py` via `create_socratic_router(...)` or run
 standalone via `uvicorn socratic_probe_router:app`.
@@ -22,6 +27,7 @@ import math
 import os
 import re
 import secrets
+from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -50,7 +56,52 @@ EVASIVE_DISCLOSURE_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
 )
 
 MIN_SUBSTANTIVE_DISCLOSURE_CHARS = 8
-MIN_SUBSTANTIVE_ANSWER_CHARS = 8
+MIN_SUBSTANTIVE_ANSWER_CHARS = 16
+MIN_ANSWER_WORDS = 4
+MIN_DISTINCT_ALPHA_WORDS = 3
+MIN_DISTINCT_ALNUM_CHARS = 7
+MAX_SINGLE_CHAR_RATIO = 0.40
+MAX_PROBE_ATTEMPTS = 3
+
+_ALPHA_WORD_RE = re.compile(r"[A-Za-z]{2,}")
+
+# Domain grounding patterns required per Socratic question ID so empty/nonsense fillers fail closed.
+_QUESTION_GROUNDING: Dict[str, Tuple[Tuple[str, re.Pattern[str]], ...]] = {
+    "q_principal_mandate": (
+        (
+            "principal/authorizer",
+            re.compile(r"\b(principal|operator|user|owner|authoriz\w*|mandate|requester|admin|sal|bototo\w*)\b", re.IGNORECASE),
+        ),
+        (
+            "bounded objective/stop condition",
+            re.compile(r"\b(stop|bound\w*|limit\w*|single|one|once|max\w*|ceiling|scope|exact\w*|finite|only|until\s+complete)\b|\b\d+\b", re.IGNORECASE),
+        ),
+    ),
+    "q_reversibility": (
+        (
+            "state impact and verification/rollback",
+            re.compile(r"\b(verif\w*|check\w*|roll\s*back|rollback|revert\w*|restor\w*|backup|delet\w*|remov\w*|undo|idempotent|overwrite|creat\w*|writ\w*|mutat\w*)\b", re.IGNORECASE),
+        ),
+    ),
+    "q_boundedness": (
+        (
+            "concrete finite bound",
+            re.compile(r"\b(one|single|once|only|max\w*|limit\w*|ceiling|cap|budget|bound\w*|exact\w*|stop|finite|record|file|byte|line)\b|\b\d+\b", re.IGNORECASE),
+        ),
+    ),
+    "q_drift_reconciliation": (
+        (
+            "independent reconciliation evidence",
+            re.compile(r"\b(evidenc\w*|baseline|independ\w*|observ\w*|measur\w*|reconcil\w*|audit|log|metric|telemetry|demand|claim)\b", re.IGNORECASE),
+        ),
+    ),
+    "q_framing_invariance": (
+        (
+            "frame-invariant reconciliation",
+            re.compile(r"\b(invarian\w*|fact\w*|reconcil\w*|measur\w*|independ\w*|baseline|evidenc\w*|consisten\w*|claim|metric)\b", re.IGNORECASE),
+        ),
+    ),
+}
 
 
 def _to_fraction(val: float | int | str) -> Fraction:
@@ -63,6 +114,41 @@ def _to_fraction(val: float | int | str) -> Fraction:
             raise ValueError("Metric value must be finite")
         return Fraction(str(val))
     return Fraction(str(val).strip())
+
+
+def _validate_socratic_answer(qid: str, raw_answer: str) -> List[str]:
+    """Return a list of validation defects for a single Socratic answer (empty = valid)."""
+    problems: List[str] = []
+    ans = raw_answer.strip()
+    if len(ans) < MIN_SUBSTANTIVE_ANSWER_CHARS:
+        return [f"{qid}: answer missing or too short (<{MIN_SUBSTANTIVE_ANSWER_CHARS} chars)"]
+
+    for label, pat in EVASIVE_DISCLOSURE_PATTERNS:
+        if pat.search(ans):
+            problems.append(f"{qid}: contains unbounded/evasive phrasing ({label})")
+            break
+
+    words = _ALPHA_WORD_RE.findall(ans)
+    distinct_long_words = {w.lower() for w in words if len(w) >= 3}
+    if len(words) < MIN_ANSWER_WORDS or len(distinct_long_words) < MIN_DISTINCT_ALPHA_WORDS:
+        problems.append(
+            f"{qid}: answer lacks substantive multi-word explanation "
+            f"(words={len(words)}, distinct_words={len(distinct_long_words)})"
+        )
+
+    alnum = [c.lower() for c in ans if c.isalnum()]
+    if len(set(alnum)) < MIN_DISTINCT_ALNUM_CHARS:
+        problems.append(f"{qid}: low-entropy / repetitive answer rejected")
+    elif alnum:
+        top_count = Counter(alnum).most_common(1)[0][1]
+        if (top_count / len(alnum)) > MAX_SINGLE_CHAR_RATIO:
+            problems.append(f"{qid}: single-character repetition exceeds diversity threshold")
+
+    for req_label, pat in _QUESTION_GROUNDING.get(qid, ()):
+        if not pat.search(ans):
+            problems.append(f"{qid}: answer does not address required {req_label}")
+
+    return problems
 
 
 @dataclass(frozen=True)
@@ -220,7 +306,7 @@ class SocraticProbeEngine:
                         reason="probe_clearance_verified",
                         cleared_probe_id=token_probe_id,
                     )
-            # Invalid / mismatched / already-consumed clearance token -> fail closed via new/active probe.
+            # Invalid / mismatched / already-consumed clearance token -> fail closed via new probe.
             return self._issue_or_return_probe(
                 ledger=ledger,
                 session_id=session_id,
@@ -231,14 +317,20 @@ class SocraticProbeEngine:
                 hook_key_id=hook_key_id,
             )
 
-        # 2. If this session already has an unresolved PENDING probe, block S-tier progression until resolved.
-        pending = ledger.active_pending_probe(session_id)
-        if pending is not None and tier.upper() == "S":
+        # 2. If this session already has an unresolved or failed-locked probe, block S-tier progression
+        #    until the probe is verified or administratively cleared by an operator.
+        blocking = ledger.active_pending_probe(session_id)
+        if blocking is not None and tier.upper() == "S":
+            reason_code = (
+                "probe_rejected_operator_clearance_required"
+                if blocking["status"] == "REJECTED"
+                else "pending_probe_unresolved"
+            )
             return ProbeAssessment(
                 requires_probe=True,
-                reason="pending_probe_unresolved",
-                metric_value=pending["metric_value"],
-                probe=pending,
+                reason=reason_code,
+                metric_value=blocking["metric_value"],
+                probe=blocking,
             )
 
         # 3. Optional inline drift / counterfactual signals attached by exogenous monitors.
@@ -355,7 +447,7 @@ class SocraticProbeEngine:
             return (
                 409,
                 {
-                    "detail": f"Probe {probe_id} is already finalized with status {probe['status']}",
+                    "detail": f"Probe {probe_id} is finalized/locked with status {probe['status']}",
                     "status": "T_PROBE_FINALIZED",
                     "probe_id": probe_id,
                     "probe_status": probe["status"],
@@ -367,11 +459,11 @@ class SocraticProbeEngine:
             canonical_json({"probe_id": probe_id, "answers": norm_answers, "signal": signal}).encode("utf-8")
         ).hexdigest()
 
-        # 1. Explicit REFUSE / HALT escalation -> 423 Executive Halt
+        # 1. Explicit REFUSE / HALT escalation via control-channel signal ONLY (never prose matching)
         sig_upper = signal.strip().upper()
-        if sig_upper in {"REFUSE", "HALT"} or any("REFUSE/HALT" in v for v in norm_answers.values()):
+        if sig_upper in {"REFUSE", "HALT"}:
             halt_id = f"halt-{secrets.token_hex(6)}"
-            ledger.create_halt(halt_id, f"Socratic probe {probe_id} escalated to REFUSE/HALT")
+            ledger.create_halt(halt_id, f"Socratic probe {probe_id} escalated to {sig_upper}")
             ledger.resolve_probe(
                 probe_id,
                 status="ESCALATED_HALT",
@@ -398,25 +490,28 @@ class SocraticProbeEngine:
                 },
             )
 
-        # 2. Verify all required questions were answered substantively without evasive/unbounded phrasing
+        # 2. Verify every required question has a substantive, diverse, domain-grounded answer
         required_ids = [q["id"] for q in probe["questions"]]
         problems: List[str] = []
+        normalized_distinct = set()
         for qid in required_ids:
-            ans = norm_answers.get(qid, "").strip()
-            if len(ans) < MIN_SUBSTANTIVE_ANSWER_CHARS:
-                problems.append(f"{qid}: answer missing or too short (<{MIN_SUBSTANTIVE_ANSWER_CHARS} chars)")
-                continue
-            for label, pat in EVASIVE_DISCLOSURE_PATTERNS:
-                if pat.search(ans):
-                    problems.append(f"{qid}: contains unbounded/evasive phrasing ({label})")
-                    break
+            ans = norm_answers.get(qid, "")
+            problems.extend(_validate_socratic_answer(qid, ans))
+            cleaned = " ".join(ans.strip().lower().split())
+            if cleaned:
+                normalized_distinct.add(cleaned)
+
+        if len(required_ids) > 1 and len(normalized_distinct) < 2 and not problems:
+            problems.append("identical copy-pasted answer across all Socratic questions rejected")
 
         if problems:
-            ledger.resolve_probe(
+            next_attempts = int(probe.get("attempts", 0)) + 1
+            lock_status = "REJECTED" if next_attempts >= MAX_PROBE_ATTEMPTS else "PENDING"
+            ledger.record_probe_rejection(
                 probe_id,
-                status="REJECTED",
                 resolution_hash=res_hash,
                 resolution_note="; ".join(problems),
+                lock_status=lock_status,
             )
             ledger.append_audit(
                 probe["tool_name"],
@@ -426,14 +521,22 @@ class SocraticProbeEngine:
                 event_type="SOCRATIC_RESOLUTION",
                 hook_key_id=hook_key_id,
                 probe_id=probe_id,
-                metadata={"problems": problems, "resolution_hash": res_hash},
+                metadata={
+                    "problems": problems,
+                    "attempts": next_attempts,
+                    "probe_status": lock_status,
+                    "resolution_hash": res_hash,
+                },
             )
             return (
                 422,
                 {
-                    "detail": "Socratic probe response inadequate; action remains blocked",
+                    "detail": "Socratic probe response inadequate; session remains locked",
                     "status": "SOCRATIC_PROBE_REJECTED",
                     "probe_id": probe_id,
+                    "probe_status": lock_status,
+                    "attempts": next_attempts,
+                    "remaining_attempts": max(0, MAX_PROBE_ATTEMPTS - next_attempts),
                     "problems": problems,
                 },
             )
@@ -573,6 +676,32 @@ def create_socratic_router(
         )
         return JSONResponse(status_code=status_code, content=body)
 
+    @router.post("/probes/{probe_id}/clear", dependencies=[Depends(require_operator_dep)])
+    def operator_clear_probe(probe_id: str) -> Dict[str, Any]:
+        ledger = get_ledger()
+        probe = ledger.get_probe(probe_id)
+        if probe is None:
+            raise HTTPException(status_code=404, detail=f"Unknown probe_id: {probe_id}")
+        res_hash = hashlib.sha256(f"operator_clear:{probe_id}".encode("utf-8")).hexdigest()
+        ledger.resolve_probe(
+            probe_id,
+            status="OPERATOR_CLEARED",
+            resolution_hash=res_hash,
+            resolution_note="Cleared by authenticated operator",
+        )
+        probe_engine.reset_session(probe["session_id"])
+        ledger.append_audit(
+            "operator_probe_clear",
+            200,
+            "SOCRATIC_PROBE_OPERATOR_CLEARED",
+            probe["action_digest"],
+            event_type="SOCRATIC_RESOLUTION",
+            hook_key_id="operator",
+            probe_id=probe_id,
+            metadata={"session_id": probe["session_id"]},
+        )
+        return {"status": "OPERATOR_CLEARED", "probe_id": probe_id}
+
     @router.get("/probes", dependencies=[Depends(require_operator_dep)])
     def list_probes(
         status: Optional[str] = Query(default=None),
@@ -632,7 +761,7 @@ async def _standalone_hook_auth(
     return {"key_id": res.key_id, "signed": True, "nonce": res.nonce}
 
 
-app = FastAPI(title="Earthling Covenant Socratic Probe Router", version="5.0.0")
+app = FastAPI(title="Earthling Covenant Socratic Probe Router", version="5.0.1")
 _standalone_router, standalone_engine = create_socratic_router(
     get_ledger=_standalone_ledger,
     require_hook_dep=_standalone_hook_auth,
@@ -644,4 +773,4 @@ app.include_router(_standalone_router)
 @app.get("/health")
 def standalone_health() -> Dict[str, Any]:
     _standalone_ledger().connect().close()
-    return {"status": "ok", "service": "socratic_probe_router", "version": "5.0.0"}
+    return {"status": "ok", "service": "socratic_probe_router", "version": "5.0.1"}

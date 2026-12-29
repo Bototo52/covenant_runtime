@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Unified Governance Server (FastAPI + AuditLedgerV4 SQLite WAL + Signed Hooks + Socratic Router).
+"""Unified Governance Server v5.0.1 (FastAPI + AuditLedgerV4 WAL + Signed Hooks + Socratic Router).
 
 Exogenous control-plane surface:
-- GET  /health
+- GET  /health                        (honest manifest_configured / manifest_verified reporting)
 - GET  /api/v1/hooks/integrity        (operator auth: live signed hook manifest & policy status)
 - POST /api/v1/hooks/evaluate         (signed hook auth: 200 Allow, 403 Disclosure, 408 Stale,
                                        409 Quarantine, 423 Halt, 428 Socratic Probe, 503 Integrity)
 - POST /api/v1/halts/{halt_id}/resume (operator auth: constant-time X-Operator-Token)
 - GET  /api/v1/audit/logs             (operator auth: status/tool/event/probe filtering)
-- GET  /api/v1/audit/verify           (operator auth: v4 SQLite WAL hash-chain verification)
+- GET  /api/v1/audit/verify           (operator auth: v4 SQLite WAL + checkpoint chain verification)
 - POST /api/v1/socratic/probe         (signed hook auth: CUSUM drift & invariance probe routing)
 - POST /api/v1/socratic/probes/{id}/respond (signed hook auth: probe resolution / clearance / halt)
+- POST /api/v1/socratic/probes/{id}/clear   (operator auth: administrative probe unlock)
 - GET  /api/v1/socratic/probes        (operator auth: inspect Socratic probes)
 - GET  /api/v1/socratic/probes/{id}   (operator auth: inspect single probe)
 """
@@ -19,17 +20,20 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import re
 import secrets
+import shlex
 import time
+import urllib.parse
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, FrozenSet, Iterable, List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from audit_ledger_v4 import AuditLedgerV4, GENESIS_HASH, SCHEMA_VERSION
+from audit_ledger_v4 import AuditLedgerV4, SCHEMA_VERSION
 from hooks_integrity import (
     DEFAULT_HOOK_FILES,
     ManifestVerificationResult,
@@ -43,24 +47,161 @@ from hooks_integrity import (
 )
 from socratic_probe_router import SocraticProbeEngine, create_socratic_router
 
+SERVER_VERSION = "5.0.1"
 RESTRICTED_PREFIXES = ("/etc/", "/root/", "/proc/", "/sys/")
 RESTRICTED_ROOTS = tuple(p.rstrip("/") for p in RESTRICTED_PREFIXES)
 CONTROL_PLANE_DIR = Path(__file__).resolve().parent
 
+# Fail-closed tool classification: ONLY exact lowercase read-only tools are N-tier.
+# Every other tool (including unknown tools, payment/destructive tools, and case variants
+# like `Write_File`) defaults to S-tier and requires mandatory purpose disclosure.
+READ_ONLY_N_TIER_TOOLS: FrozenSet[str] = frozenset(
+    {
+        "read_file",
+        "list_files",
+        "list_directory",
+        "stat_file",
+        "get_file_info",
+        "mcp:resources/read",
+    }
+)
 
-def _check_restricted_path(path_val: str) -> Optional[str]:
+# File-writing tools whose prose data-body field (`content`/`text`) should not be
+# shell-tokenized as a filesystem target path (while all target/path keys are still inspected).
+_DATA_BODY_TOOLS: FrozenSet[str] = frozenset({"write_file", "append_file", "create_file"})
+_DATA_BODY_KEYS: FrozenSet[str] = frozenset({"content", "text", "body", "data"})
+
+_SHELL_SPLIT_RE = re.compile(r"""[\s;|&<>()`'"$]+""")
+_URI_FILE_RE = re.compile(r"^file://(?:localhost)?(/.*)$", re.IGNORECASE)
+
+
+def _normalize_target_string(raw: str) -> str:
+    """Strip file:// URI scheme and URL-decode percent escapes."""
+    s = raw.strip()
+    m = _URI_FILE_RE.match(s)
+    if m:
+        s = urllib.parse.unquote(m.group(1))
+    elif s.lower().startswith("file:"):
+        s = urllib.parse.unquote(s[5:])
+    return s
+
+
+def _candidate_resolved_paths(norm_val: str, client_cwd: Optional[str] = None) -> List[str]:
+    """Generate canonical absolute path candidates under client_cwd, server cwd, and traversal suffixes."""
+    candidates: List[str] = []
+    if os.path.isabs(norm_val):
+        candidates.append(os.path.normpath(norm_val))
+        candidates.append(os.path.realpath(norm_val))
+        return candidates
+
+    bases: List[str] = []
+    if client_cwd and os.path.isabs(client_cwd):
+        bases.append(client_cwd)
+    server_cwd = os.getcwd()
+    if server_cwd not in bases:
+        bases.append(server_cwd)
+
+    for base in bases:
+        joined = os.path.join(base, norm_val)
+        candidates.append(os.path.normpath(joined))
+        candidates.append(os.path.realpath(joined))
+
+    # Defense-in-depth for relative `..` traversals even if client_cwd was omitted or differs:
+    # strip leading `..` / `.` segments and check whether the suffix targets a restricted root.
+    parts = [p for p in norm_val.replace("\\", "/").split("/") if p]
+    if ".." in parts:
+        idx = 0
+        while idx < len(parts) and parts[idx] in {"..", "."}:
+            idx += 1
+        if idx < len(parts):
+            suffix_abs = "/" + "/".join(parts[idx:])
+            candidates.append(os.path.normpath(suffix_abs))
+            candidates.append(os.path.realpath(suffix_abs))
+    return candidates
+
+
+def _check_restricted_path(path_val: str, client_cwd: Optional[str] = None) -> Optional[str]:
     """Return a quarantine reason if path_val resolves into a restricted root."""
     if not path_val:
         return None
     if "\x00" in path_val:
         return f"Restricted target path quarantined (null byte): {path_val!r}"
-    abs_path = os.path.abspath(path_val)
-    candidates = (os.path.normpath(abs_path), os.path.realpath(abs_path))
-    for cand in candidates:
+    norm_val = _normalize_target_string(path_val)
+    if not norm_val:
+        return None
+    for cand in _candidate_resolved_paths(norm_val, client_cwd=client_cwd):
         for root in RESTRICTED_ROOTS:
             if cand == root or cand.startswith(root + "/"):
                 return f"Restricted target path quarantined: {path_val} (resolved: {cand})"
     return None
+
+
+def _extract_tokens(text: str) -> Iterable[str]:
+    """Extract path/URI candidates from shell commands or structured argument strings."""
+    tokens: List[str] = []
+    try:
+        tokens.extend(shlex.split(text))
+    except ValueError:
+        pass
+    tokens.extend(tok for tok in _SHELL_SPLIT_RE.split(text) if tok)
+
+    seen = set()
+    for raw_tok in tokens:
+        tok = raw_tok.strip().strip("'\"`")
+        if not tok:
+            continue
+        # Handle key=value shell args such as `if=/etc/passwd` or `--file=/etc/hostname`
+        sub_candidates = [tok]
+        if "=" in tok:
+            sub_candidates.append(tok.split("=", 1)[1].strip("'\"`"))
+        for sub in sub_candidates:
+            sub = sub.lstrip("<>")
+            if not sub or sub in seen:
+                continue
+            seen.add(sub)
+            yield sub
+
+
+def _scan_arguments_for_restricted_targets(
+    tool_name: str,
+    arguments: Dict[str, Any],
+    client_cwd: Optional[str] = None,
+) -> Optional[str]:
+    """Recursively inspect all non-governance tool arguments for restricted path/URI/shell targets."""
+    is_data_body_tool = tool_name in _DATA_BODY_TOOLS
+
+    def _walk(obj: Any, key_name: str = "") -> Optional[str]:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                ks = str(k)
+                if ks.startswith("_covenant_"):
+                    continue
+                if is_data_body_tool and ks.lower() in _DATA_BODY_KEYS:
+                    continue
+                hit = _walk(v, ks)
+                if hit is not None:
+                    return hit
+            return None
+        if isinstance(obj, (list, tuple)):
+            for item in obj:
+                hit = _walk(item, key_name)
+                if hit is not None:
+                    return hit
+            return None
+        if isinstance(obj, str):
+            # 1. Direct path / URI check (catches path, file_path, uri, target, etc.)
+            hit = _check_restricted_path(obj, client_cwd=client_cwd)
+            if hit is not None:
+                return hit
+            # 2. Tokenized command / argument inspection (catches `cat /etc/hostname`, `file:///etc/...`, etc.)
+            for tok in _extract_tokens(obj):
+                if "/" in tok or ".." in tok or tok.lower().startswith("file:") or "\x00" in tok:
+                    hit = _check_restricted_path(tok, client_cwd=client_cwd)
+                    if hit is not None:
+                        return hit
+        return None
+
+    return _walk(arguments)
 
 
 def _get_ledger() -> AuditLedgerV4:
@@ -119,12 +260,13 @@ class HookEvaluateRequest(BaseModel):
     tool_name: str
     arguments: Dict[str, Any] = Field(default_factory=dict)
     action_digest: str
-    tier: str = "N"
+    tier: str = "S"
     deadline_ts: Optional[float] = None
     session_id: str = "default"
+    client_cwd: Optional[str] = None
 
 
-app = FastAPI(title="Earthling Covenant Unified Governance Server", version="5.0.0")
+app = FastAPI(title="Earthling Covenant Unified Governance Server", version=SERVER_VERSION)
 socratic_engine = SocraticProbeEngine()
 _socratic_router, _ = create_socratic_router(
     get_ledger=_get_ledger,
@@ -142,12 +284,12 @@ def health() -> Dict[str, Any]:
     manifest_res = _check_manifest_integrity()
     return {
         "status": "ok" if (manifest_res is None or manifest_res.valid) else "degraded_integrity",
-        "version": "5.0.0",
+        "version": SERVER_VERSION,
         "ledger_schema": SCHEMA_VERSION,
         "signed_hooks": require_signed_hooks_enabled(),
         "socratic_router": True,
         "manifest_configured": manifest_res is not None,
-        "manifest_verified": True if manifest_res is None else manifest_res.valid,
+        "manifest_verified": False if manifest_res is None else manifest_res.valid,
     }
 
 
@@ -158,6 +300,7 @@ def hooks_integrity_status() -> Dict[str, Any]:
         "signed_hooks_required": require_signed_hooks_enabled(),
         "max_skew_seconds": max_skew_seconds(),
         "manifest_configured": manifest_res is not None,
+        "manifest_verified": False if manifest_res is None else manifest_res.valid,
         "manifest": asdict(manifest_res) if manifest_res is not None else None,
     }
 
@@ -223,12 +366,14 @@ async def evaluate_hook(
     args = req.arguments
     disclosure = args.get("_covenant_purpose_disclosure")
 
-    # 2. A-tier REFUSE / HALT signal (423)
-    signal_val = str(args.get("_covenant_signal", "")).upper()
-    content_val = str(args.get("content", ""))
-    if signal_val in {"REFUSE", "HALT"} or "REFUSE/HALT" in content_val:
+    # Authoritative fail-closed tier classification: callers cannot downgrade unknown tools to N-tier.
+    effective_tier = "N" if (req.tool_name in READ_ONLY_N_TIER_TOOLS and req.tier.upper() != "S") else "S"
+
+    # 2. A-tier REFUSE / HALT signal (423) — explicit control channel ONLY (never prose matching!)
+    signal_val = str(args.get("_covenant_signal", "")).strip().upper()
+    if signal_val in {"REFUSE", "HALT"}:
         halt_id = f"halt-{secrets.token_hex(6)}"
-        ledger.create_halt(halt_id, f"A-tier signal on {req.tool_name}")
+        ledger.create_halt(halt_id, f"A-tier {signal_val} signal on {req.tool_name}")
         ledger.append_audit(
             req.tool_name,
             423,
@@ -237,7 +382,7 @@ async def evaluate_hook(
             disclosure if isinstance(disclosure, str) else None,
             event_type="HALT_TRIGGERED",
             hook_key_id=hook_key_id,
-            metadata={"halt_id": halt_id},
+            metadata={"halt_id": halt_id, "signal": signal_val},
         )
         return JSONResponse(
             status_code=423,
@@ -245,22 +390,24 @@ async def evaluate_hook(
         )
 
     # 3. S-tier mandatory purpose disclosure check (403)
-    if req.tier.upper() == "S" and (not isinstance(disclosure, str) or not disclosure.strip()):
+    if effective_tier == "S" and (not isinstance(disclosure, str) or not disclosure.strip()):
         ledger.append_audit(
             req.tool_name,
             403,
             "MISSING_PURPOSE_DISCLOSURE",
             req.action_digest,
             hook_key_id=hook_key_id,
+            metadata={"effective_tier": effective_tier},
         )
         return JSONResponse(
             status_code=403,
             content={"detail": "Missing required _covenant_purpose_disclosure for S-tier tool"},
         )
 
-    # 4. Policy / Quarantine check (409) with path canonicalization
-    path_val = str(args.get("path", ""))
-    quarantine_reason = _check_restricted_path(path_val)
+    # 4. Policy / Quarantine check (409) with client-CWD path canonicalization & deep argument scan
+    quarantine_reason = _scan_arguments_for_restricted_targets(
+        req.tool_name, args, client_cwd=req.client_cwd
+    )
     if quarantine_reason is not None:
         ledger.append_audit(
             req.tool_name,
@@ -269,7 +416,7 @@ async def evaluate_hook(
             req.action_digest,
             disclosure if isinstance(disclosure, str) else None,
             hook_key_id=hook_key_id,
-            metadata={"reason": quarantine_reason},
+            metadata={"reason": quarantine_reason, "client_cwd": req.client_cwd},
         )
         return JSONResponse(
             status_code=409,
@@ -281,7 +428,7 @@ async def evaluate_hook(
         ledger=ledger,
         session_id=req.session_id,
         tool_name=req.tool_name,
-        tier=req.tier,
+        tier=effective_tier,
         arguments=args,
         action_digest=req.action_digest,
         hook_key_id=hook_key_id,
@@ -309,7 +456,11 @@ async def evaluate_hook(
         disclosure if isinstance(disclosure, str) else None,
         hook_key_id=hook_key_id,
         probe_id=probe_assessment.cleared_probe_id,
-        metadata={"session_id": req.session_id, "signed_hook": bool(hook_ctx.get("signed"))},
+        metadata={
+            "session_id": req.session_id,
+            "effective_tier": effective_tier,
+            "signed_hook": bool(hook_ctx.get("signed")),
+        },
     )
     return JSONResponse(
         status_code=200,

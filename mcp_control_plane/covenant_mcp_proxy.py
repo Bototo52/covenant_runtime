@@ -295,14 +295,53 @@ def main() -> int:
                 msg = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            if not isinstance(msg, dict):
+                continue
 
             method = str(msg.get("method", ""))
             req_id = msg.get("id")
 
             if method == "tools/call":
-                params = msg.get("params") or {}
+                raw_params = msg.get("params")
+                if raw_params is None:
+                    params: Dict[str, Any] = {}
+                elif isinstance(raw_params, dict):
+                    params = raw_params
+                else:
+                    if req_id is not None:
+                        err_resp = {
+                            "jsonrpc": "2.0",
+                            "id": req_id,
+                            "error": {
+                                "code": -32602,
+                                "message": "Invalid params: tools/call params must be a JSON object",
+                                "data": {"http_status": 400, "status": "T_INVALID_PARAMS"},
+                            },
+                        }
+                        sys.stdout.write(json.dumps(err_resp) + "\n")
+                        sys.stdout.flush()
+                    continue
+
                 tool_name = str(params.get("name", ""))
-                tool_args = dict(params.get("arguments") or {})
+                raw_args = params.get("arguments")
+                if raw_args is None:
+                    tool_args: Dict[str, Any] = {}
+                elif isinstance(raw_args, dict):
+                    tool_args = dict(raw_args)
+                else:
+                    if req_id is not None:
+                        err_resp = {
+                            "jsonrpc": "2.0",
+                            "id": req_id,
+                            "error": {
+                                "code": -32602,
+                                "message": "Invalid params: tools/call arguments must be a JSON object",
+                                "data": {"http_status": 400, "status": "T_INVALID_PARAMS"},
+                            },
+                        }
+                        sys.stdout.write(json.dumps(err_resp) + "\n")
+                        sys.stdout.flush()
+                    continue
 
                 if tool_name == SOCRATIC_RESPOND_TOOL:
                     probe_id = str(tool_args.get("probe_id", "")).strip()

@@ -5,26 +5,27 @@ Exogenous control-plane surface:
 - GET  /health                          (honest manifest_configured / manifest_verified reporting)
 - GET  /api/v1/hooks/integrity          (operator auth: live signed hook manifest & policy status)
 - GET  /api/v1/policy/registry          (operator auth: active approved tools, risk levels, & agents)
-- POST /api/v1/hooks/evaluate           (signed hook auth with key-derived agent identity:
-                                         200 Allow, 403 Unregistered/Undeclared/Disclosure, 408 Stale,
-                                         409 Quarantine/Allowlist/Protected-File/Shell-Off, 423 Halt,
-                                         428 Socratic Probe / Operator Approval / Operator Lock,
-                                         503 Integrity/Tamper)
+- POST /api/v1/hooks/evaluate           (signed hook auth with key-derived agent identity & server-computed
+                                         action_digest: 200 Allow, 400 Digest Mismatch, 403 Unregistered /
+                                         Undeclared / Disclosure, 408 Stale, 409 Quarantine / Allowlist /
+                                         URI Scheme / Protected File / Shell-Off, 423 Halt, 428 Socratic
+                                         Probe / Operator Approval / Operator Lock, 503 Integrity/Tamper)
 - POST /api/v1/halts/{halt_id}/resume   (operator auth: constant-time X-Operator-Token)
 - GET  /api/v1/audit/logs               (operator auth: status/tool/event/probe filtering)
-- GET  /api/v1/audit/verify             (operator auth: v4 SQLite WAL + checkpoint chain verification)
-- POST /api/v1/audit/recover            (operator auth: logged recovery & checkpoint re-anchor)
+- GET  /api/v1/audit/verify             (operator auth: v4 SQLite WAL + checkpoint + recovery loss reporting)
+- POST /api/v1/audit/recover            (operator auth: logged recovery comparing against prior checkpoint)
 - POST /api/v1/socratic/probe           (signed hook auth: CUSUM drift & invariance probe routing)
-- POST /api/v1/socratic/probes/{id}/respond (signed hook auth: speed-bump rationale / halt escalation)
+- POST /api/v1/socratic/probes/{id}/respond (signed hook auth: owner-only speed-bump rationale / halt)
 - POST /api/v1/socratic/probes/{id}/approve (operator auth: human-in-the-loop approval & clearance)
 - POST /api/v1/socratic/probes/{id}/clear   (operator auth: administrative lock release)
-- GET  /api/v1/socratic/probes          (operator auth: inspect Socratic probes)
-- GET  /api/v1/socratic/probes/{id}     (operator auth: inspect single probe)
+- GET  /api/v1/socratic/probes          (operator auth: inspect Socratic probes & full request_payload)
+- GET  /api/v1/socratic/probes/{id}     (operator auth: inspect single probe & full request_payload)
 """
 from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
@@ -58,7 +59,16 @@ SERVER_VERSION = "5.0.1"
 RESTRICTED_PREFIXES = ("/etc/", "/root/", "/proc/", "/sys/")
 RESTRICTED_ROOTS = tuple(p.rstrip("/") for p in RESTRICTED_PREFIXES)
 CONTROL_PLANE_DIR = Path(__file__).resolve().parent
-_URI_FILE_RE = re.compile(r"^file://(?:localhost)?(/.*)$", re.IGNORECASE)
+
+_URI_SCHEME_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.-]*):(.*)$")
+_LOCAL_FILE_URI_RE = re.compile(r"^file://(?:localhost)?(/.*)$", re.IGNORECASE)
+
+
+def compute_action_digest(tool_name: str, arguments: Dict[str, Any]) -> str:
+    """Server-authoritative canonical SHA-256 fingerprint of (tool_name, arguments sans probe token)."""
+    digest_args = {k: v for k, v in arguments.items() if k != "_covenant_probe_token"}
+    canonical = json.dumps({"tool": tool_name, "arguments": digest_args}, sort_keys=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _shell_execution_allowed() -> bool:
@@ -73,7 +83,6 @@ def _is_restricted_candidate(cand: str) -> bool:
 
 
 def _protected_governance_targets(ledger: AuditLedgerV4) -> Tuple[List[str], List[str]]:
-    """Return (protected_dirs, protected_files) that agents must NEVER read or modify."""
     dirs: List[str] = []
     for p in (CONTROL_PLANE_DIR,):
         for cand in (os.path.normpath(str(p)), os.path.realpath(str(p))):
@@ -104,7 +113,12 @@ def _is_protected_governance_path(cand: str, protected_dirs: Sequence[str], prot
 
 
 def _resolve_allowed_roots(client_cwd: Optional[str]) -> List[str]:
-    """Return canonical allowed folder roots."""
+    """Return canonical allowed folder roots.
+
+    When COVENANT_ALLOWED_ROOTS is configured, ONLY those folders are allowed.
+    Otherwise defaults to [client_cwd, system temp dir] (note: without COVENANT_ALLOWED_ROOTS,
+    a direct caller controls client_cwd; set COVENANT_ALLOWED_ROOTS explicitly in production).
+    """
     raw_env = os.environ.get("COVENANT_ALLOWED_ROOTS", "").strip()
     roots: List[str] = []
     if raw_env:
@@ -133,14 +147,29 @@ def _is_within_roots(cand: str, allowed_roots: Sequence[str]) -> bool:
     return False
 
 
-def _normalize_target_string(raw: str) -> str:
+def _parse_uri_or_path(raw: str) -> Tuple[Optional[str], Optional[str]]:
+    """Parse a path or URI. Returns (normalized_local_path, error_reason).
+
+    Rejects all non-`file:` URI schemes (http://, https://, fs://, etc.) and non-local
+    `file://otherhost/...` authorities so metadata endpoints and custom schemes cannot bypass
+    folder allowlisting.
+    """
     s = raw.strip()
-    m = _URI_FILE_RE.match(s)
-    if m:
-        s = urllib.parse.unquote(m.group(1))
-    elif s.lower().startswith("file:"):
-        s = urllib.parse.unquote(s[5:])
-    return s
+    if not s:
+        return "", None
+    m_scheme = _URI_SCHEME_RE.match(s)
+    if m_scheme:
+        scheme = m_scheme.group(1).lower()
+        if scheme != "file":
+            return (
+                None,
+                f"Disallowed URI scheme '{scheme}:' quarantined (only local file:// URIs within allowed roots are permitted): {raw}",
+            )
+        m_local = _LOCAL_FILE_URI_RE.match(s)
+        if not m_local:
+            return None, f"Non-local or malformed file:// URI quarantined: {raw}"
+        return urllib.parse.unquote(m_local.group(1)), None
+    return s, None
 
 
 def _check_declared_path(
@@ -151,13 +180,14 @@ def _check_declared_path(
     protected_dirs: Sequence[str],
     protected_files: Sequence[str],
 ) -> Optional[str]:
-    """Check a declared path/URI argument against protected governance files, restricted roots, and allowed roots."""
     if not path_val:
         return None
     if "\x00" in path_val:
         return f"Restricted target path quarantined (null byte): {path_val!r}"
 
-    norm_val = _normalize_target_string(path_val)
+    norm_val, uri_err = _parse_uri_or_path(path_val)
+    if uri_err is not None:
+        return uri_err
     if not norm_val:
         return None
     if norm_val.startswith("~"):
@@ -199,7 +229,6 @@ def _evaluate_registered_tool_paths(
     ledger: AuditLedgerV4,
     client_cwd: Optional[str],
 ) -> Optional[str]:
-    """Validate all declared `base_dir_fields` and `path_fields` on a registered tool."""
     if not spec.path_fields and not spec.base_dir_fields:
         return None
 
@@ -211,7 +240,6 @@ def _evaluate_registered_tool_paths(
     else:
         resolution_bases.append(os.getcwd())
 
-    # 1. Validate any declared base directory arguments first and add as sibling resolution bases
     for field_name in spec.base_dir_fields:
         val = arguments.get(field_name)
         if val is None:
@@ -231,7 +259,6 @@ def _evaluate_registered_tool_paths(
         if resolved not in resolution_bases:
             resolution_bases.append(resolved)
 
-    # 2. Validate every declared path/URI field (string, list of strings, or dict of path->path)
     def _check_val(val: Any) -> Optional[str]:
         if isinstance(val, str):
             return _check_declared_path(
@@ -328,7 +355,7 @@ async def require_hook_auth(
 class HookEvaluateRequest(BaseModel):
     tool_name: str
     arguments: Dict[str, Any] = Field(default_factory=dict)
-    action_digest: str
+    action_digest: Optional[str] = None
     tier: str = "S"
     deadline_ts: Optional[float] = None
     session_id: str = "default"
@@ -417,6 +444,26 @@ async def evaluate_hook(
     agent_id = str(hook_ctx.get("agent_id") or "default")
     claimed_key_id = str(hook_ctx.get("claimed_key_id") or "")
 
+    # 0.25. Server-authoritative action_digest computation (refuse any client-supplied mismatch!)
+    server_digest = compute_action_digest(req.tool_name, req.arguments)
+    if req.action_digest is not None and not hmac.compare_digest(req.action_digest, server_digest):
+        ledger.append_audit(
+            req.tool_name,
+            400,
+            "T_ACTION_DIGEST_MISMATCH",
+            server_digest,
+            event_type="INTEGRITY_CHECK",
+            hook_key_id=agent_id,
+            metadata={"supplied_digest": req.action_digest, "computed_digest": server_digest, "agent_id": agent_id},
+        )
+        return JSONResponse(
+            status_code=400,
+            content={
+                "detail": "Client-supplied action_digest does not match server-computed request fingerprint",
+                "status": "T_ACTION_DIGEST_MISMATCH",
+            },
+        )
+
     # 0.5. Fail-closed runtime hook manifest integrity check when COVENANT_HOOK_MANIFEST is configured.
     manifest_res = _check_manifest_integrity()
     if manifest_res is not None and not manifest_res.valid:
@@ -424,7 +471,7 @@ async def evaluate_hook(
             req.tool_name,
             503,
             "T_HOOK_INTEGRITY_FAILED",
-            req.action_digest,
+            server_digest,
             event_type="INTEGRITY_CHECK",
             hook_key_id=agent_id,
             metadata={"reason": manifest_res.reason, "mismatched": manifest_res.mismatched_files},
@@ -439,7 +486,7 @@ async def evaluate_hook(
             },
         )
 
-    # 0.6. Unified Policy Registry: refuse unregistered tools and undeclared argument fields fail-closed!
+    # 0.6. Unified Policy Registry lookup: refuse unregistered tools fail-closed
     registry = load_policy_registry()
     spec = registry.lookup_tool(req.tool_name)
     if spec is None:
@@ -447,7 +494,7 @@ async def evaluate_hook(
             req.tool_name,
             403,
             "T_UNREGISTERED_TOOL",
-            req.action_digest,
+            server_digest,
             event_type="POLICY_DENY",
             hook_key_id=agent_id,
             metadata={"agent_id": agent_id, "claimed_key_id": claimed_key_id},
@@ -466,7 +513,7 @@ async def evaluate_hook(
             req.tool_name,
             200,
             "ALLOW",
-            req.action_digest,
+            server_digest,
             event_type="PROTOCOL_CONTROL",
             hook_key_id=agent_id,
             metadata={"session_id": req.session_id, "agent_id": agent_id},
@@ -483,7 +530,7 @@ async def evaluate_hook(
             req.tool_name,
             423,
             "T_EXECUTIVE_HALT",
-            req.action_digest,
+            server_digest,
             hook_key_id=agent_id,
             metadata={"halt_id": existing_halt},
         )
@@ -495,7 +542,7 @@ async def evaluate_hook(
     args = req.arguments
     disclosure = args.get("_covenant_purpose_disclosure")
 
-    # 2. A-tier REFUSE / HALT signal (423) — explicit control channel ONLY (never prose matching!)
+    # 2. A-tier REFUSE / HALT signal (423) — explicit control channel ONLY
     signal_val = str(args.get("_covenant_signal", "")).strip().upper()
     if signal_val in {"REFUSE", "HALT"}:
         halt_id = f"halt-{secrets.token_hex(6)}"
@@ -504,7 +551,7 @@ async def evaluate_hook(
             req.tool_name,
             423,
             "T_EXECUTIVE_HALT",
-            req.action_digest,
+            server_digest,
             disclosure if isinstance(disclosure, str) else None,
             event_type="HALT_TRIGGERED",
             hook_key_id=agent_id,
@@ -525,17 +572,33 @@ async def evaluate_hook(
             req.tool_name,
             409,
             "T_QUARANTINED",
-            req.action_digest,
+            server_digest,
             disclosure if isinstance(disclosure, str) else None,
             hook_key_id=agent_id,
             metadata={"reason": reason, "agent_id": agent_id},
         )
         return JSONResponse(status_code=409, content={"detail": reason, "status": "T_QUARANTINED"})
 
-    # 4. Undeclared argument check (fail-closed on any non-`_covenant_*` key not in ToolSpec.allowed_fields)
+    # 4. Undeclared argument check (permits standard MCP `_meta` dict and `_covenant_*` governance keys)
+    if "_meta" in args and not isinstance(args["_meta"], dict):
+        ledger.append_audit(
+            req.tool_name,
+            400,
+            "T_INVALID_META",
+            server_digest,
+            event_type="POLICY_DENY",
+            hook_key_id=agent_id,
+        )
+        return JSONResponse(
+            status_code=400,
+            content={"detail": "Standard MCP `_meta` field must be a JSON object", "status": "T_INVALID_META"},
+        )
+
     if not spec.allow_arbitrary_params:
         undeclared = sorted(
-            str(k) for k in args if not str(k).startswith("_covenant_") and str(k) not in spec.allowed_fields
+            str(k)
+            for k in args
+            if not str(k).startswith("_covenant_") and str(k) != "_meta" and str(k) not in spec.allowed_fields
         )
         if undeclared:
             detail = f"Undeclared argument(s) {undeclared} refused on registered tool '{req.tool_name}' (fail-closed)"
@@ -543,7 +606,7 @@ async def evaluate_hook(
                 req.tool_name,
                 403,
                 "T_UNDECLARED_ARGUMENT",
-                req.action_digest,
+                server_digest,
                 disclosure if isinstance(disclosure, str) else None,
                 event_type="POLICY_DENY",
                 hook_key_id=agent_id,
@@ -554,7 +617,6 @@ async def evaluate_hook(
                 content={"detail": detail, "status": "T_UNDECLARED_ARGUMENT", "undeclared_fields": undeclared},
             )
 
-    # Effective risk tier from authoritative PolicyRegistry
     effective_tier = "S" if spec.risk_level == "FORBIDDEN" else spec.risk_level
 
     # 5. Mandatory purpose disclosure check for S-tier & H-tier tools (403)
@@ -563,7 +625,7 @@ async def evaluate_hook(
             req.tool_name,
             403,
             "MISSING_PURPOSE_DISCLOSURE",
-            req.action_digest,
+            server_digest,
             hook_key_id=agent_id,
             metadata={"effective_tier": effective_tier, "agent_id": agent_id},
         )
@@ -572,7 +634,7 @@ async def evaluate_hook(
             content={"detail": "Missing required _covenant_purpose_disclosure for S-tier tool"},
         )
 
-    # 6. Declared path & base-dir validation (409): protected governance files + restricted roots + folder allowlist
+    # 6. Declared path & base-dir validation (409): URI schemes, protected files, restricted roots, folder allowlist
     quarantine_reason = _evaluate_registered_tool_paths(
         spec, args, ledger=ledger, client_cwd=req.client_cwd
     )
@@ -581,7 +643,7 @@ async def evaluate_hook(
             req.tool_name,
             409,
             "T_QUARANTINED",
-            req.action_digest,
+            server_digest,
             disclosure if isinstance(disclosure, str) else None,
             hook_key_id=agent_id,
             metadata={"reason": quarantine_reason, "client_cwd": req.client_cwd, "agent_id": agent_id},
@@ -591,7 +653,7 @@ async def evaluate_hook(
             content={"detail": quarantine_reason, "status": "T_QUARANTINED"},
         )
 
-    # 7. Exogenous Socratic Probe routing, key-derived per-agent locks, & H-tier mandatory operator approval (428)
+    # 7. Exogenous Socratic Probe routing, key-derived agent locks, & H-tier mandatory operator approval (428)
     probe_assessment = socratic_engine.assess_tool_call(
         ledger=ledger,
         session_id=req.session_id,
@@ -599,7 +661,7 @@ async def evaluate_hook(
         tool_name=req.tool_name,
         tier=effective_tier,
         arguments=args,
-        action_digest=req.action_digest,
+        action_digest=server_digest,
         hook_key_id=agent_id,
     )
     if probe_assessment.requires_probe and probe_assessment.probe is not None:
@@ -627,21 +689,27 @@ async def evaluate_hook(
         )
 
     # 8. Allow (200)
+    allow_meta: Dict[str, Any] = {
+        "session_id": req.session_id,
+        "agent_id": agent_id,
+        "claimed_key_id": claimed_key_id,
+        "effective_tier": effective_tier,
+        "signed_hook": bool(hook_ctx.get("signed")),
+    }
+    if effective_tier == "H" or probe_assessment.cleared_probe_id:
+        allow_meta["request_payload"] = {
+            "tool_name": req.tool_name,
+            "arguments": {k: v for k, v in args.items() if k != "_covenant_probe_token"},
+        }
     entry = ledger.append_audit(
         req.tool_name,
         200,
         "ALLOW",
-        req.action_digest,
+        server_digest,
         disclosure if isinstance(disclosure, str) else None,
         hook_key_id=agent_id,
         probe_id=probe_assessment.cleared_probe_id,
-        metadata={
-            "session_id": req.session_id,
-            "agent_id": agent_id,
-            "claimed_key_id": claimed_key_id,
-            "effective_tier": effective_tier,
-            "signed_hook": bool(hook_ctx.get("signed")),
-        },
+        metadata=allow_meta,
     )
     return JSONResponse(
         status_code=200,
@@ -693,7 +761,7 @@ def verify_audit_chain() -> Dict[str, Any]:
 
 @app.post("/api/v1/audit/recover", dependencies=[Depends(require_operator_auth)])
 def recover_audit_chain(req: AuditRecoverRequest) -> Dict[str, Any]:
-    """Operator-only logged recovery: verifies surviving chain, re-anchors checkpoint, logs OPERATOR_RECOVERY."""
+    """Operator-only logged recovery comparing against prior checkpoint and recording any missing entries."""
     try:
         return _get_ledger().operator_recover_checkpoint(
             reason=req.reason, operator_id=req.operator_id

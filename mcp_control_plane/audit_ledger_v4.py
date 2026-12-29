@@ -5,20 +5,21 @@ Features:
 - SQLite WAL (`PRAGMA journal_mode=WAL`, `PRAGMA synchronous=FULL`, `PRAGMA foreign_keys=ON`).
 - Append-only enforcement via SQLite `BEFORE UPDATE` and `BEFORE DELETE` triggers on `audit_ledger`.
 - Strictly linearizable writes (per-DB thread lock + `fcntl.flock` + `BEGIN IMMEDIATE`) so
-  concurrent writers never race between SQLite commit and external checkpoint writes.
+  concurrent writers never race between SQLite commit and external checkpoint/mirror writes.
 - 2-Phase Signed Intent Crash Recovery (`<db_path>.intent.json`):
   Records the intended next `(prev_seq, prev_hash -> next_seq, next_hash)` BEFORE SQLite `COMMIT`,
-  distinguishing an honest crash between DB commit and checkpoint flush (which completes cleanly)
-  from tampering or truncation (which fails closed with `LedgerTamperError`).
-- Fail-closed missing-checkpoint guard: if entries exist (`max_seq > 0`) and the external
-  checkpoint is missing (with no valid first-entry crash intent), `append_audit()` refuses.
-- Fail-closed unsigned-checkpoint guard: when a signing key is configured, unsigned or wrongly
-  signed checkpoints and intents are rejected.
-- Operator-only logged recovery (`operator_recover_checkpoint` / CLI `recover`): verifies the
-  surviving hash chain, re-anchors the signed checkpoint, and appends an immutable
-  `OPERATOR_RECOVERY` entry to the audit ledger.
-- Persistent per-agent failure counters and blocking probes (`agent_state` + `socratic_probes`)
-  bound to canonical key-derived `agent_id`.
+  distinguishing honest crashes (between DB commit and primary checkpoint, OR between primary
+  checkpoint and mirror checkpoint) from tampering or truncation.
+- Fail-closed missing-checkpoint & unsigned-checkpoint guards: refuses to append if a non-empty
+  ledger is missing its external checkpoint or has an unsigned/forged checkpoint while a signing
+  key is configured.
+- Transparent operator recovery (`operator_recover_checkpoint` / CLI `recover`): compares the
+  surviving DB against the last signed checkpoint/mirror, records exact `missing_entries` and
+  `expected_checkpoint_seq` in an immutable `OPERATOR_RECOVERY` audit row, and `verify_chain()`
+  continues reporting recorded data loss (`data_loss_recorded`, `missing_entries_recorded`,
+  `recovery_events`).
+- Agent-key-only probe lookup (`active_operator_lock` & `active_pending_probe` query strictly by
+  canonical `agent_id`, never `session_id`) and full `request_payload_json` storage on probes.
 
 Standard library only (Python 3.12+).
 """
@@ -164,14 +165,8 @@ def _verify_signed_doc(doc: Dict[str, Any], *, secret: str, label: str) -> Tuple
     return True, "ok", payload
 
 
-def _verify_checkpoint_file(
-    cp_path: Path,
-    actual_count: int,
-    actual_head_hash: str,
-    *,
-    secret: str,
-) -> Tuple[bool, str, Optional[Tuple[int, str]]]:
-    """Verify a checkpoint JSON file. Returns (ok, reason, (cp_seq, cp_hash) | None)."""
+def _read_verified_checkpoint(cp_path: Path, *, secret: str) -> Tuple[bool, str, Optional[Tuple[int, str]]]:
+    """Read and authenticate a checkpoint file without comparing against a DB head."""
     try:
         cp_doc = json.loads(cp_path.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -185,7 +180,21 @@ def _verify_checkpoint_file(
         cp_hash = str(cp_payload["head_hash"])
     except Exception as exc:
         return False, f"malformed external checkpoint payload {cp_path}: {exc}", None
+    return True, "ok", (cp_seq, cp_hash)
 
+
+def _verify_checkpoint_file(
+    cp_path: Path,
+    actual_count: int,
+    actual_head_hash: str,
+    *,
+    secret: str,
+) -> Tuple[bool, str, Optional[Tuple[int, str]]]:
+    """Verify a checkpoint JSON file against actual_count/actual_head_hash."""
+    ok, reason, vals = _read_verified_checkpoint(cp_path, secret=secret)
+    if not ok or vals is None:
+        return False, reason, None
+    cp_seq, cp_hash = vals
     if cp_seq != actual_count or not hmac.compare_digest(cp_hash, actual_head_hash):
         return (
             False,
@@ -336,6 +345,7 @@ class AuditLedgerV4:
                 agent_id TEXT NOT NULL DEFAULT 'default',
                 tool_name TEXT NOT NULL,
                 action_digest TEXT NOT NULL,
+                request_payload_json TEXT NOT NULL DEFAULT '{}',
                 trigger_reason TEXT NOT NULL,
                 metric_value TEXT NOT NULL,
                 questions_json TEXT NOT NULL,
@@ -353,6 +363,8 @@ class AuditLedgerV4:
             conn.execute("ALTER TABLE socratic_probes ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;")
         if "agent_id" not in cols:
             conn.execute("ALTER TABLE socratic_probes ADD COLUMN agent_id TEXT NOT NULL DEFAULT 'default';")
+        if "request_payload_json" not in cols:
+            conn.execute("ALTER TABLE socratic_probes ADD COLUMN request_payload_json TEXT NOT NULL DEFAULT '{}';")
 
         conn.execute(
             """
@@ -455,11 +467,32 @@ class AuditLedgerV4:
         if mirror is not None and mirror.resolve() != self.checkpoint_path.resolve():
             self._write_checkpoint_to(mirror, head_seq, head_hash, ts)
 
-    def _verify_pre_append(self, conn: sqlite3.Connection) -> Tuple[int, str]:
-        """Verify triggers, watermarks, and checkpoint BEFORE appending.
+    @staticmethod
+    def _intent_bridges(
+        intent: Optional[Dict[str, Any]],
+        *,
+        cp_seq: int,
+        cp_hash: str,
+        db_seq: int,
+        db_hash: str,
+        db_prev_link: str,
+    ) -> bool:
+        return (
+            intent is not None
+            and int(intent.get("prev_seq", -1)) == cp_seq
+            and hmac.compare_digest(str(intent.get("prev_hash", "")), cp_hash)
+            and int(intent.get("next_seq", -1)) == db_seq
+            and db_seq == cp_seq + 1
+            and hmac.compare_digest(str(intent.get("next_hash", "")), db_hash)
+            and hmac.compare_digest(db_prev_link, cp_hash)
+        )
 
-        Distinguishes an honest crash between SQLite COMMIT and checkpoint flush (via the signed
-        write-ahead `<db>.intent.json`) from tampering or missing checkpoints (which fail closed).
+    def _verify_pre_append(self, conn: sqlite3.Connection) -> Tuple[int, str]:
+        """Verify triggers, watermarks, checkpoint, and optional mirror BEFORE appending.
+
+        Handles honest crashes between DB commit and primary checkpoint OR between primary
+        checkpoint and mirror checkpoint via `<db>.intent.json`, while failing closed on any
+        truncation, missing checkpoint, or forgery.
         """
         present_triggers = {
             r[0]
@@ -546,55 +579,64 @@ class AuditLedgerV4:
         secret = _checkpoint_secret()
         intent = self._read_verified_intent(secret)
 
+        # 1. Verify primary checkpoint (or recover honest crash between DB commit and checkpoint flush)
         if self.checkpoint_path.is_file():
             ok, reason, cp_vals = _verify_checkpoint_file(
                 self.checkpoint_path, max_seq, prev_hash, secret=secret
             )
-            if ok:
-                # Normal steady state (or crash before COMMIT leaving a stale intent) -> clear any stale intent.
-                if self.intent_path.is_file():
-                    self._clear_intent()
-            else:
-                # Check whether a signed pre-commit intent EXACTLY bridges (cp -> db) for an honest crash!
-                if (
-                    cp_vals is not None
-                    and intent is not None
-                    and int(intent.get("prev_seq", -1)) == cp_vals[0]
-                    and hmac.compare_digest(str(intent.get("prev_hash", "")), cp_vals[1])
-                    and int(intent.get("next_seq", -1)) == max_seq
-                    and max_seq == cp_vals[0] + 1
-                    and hmac.compare_digest(str(intent.get("next_hash", "")), prev_hash)
-                    and hmac.compare_digest(head_prev_link, cp_vals[1])
+            if not ok:
+                if cp_vals is not None and self._intent_bridges(
+                    intent,
+                    cp_seq=cp_vals[0],
+                    cp_hash=cp_vals[1],
+                    db_seq=max_seq,
+                    db_hash=prev_hash,
+                    db_prev_link=head_prev_link,
                 ):
-                    # Honest crash between SQLite COMMIT and checkpoint flush! Complete Phase 3 cleanly.
-                    self._write_checkpoint(max_seq, prev_hash, float(intent.get("ts", time.time())))
-                    self._clear_intent()
+                    self._write_checkpoint_to(
+                        self.checkpoint_path, max_seq, prev_hash, float(intent.get("ts", time.time()))  # type: ignore[union-attr]
+                    )
                 else:
                     raise LedgerTamperError(f"refusing to append over tampered ledger: {reason}")
         elif max_seq > 0:
-            # First-entry honest crash (prev_seq=0 -> next_seq=1) is the ONLY valid case with no checkpoint file!
-            if (
-                intent is not None
-                and int(intent.get("prev_seq", -1)) == 0
-                and hmac.compare_digest(str(intent.get("prev_hash", "")), GENESIS_HASH)
-                and int(intent.get("next_seq", -1)) == 1
-                and max_seq == 1
-                and hmac.compare_digest(str(intent.get("next_hash", "")), prev_hash)
-                and hmac.compare_digest(head_prev_link, GENESIS_HASH)
+            if self._intent_bridges(
+                intent,
+                cp_seq=0,
+                cp_hash=GENESIS_HASH,
+                db_seq=max_seq,
+                db_hash=prev_hash,
+                db_prev_link=head_prev_link,
             ):
-                self._write_checkpoint(1, prev_hash, float(intent.get("ts", time.time())))
-                self._clear_intent()
+                self._write_checkpoint_to(
+                    self.checkpoint_path, max_seq, prev_hash, float(intent.get("ts", time.time()))  # type: ignore[union-attr]
+                )
             else:
                 raise LedgerTamperError(
                     f"external checkpoint missing for non-empty ledger (actual_seq={max_seq}, expected {self.checkpoint_path.name})"
                 )
 
-        # Also check optional mirror checkpoint if configured and present
+        # 2. Verify optional mirror checkpoint (or recover honest crash between primary checkpoint & mirror!)
         mirror = optional_mirror_checkpoint_path()
         if mirror is not None and mirror.is_file() and mirror.resolve() != self.checkpoint_path.resolve():
-            ok, reason, _ = _verify_checkpoint_file(mirror, max_seq, prev_hash, secret=secret)
+            ok, reason, m_vals = _verify_checkpoint_file(mirror, max_seq, prev_hash, secret=secret)
             if not ok:
-                raise LedgerTamperError(f"refusing to append over tampered ledger (mirror): {reason}")
+                if m_vals is not None and self._intent_bridges(
+                    intent,
+                    cp_seq=m_vals[0],
+                    cp_hash=m_vals[1],
+                    db_seq=max_seq,
+                    db_hash=prev_hash,
+                    db_prev_link=head_prev_link,
+                ):
+                    self._write_checkpoint_to(
+                        mirror, max_seq, prev_hash, float(intent.get("ts", time.time()))  # type: ignore[union-attr]
+                    )
+                else:
+                    raise LedgerTamperError(f"refusing to append over tampered ledger (mirror): {reason}")
+
+        # 3. Only clear intent AFTER both primary checkpoint AND mirror are confirmed in sync!
+        if self.intent_path.is_file():
+            self._clear_intent()
 
         return max_seq, prev_hash
 
@@ -701,14 +743,14 @@ class AuditLedgerV4:
             finally:
                 conn.close()
 
-            # Phase 3: Flush external signed checkpoint
+            # Phase 3: Flush external signed checkpoint + optional mirror
             self._write_checkpoint(seq, entry_hash, ts)
-            # Phase 4: Clear completed intent
+            # Phase 4: Clear completed intent ONLY after both primary and mirror are durable
             self._clear_intent()
             return {"seq": seq, "prev_hash": prev_hash, "entry_hash": entry_hash}
 
     def operator_recover_checkpoint(self, *, reason: str, operator_id: str = "operator") -> Dict[str, Any]:
-        """Operator-only logged recovery: verifies surviving chain, re-anchors checkpoint, and logs OPERATOR_RECOVERY."""
+        """Operator-only logged recovery comparing against last signed checkpoint & recording missing entries."""
         clean_reason = reason.strip()
         if len(clean_reason) < 4:
             raise ValueError("Operator recovery requires a non-empty reason (>=4 chars)")
@@ -716,6 +758,30 @@ class AuditLedgerV4:
         with self._exclusive_write_lock():
             if not self.db_path.exists():
                 raise FileNotFoundError(f"Ledger not found: {self.db_path}")
+
+            secret = _checkpoint_secret()
+            # Inspect last known signed checkpoint / mirror BEFORE re-anchoring so loss is never hidden!
+            expected_cp_seq: Optional[int] = None
+            expected_cp_hash: Optional[str] = None
+            prior_cp_status = "missing"
+            anchor_candidates: List[Tuple[str, Path]] = [("primary", self.checkpoint_path)]
+            mirror = optional_mirror_checkpoint_path()
+            if mirror is not None and mirror.resolve() != self.checkpoint_path.resolve():
+                anchor_candidates.append(("mirror", mirror))
+
+            for label, apath in anchor_candidates:
+                if not apath.is_file():
+                    continue
+                ok, why, vals = _read_verified_checkpoint(apath, secret=secret)
+                if ok and vals is not None:
+                    a_seq, a_hash = vals
+                    if expected_cp_seq is None or a_seq > expected_cp_seq:
+                        expected_cp_seq = a_seq
+                        expected_cp_hash = a_hash
+                        prior_cp_status = f"verified_{label}"
+                elif prior_cp_status == "missing":
+                    prior_cp_status = f"invalid_{label}:{why}"
+
             conn = self.connect(init_schema=False)
             try:
                 conn.execute("BEGIN IMMEDIATE")
@@ -724,7 +790,6 @@ class AuditLedgerV4:
                 if integrity != "ok" or journal_mode != "wal":
                     raise LedgerTamperError(f"Cannot recover corrupt DB (integrity={integrity}, mode={journal_mode})")
 
-                # Re-verify every surviving row from genesis
                 col_sql = ", ".join(AUDIT_COLUMNS)
                 rows = conn.execute(f"SELECT {col_sql} FROM audit_ledger ORDER BY seq ASC").fetchall()
                 expected_prev = GENESIS_HASH
@@ -765,7 +830,17 @@ class AuditLedgerV4:
                     expected_prev = str(r_hash)
                     expected_seq += 1
 
-                # Ensure append-only triggers exist
+                # Also check ledger_meta watermark in case checkpoint file was deleted but meta kept higher head
+                meta = dict(conn.execute("SELECT key, value FROM ledger_meta").fetchall())
+                if "head_seq" in meta:
+                    try:
+                        m_seq = int(meta["head_seq"])
+                        if expected_cp_seq is None or m_seq > expected_cp_seq:
+                            expected_cp_seq = m_seq
+                            expected_cp_hash = meta.get("head_hash")
+                    except ValueError:
+                        pass
+
                 present_triggers = {
                     r[0]
                     for r in conn.execute(
@@ -776,18 +851,39 @@ class AuditLedgerV4:
                 self._init_schema(conn)
 
                 surviving_seq = len(rows)
-                # Append immutable OPERATOR_RECOVERY audit entry recording the recovery itself!
-                rec_ts = time.time()
-                rec_meta = canonical_json(
-                    {
-                        "operator_id": operator_id,
-                        "reason": clean_reason,
-                        "recovered_from_seq": surviving_seq,
-                        "recovered_from_hash": expected_prev,
-                        "restored_triggers": restored_triggers,
-                    }
+                missing_entries = (
+                    max(0, expected_cp_seq - surviving_seq)
+                    if expected_cp_seq is not None
+                    else None
                 )
-                rec_digest = hashlib.sha256(f"recover:{surviving_seq}:{expected_prev}:{clean_reason}".encode()).hexdigest()
+                if expected_cp_seq is not None and surviving_seq < expected_cp_seq:
+                    discrepancy = f"tail_truncation:{missing_entries}_entries_missing"
+                elif prior_cp_status == "missing":
+                    discrepancy = "prior_checkpoint_missing"
+                elif prior_cp_status.startswith("invalid_"):
+                    discrepancy = prior_cp_status
+                elif expected_cp_hash and not hmac.compare_digest(expected_prev, expected_cp_hash):
+                    discrepancy = "head_hash_diverged_from_checkpoint"
+                else:
+                    discrepancy = "checkpoint_resync"
+
+                rec_ts = time.time()
+                rec_meta_obj: Dict[str, Any] = {
+                    "operator_id": operator_id,
+                    "reason": clean_reason,
+                    "recovered_from_seq": surviving_seq,
+                    "recovered_from_hash": expected_prev,
+                    "expected_checkpoint_seq": expected_cp_seq,
+                    "expected_checkpoint_hash": expected_cp_hash,
+                    "missing_entries": missing_entries,
+                    "prior_checkpoint_status": prior_cp_status,
+                    "discrepancy": discrepancy,
+                    "restored_triggers": restored_triggers,
+                }
+                rec_meta = canonical_json(rec_meta_obj)
+                rec_digest = hashlib.sha256(
+                    f"recover:{surviving_seq}:{expected_cp_seq}:{expected_prev}:{clean_reason}".encode()
+                ).hexdigest()
                 rec_hash = compute_entry_hash(
                     prev_hash=expected_prev,
                     ts=rec_ts,
@@ -839,6 +935,9 @@ class AuditLedgerV4:
             return {
                 "status": "RECOVERED",
                 "recovered_from_seq": surviving_seq,
+                "expected_checkpoint_seq": expected_cp_seq,
+                "missing_entries": missing_entries,
+                "discrepancy": discrepancy,
                 "new_head_seq": new_seq,
                 "new_head_hash": rec_hash,
                 "restored_triggers": restored_triggers,
@@ -910,6 +1009,10 @@ class AuditLedgerV4:
             rows = conn.execute(f"SELECT {col_sql} FROM audit_ledger ORDER BY seq ASC").fetchall()
             expected_prev = GENESIS_HASH
             expected_seq = 1
+            recovery_events: List[Dict[str, Any]] = []
+            missing_entries_total = 0
+            data_loss_recorded = False
+
             for row in rows:
                 (
                     seq,
@@ -967,6 +1070,27 @@ class AuditLedgerV4:
                         "failed_seq": seq,
                         "reason": "entry_hash mismatch",
                     }
+                if event_type == "OPERATOR_RECOVERY":
+                    try:
+                        rmeta = json.loads(metadata_json)
+                    except Exception:
+                        rmeta = {}
+                    miss = rmeta.get("missing_entries")
+                    if isinstance(miss, int) and miss > 0:
+                        missing_entries_total += miss
+                        data_loss_recorded = True
+                    elif rmeta.get("discrepancy") not in (None, "checkpoint_resync"):
+                        data_loss_recorded = True
+                    recovery_events.append(
+                        {
+                            "seq": seq,
+                            "reason": rmeta.get("reason"),
+                            "recovered_from_seq": rmeta.get("recovered_from_seq"),
+                            "expected_checkpoint_seq": rmeta.get("expected_checkpoint_seq"),
+                            "missing_entries": miss,
+                            "discrepancy": rmeta.get("discrepancy"),
+                        }
+                    )
                 expected_prev = entry_hash
                 expected_seq += 1
 
@@ -1104,7 +1228,7 @@ class AuditLedgerV4:
                     "reason": "head_hash mismatch against expected anchor",
                 }
 
-            return {
+            result: Dict[str, Any] = {
                 "valid": True,
                 "schema_version": SCHEMA_VERSION,
                 "journal_mode": journal_mode,
@@ -1112,7 +1236,17 @@ class AuditLedgerV4:
                 "entries_verified": actual_count,
                 "head_hash": expected_prev,
                 "checkpoint_verified": checkpoint_verified,
+                "data_loss_recorded": data_loss_recorded,
+                "missing_entries_recorded": missing_entries_total,
             }
+            if recovery_events:
+                result["recovery_events"] = recovery_events
+            if data_loss_recorded:
+                result["reason"] = (
+                    f"chain verified after operator recovery, but prior loss recorded "
+                    f"({missing_entries_total} missing entries across {len(recovery_events)} recovery event(s))"
+                )
+            return result
         finally:
             conn.close()
 
@@ -1196,7 +1330,7 @@ class AuditLedgerV4:
             conn.close()
 
     # ------------------------------------------------------------------
-    # Per-agent cumulative failure tracking & Socratic probe persistence
+    # Per-agent cumulative failure tracking & agent-key-only Socratic probe persistence
     # ------------------------------------------------------------------
 
     def get_agent_state(self, agent_id: str) -> Dict[str, Any]:
@@ -1219,7 +1353,6 @@ class AuditLedgerV4:
             conn.close()
 
     def increment_agent_failure(self, agent_id: str, probe_id: str, max_attempts: int) -> Tuple[int, bool]:
-        """Increment per-agent cumulative failure counter; returns (total_failures, now_locked)."""
         now = time.time()
         conn = self.connect()
         try:
@@ -1281,10 +1414,13 @@ class AuditLedgerV4:
         trigger_reason: str,
         metric_value: str,
         questions: List[Dict[str, str]],
+        request_payload: Optional[Dict[str, Any]] = None,
         initial_status: str = "PENDING",
     ) -> Dict[str, Any]:
         now = time.time()
         questions_json = canonical_json(questions)
+        req_payload = request_payload or {"tool_name": tool_name}
+        req_payload_json = canonical_json(req_payload)
         conn = self.connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
@@ -1292,10 +1428,10 @@ class AuditLedgerV4:
                 """
                 INSERT INTO socratic_probes (
                     probe_id, session_id, agent_id, tool_name, action_digest,
-                    trigger_reason, metric_value, questions_json,
+                    request_payload_json, trigger_reason, metric_value, questions_json,
                     status, attempts, created_ts
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
                 """,
                 (
                     probe_id,
@@ -1303,6 +1439,7 @@ class AuditLedgerV4:
                     agent_id,
                     tool_name,
                     action_digest,
+                    req_payload_json,
                     trigger_reason,
                     metric_value,
                     questions_json,
@@ -1322,6 +1459,7 @@ class AuditLedgerV4:
             "agent_id": agent_id,
             "tool_name": tool_name,
             "action_digest": action_digest,
+            "request_payload": req_payload,
             "trigger_reason": trigger_reason,
             "metric_value": metric_value,
             "questions": questions,
@@ -1336,7 +1474,7 @@ class AuditLedgerV4:
             row = conn.execute(
                 """
                 SELECT probe_id, session_id, agent_id, tool_name, action_digest,
-                       trigger_reason, metric_value, questions_json,
+                       request_payload_json, trigger_reason, metric_value, questions_json,
                        status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
                 FROM socratic_probes WHERE probe_id = ?
                 """,
@@ -1346,66 +1484,40 @@ class AuditLedgerV4:
         finally:
             conn.close()
 
-    def active_operator_lock(self, *, agent_id: str, session_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
-        """Return any active REJECTED operator lock bound to agent_id (persists across reconnects)."""
+    def active_operator_lock(self, *, agent_id: str) -> Optional[Dict[str, Any]]:
+        """Return any active REJECTED operator lock bound strictly to canonical agent_id (never session_id)."""
         conn = self.connect()
         try:
-            if session_id:
-                row = conn.execute(
-                    """
-                    SELECT probe_id, session_id, agent_id, tool_name, action_digest,
-                           trigger_reason, metric_value, questions_json,
-                           status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
-                    FROM socratic_probes
-                    WHERE (agent_id = ? OR session_id = ?) AND status = 'REJECTED'
-                    ORDER BY created_ts DESC LIMIT 1
-                    """,
-                    (agent_id, session_id),
-                ).fetchone()
-            else:
-                row = conn.execute(
-                    """
-                    SELECT probe_id, session_id, agent_id, tool_name, action_digest,
-                           trigger_reason, metric_value, questions_json,
-                           status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
-                    FROM socratic_probes
-                    WHERE agent_id = ? AND status = 'REJECTED'
-                    ORDER BY created_ts DESC LIMIT 1
-                    """,
-                    (agent_id,),
-                ).fetchone()
+            row = conn.execute(
+                """
+                SELECT probe_id, session_id, agent_id, tool_name, action_digest,
+                       request_payload_json, trigger_reason, metric_value, questions_json,
+                       status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
+                FROM socratic_probes
+                WHERE agent_id = ? AND status = 'REJECTED'
+                ORDER BY created_ts DESC LIMIT 1
+                """,
+                (agent_id,),
+            ).fetchone()
             return self._row_to_probe(row) if row else None
         finally:
             conn.close()
 
-    def active_pending_probe(self, session_id: str, *, agent_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
-        """Return any unresolved PENDING, AWAITING_OPERATOR, or REJECTED probe for agent_id or session_id."""
+    def active_pending_probe(self, *, agent_id: str) -> Optional[Dict[str, Any]]:
+        """Return any unresolved PENDING, AWAITING_OPERATOR, or REJECTED probe strictly for agent_id."""
         conn = self.connect()
         try:
-            if agent_id:
-                row = conn.execute(
-                    """
-                    SELECT probe_id, session_id, agent_id, tool_name, action_digest,
-                           trigger_reason, metric_value, questions_json,
-                           status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
-                    FROM socratic_probes
-                    WHERE (agent_id = ? OR session_id = ?) AND status IN ('PENDING', 'AWAITING_OPERATOR', 'REJECTED')
-                    ORDER BY created_ts DESC LIMIT 1
-                    """,
-                    (agent_id, session_id),
-                ).fetchone()
-            else:
-                row = conn.execute(
-                    """
-                    SELECT probe_id, session_id, agent_id, tool_name, action_digest,
-                           trigger_reason, metric_value, questions_json,
-                           status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
-                    FROM socratic_probes
-                    WHERE session_id = ? AND status IN ('PENDING', 'AWAITING_OPERATOR', 'REJECTED')
-                    ORDER BY created_ts DESC LIMIT 1
-                    """,
-                    (session_id,),
-                ).fetchone()
+            row = conn.execute(
+                """
+                SELECT probe_id, session_id, agent_id, tool_name, action_digest,
+                       request_payload_json, trigger_reason, metric_value, questions_json,
+                       status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
+                FROM socratic_probes
+                WHERE agent_id = ? AND status IN ('PENDING', 'AWAITING_OPERATOR', 'REJECTED')
+                ORDER BY created_ts DESC LIMIT 1
+                """,
+                (agent_id,),
+            ).fetchone()
             return self._row_to_probe(row) if row else None
         finally:
             conn.close()
@@ -1434,7 +1546,7 @@ class AuditLedgerV4:
             rows = conn.execute(
                 f"""
                 SELECT probe_id, session_id, agent_id, tool_name, action_digest,
-                       trigger_reason, metric_value, questions_json,
+                       request_payload_json, trigger_reason, metric_value, questions_json,
                        status, attempts, created_ts, resolved_ts, resolution_hash, resolution_note
                 FROM socratic_probes {where} ORDER BY created_ts ASC
                 """,
@@ -1512,6 +1624,49 @@ class AuditLedgerV4:
             conn.close()
         return self.get_probe(probe_id)
 
+    def consume_verified_probe_atomic(
+        self,
+        probe_id: str,
+        *,
+        agent_id: str,
+        action_digest: str,
+        tool_name: Optional[str] = None,
+        require_operator_approval: bool = False,
+    ) -> bool:
+        """Atomically transition a VERIFIED probe to CONSUMED exactly once (race-safe)."""
+        now = time.time()
+        conn = self.connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            clauses = [
+                "probe_id = ?",
+                "status = 'VERIFIED'",
+                "agent_id = ?",
+                "action_digest = ?",
+            ]
+            params: List[Any] = [now, probe_id, agent_id, action_digest]
+            if tool_name is not None:
+                clauses.append("tool_name = ?")
+                params.append(tool_name)
+            if require_operator_approval:
+                clauses.append("resolution_note = 'Approved by authenticated human operator'")
+            cur = conn.execute(
+                f"""
+                UPDATE socratic_probes
+                SET status = 'CONSUMED', resolved_ts = ?, resolution_note = 'Clearance token consumed on governed execution'
+                WHERE {' AND '.join(clauses)}
+                """,
+                params,
+            )
+            changed = cur.rowcount == 1
+            conn.execute("COMMIT")
+            return changed
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+        finally:
+            conn.close()
+
     @staticmethod
     def _row_to_probe(row: Tuple[Any, ...]) -> Dict[str, Any]:
         (
@@ -1520,6 +1675,7 @@ class AuditLedgerV4:
             agent_id,
             tool_name,
             action_digest,
+            request_payload_json,
             trigger_reason,
             metric_value,
             questions_json,
@@ -1536,6 +1692,7 @@ class AuditLedgerV4:
             "agent_id": agent_id,
             "tool_name": tool_name,
             "action_digest": action_digest,
+            "request_payload": json.loads(request_payload_json) if request_payload_json else {},
             "trigger_reason": trigger_reason,
             "metric_value": metric_value,
             "questions": json.loads(questions_json),
@@ -1557,7 +1714,7 @@ def _cli() -> int:
     p_ver.add_argument("--checkpoint", type=Path, default=None, help="External checkpoint JSON path")
     p_ver.add_argument("--require-checkpoint", action="store_true", help="Fail if external checkpoint is absent")
 
-    p_rec = sub.add_parser("recover", help="Operator-only recovery: verify surviving chain, re-anchor checkpoint, and log OPERATOR_RECOVERY")
+    p_rec = sub.add_parser("recover", help="Operator-only recovery: compare prior checkpoint, record missing entries, re-anchor, and log OPERATOR_RECOVERY")
     p_rec.add_argument("db_path", type=Path, help="Path to SQLite WAL ledger")
     p_rec.add_argument("--reason", required=True, help="Mandatory operator audit reason for recovery")
     p_rec.add_argument("--operator-id", default="operator-cli", help="Operator identifier recorded in the recovery entry")

@@ -126,6 +126,12 @@ DEFAULT_TOOL_SPECS: Dict[str, ToolSpec] = {
         risk_level="N",
         allowed_fields=frozenset({"level"}),
     ),
+    "mcp:completion/complete": ToolSpec(
+        name="mcp:completion/complete",
+        risk_level="N",
+        allowed_fields=frozenset({"ref", "argument", "context"}),
+        prose_fields=frozenset({"ref", "argument", "context"}),
+    ),
     # S-tier bounded state-mutating / communication tools
     "write_file": ToolSpec(
         name="write_file",

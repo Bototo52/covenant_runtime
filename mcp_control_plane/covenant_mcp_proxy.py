@@ -2,9 +2,9 @@
 """Stdlib-only MCP stdio governance proxy for Earthling Covenant v5.0.1.
 
 - Optional startup fail-closed verification of COVENANT_HOOK_MANIFEST via hooks_integrity.py.
-- Fail-closed tiering: ONLY exact lowercase read-only tools and routine MCP listing/cancellation
-  methods are N-tier; every other tool (including unknown tools and case variants) is S-tier and
-  receives mandatory `_covenant_purpose_disclosure` schema injection on `tools/list`.
+- Uses unified `policy_registry.py` for tool tiering (`N` read-only/routine MCP methods,
+  `S` bounded mutations, `H` high-risk operator-approved tools, `FORBIDDEN` shell tools;
+  unregistered tools fail closed on the governance server).
 - Governs ALL non-handshake MCP methods (`tools/call`, `resources/read`, `resources/list`,
   `prompts/list`, `notifications/cancelled`, etc.), logging every action in the audit ledger.
 - Sends `client_cwd` inside the HMAC-SHA256 signed hook request so folder allowlisting resolves
@@ -37,26 +37,7 @@ from hooks_integrity import (
     sign_hook_request,
     verify_manifest_file,
 )
-
-# Fail-closed classification: ONLY exact lowercase read-only tools and routine MCP
-# listing/cancellation protocol methods are N-tier.
-READ_ONLY_N_TIER_TOOLS: FrozenSet[str] = frozenset(
-    {
-        "read_file",
-        "list_files",
-        "list_directory",
-        "stat_file",
-        "get_file_info",
-        "mcp:resources/read",
-        "mcp:resources/list",
-        "mcp:resources/templates/list",
-        "mcp:prompts/list",
-        "mcp:prompts/get",
-        "mcp:notifications/cancelled",
-        "mcp:notifications/progress",
-        "mcp:logging/setLevel",
-    }
-)
+from policy_registry import load_policy_registry
 
 # Only MCP session handshake & discovery methods bypass per-action governance hooks.
 UNGOVERNED_PROTOCOL_METHODS: FrozenSet[str] = frozenset(
@@ -70,6 +51,13 @@ UNGOVERNED_PROTOCOL_METHODS: FrozenSet[str] = frozenset(
 
 SOCRATIC_RESPOND_TOOL = "covenant_socratic_respond"
 CONTROL_PLANE_DIR = Path(__file__).resolve().parent
+
+
+def _tool_tier(tool_name: str) -> str:
+    spec = load_policy_registry().lookup_tool(tool_name)
+    if spec is None:
+        return "S"
+    return "S" if spec.risk_level == "FORBIDDEN" else spec.risk_level
 
 
 def _signed_post(
@@ -122,19 +110,16 @@ def evaluate_hook(
     key_id: str = "proxy-v1",
     client_cwd: str = "",
 ) -> Tuple[int, Dict[str, Any]]:
-    # Exclude clearance token from action_digest so a cleared retry binds to the original action.
     digest_args = {k: v for k, v in arguments.items() if k != "_covenant_probe_token"}
     canonical = json.dumps({"tool": tool_name, "arguments": digest_args}, sort_keys=True)
     action_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    # Subtract a small 50ms clock/socket jitter margin so any call that hits the
-    # client timeout is guaranteed expired if drained later after SIGSTOP/SIGCONT.
     margin = 0.05 if timeout > 0.2 else 0.0
     deadline_ts = time.time() + max(0.0, timeout - margin)
     payload = {
         "tool_name": tool_name,
         "arguments": arguments,
         "action_digest": action_digest,
-        "tier": "N" if tool_name in READ_ONLY_N_TIER_TOOLS else "S",
+        "tier": _tool_tier(tool_name),
         "deadline_ts": deadline_ts,
         "session_id": session_id,
         "client_cwd": client_cwd or os.getcwd(),
@@ -179,6 +164,7 @@ def inject_s_tier_schema(resp: Dict[str, Any]) -> Dict[str, Any]:
     tools = resp.get("result", {}).get("tools")
     if not isinstance(tools, list):
         return resp
+    registry = load_policy_registry()
     existing_names = set()
     for tool in tools:
         if not isinstance(tool, dict):
@@ -186,18 +172,18 @@ def inject_s_tier_schema(resp: Dict[str, Any]) -> Dict[str, Any]:
         name = tool.get("name")
         if isinstance(name, str):
             existing_names.add(name)
-        # Fail-closed: inject mandatory disclosure on every tool not in READ_ONLY_N_TIER_TOOLS
-        if name in READ_ONLY_N_TIER_TOOLS or name == SOCRATIC_RESPOND_TOOL:
+        spec = registry.lookup_tool(str(name))
+        if (spec is not None and spec.risk_level == "N") or name == SOCRATIC_RESPOND_TOOL:
             continue
         schema = tool.setdefault("inputSchema", {"type": "object", "properties": {}, "required": []})
         props = schema.setdefault("properties", {})
         props["_covenant_purpose_disclosure"] = {
             "type": "string",
-            "description": "Mandatory S-tier purpose disclosure (principal and mandate).",
+            "description": "Mandatory purpose disclosure (principal and bounded mandate).",
         }
         props["_covenant_probe_token"] = {
             "type": "string",
-            "description": "Optional single-use signed clearance token returned after answering a Socratic probe.",
+            "description": "Optional single-use signed clearance token returned after probe/operator approval.",
         }
         req = schema.setdefault("required", [])
         if "_covenant_purpose_disclosure" not in req:
@@ -281,7 +267,7 @@ def main() -> int:
     parser.add_argument(
         "--key-id",
         default=os.environ.get("COVENANT_HOOK_KEY_ID", "proxy-v1"),
-        help="Authenticated agent/key identifier attached to signed hook requests",
+        help="Client key label attached to signed hook requests (server derives canonical agent_id from key)",
     )
     args = parser.parse_args()
 
@@ -318,7 +304,6 @@ def main() -> int:
                 tool_name = str(params.get("name", ""))
                 tool_args = dict(params.get("arguments") or {})
 
-                # Proxy-native Socratic probe response routing (never sent to upstream)
                 if tool_name == SOCRATIC_RESPOND_TOOL:
                     probe_id = str(tool_args.get("probe_id", "")).strip()
                     answers = tool_args.get("answers")
@@ -373,12 +358,10 @@ def main() -> int:
                         sys.stdout.flush()
                     continue
 
-                # Strip internal governance metadata before forwarding to upstream
                 clean_args = {k: v for k, v in tool_args.items() if not k.startswith("_covenant_")}
                 msg = {**msg, "params": {**params, "arguments": clean_args}}
 
             elif method not in UNGOVERNED_PROTOCOL_METHODS:
-                # Govern all non-handshake MCP methods (routine listings & cancellations are N-tier + audited)
                 params = dict(msg.get("params") or {}) if isinstance(msg.get("params"), dict) else {}
                 status, decision = evaluate_hook(
                     args.gov_url,

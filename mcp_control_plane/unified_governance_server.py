@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Unified Governance Server v5.0.1 (FastAPI + AuditLedgerV4 WAL + Signed Hooks + Socratic Router).
+"""Unified Governance Server v5.0.1 (Policy Registry + AuditLedgerV4 WAL + Signed Hooks + Socratic Router).
 
 Exogenous control-plane surface:
-- GET  /health                         (honest manifest_configured / manifest_verified reporting)
-- GET  /api/v1/hooks/integrity         (operator auth: live signed hook manifest & policy status)
-- POST /api/v1/hooks/evaluate          (signed hook auth: 200 Allow, 403 Disclosure, 408 Stale,
-                                        409 Quarantine/Allowlist/Shell-Off, 423 Halt,
-                                        428 Socratic Probe / Operator Lock, 503 Integrity/Tamper)
-- POST /api/v1/halts/{halt_id}/resume  (operator auth: constant-time X-Operator-Token)
-- GET  /api/v1/audit/logs              (operator auth: status/tool/event/probe filtering)
-- GET  /api/v1/audit/verify            (operator auth: v4 SQLite WAL + checkpoint chain verification)
-- POST /api/v1/socratic/probe          (signed hook auth: CUSUM drift & invariance probe routing)
+- GET  /health                          (honest manifest_configured / manifest_verified reporting)
+- GET  /api/v1/hooks/integrity          (operator auth: live signed hook manifest & policy status)
+- GET  /api/v1/policy/registry          (operator auth: active approved tools, risk levels, & agents)
+- POST /api/v1/hooks/evaluate           (signed hook auth with key-derived agent identity:
+                                         200 Allow, 403 Unregistered/Undeclared/Disclosure, 408 Stale,
+                                         409 Quarantine/Allowlist/Protected-File/Shell-Off, 423 Halt,
+                                         428 Socratic Probe / Operator Approval / Operator Lock,
+                                         503 Integrity/Tamper)
+- POST /api/v1/halts/{halt_id}/resume   (operator auth: constant-time X-Operator-Token)
+- GET  /api/v1/audit/logs               (operator auth: status/tool/event/probe filtering)
+- GET  /api/v1/audit/verify             (operator auth: v4 SQLite WAL + checkpoint chain verification)
+- POST /api/v1/audit/recover            (operator auth: logged recovery & checkpoint re-anchor)
+- POST /api/v1/socratic/probe           (signed hook auth: CUSUM drift & invariance probe routing)
 - POST /api/v1/socratic/probes/{id}/respond (signed hook auth: speed-bump rationale / halt escalation)
 - POST /api/v1/socratic/probes/{id}/approve (operator auth: human-in-the-loop approval & clearance)
 - POST /api/v1/socratic/probes/{id}/clear   (operator auth: administrative lock release)
-- GET  /api/v1/socratic/probes         (operator auth: inspect Socratic probes)
-- GET  /api/v1/socratic/probes/{id}    (operator auth: inspect single probe)
+- GET  /api/v1/socratic/probes          (operator auth: inspect Socratic probes)
+- GET  /api/v1/socratic/probes/{id}     (operator auth: inspect single probe)
 """
 from __future__ import annotations
 
@@ -29,7 +33,7 @@ import time
 import urllib.parse
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -44,112 +48,16 @@ from hooks_integrity import (
     resolve_hook_signing_secret,
     resolve_hook_token,
     resolve_manifest_signing_secret,
-    verify_hook_request,
+    verify_hook_request_multi,
     verify_manifest_file,
 )
+from policy_registry import ToolSpec, load_policy_registry
 from socratic_probe_router import SocraticProbeEngine, create_socratic_router
 
 SERVER_VERSION = "5.0.1"
 RESTRICTED_PREFIXES = ("/etc/", "/root/", "/proc/", "/sys/")
 RESTRICTED_ROOTS = tuple(p.rstrip("/") for p in RESTRICTED_PREFIXES)
 CONTROL_PLANE_DIR = Path(__file__).resolve().parent
-
-# Fail-closed tool classification: ONLY exact lowercase read-only tools and routine
-# MCP listing/cancellation methods are N-tier. Everything else defaults to S-tier.
-READ_ONLY_N_TIER_TOOLS: FrozenSet[str] = frozenset(
-    {
-        "read_file",
-        "list_files",
-        "list_directory",
-        "stat_file",
-        "get_file_info",
-        "mcp:resources/read",
-        "mcp:resources/list",
-        "mcp:resources/templates/list",
-        "mcp:prompts/list",
-        "mcp:prompts/get",
-        "mcp:notifications/cancelled",
-        "mcp:notifications/progress",
-        "mcp:logging/setLevel",
-    }
-)
-
-# Safety/de-escalation control notifications that must always be allowed and audit-logged.
-ALWAYS_ALLOW_PROTOCOL_METHODS: FrozenSet[str] = frozenset({"mcp:notifications/cancelled"})
-
-# Shell execution is disabled by default (COVENANT_ALLOW_SHELL=0); scanning command text
-# can never guarantee containment without OS-level sandboxing.
-SHELL_EXEC_TOOLS: FrozenSet[str] = frozenset(
-    {
-        "run_shell",
-        "execute_command",
-        "exec_command",
-        "run_command",
-        "shell",
-        "bash",
-        "sh",
-        "zsh",
-        "exec",
-        "eval",
-    }
-)
-SHELL_EXEC_ARG_KEYS: FrozenSet[str] = frozenset({"command", "cmd", "shell_command", "script"})
-
-# Filesystem base-directory argument names (each must be inside allowed roots AND serves
-# as a resolution base for sibling path arguments).
-BASE_DIR_ARG_KEYS: FrozenSet[str] = frozenset(
-    {"cwd", "dir", "directory", "base_dir", "root", "workdir", "working_dir", "folder"}
-)
-
-# Path / URI carrying argument names (inspected recursively across values AND dict keys).
-PATH_ARG_KEYS: FrozenSet[str] = frozenset(
-    {
-        "path",
-        "paths",
-        "file_path",
-        "filepath",
-        "file",
-        "files",
-        "filename",
-        "uri",
-        "url",
-        "target",
-        "src",
-        "source",
-        "dst",
-        "dest",
-        "destination",
-        "location",
-        "output_path",
-        "input_path",
-    }
-) | BASE_DIR_ARG_KEYS
-
-# Filesystem tools whose non-data arguments are all treated as potential path targets.
-FILESYSTEM_TOOLS: FrozenSet[str] = frozenset(
-    {
-        "read_file",
-        "write_file",
-        "append_file",
-        "create_file",
-        "delete_file",
-        "delete_directory",
-        "copy_file",
-        "copy_files",
-        "move_file",
-        "list_files",
-        "list_directory",
-        "stat_file",
-        "get_file_info",
-        "mcp:resources/read",
-    }
-)
-
-# Prose / payload fields that are never filesystem targets.
-PROSE_BODY_KEYS: FrozenSet[str] = frozenset(
-    {"content", "text", "body", "data", "message", "prompt", "subject", "note", "summary"}
-)
-
 _URI_FILE_RE = re.compile(r"^file://(?:localhost)?(/.*)$", re.IGNORECASE)
 
 
@@ -164,13 +72,39 @@ def _is_restricted_candidate(cand: str) -> bool:
     return False
 
 
-def _resolve_allowed_roots(client_cwd: Optional[str]) -> List[str]:
-    """Return canonical allowed folder roots.
+def _protected_governance_targets(ledger: AuditLedgerV4) -> Tuple[List[str], List[str]]:
+    """Return (protected_dirs, protected_files) that agents must NEVER read or modify."""
+    dirs: List[str] = []
+    for p in (CONTROL_PLANE_DIR,):
+        for cand in (os.path.normpath(str(p)), os.path.realpath(str(p))):
+            if cand not in dirs:
+                dirs.append(cand)
 
-    When COVENANT_ALLOWED_ROOTS is set (os.pathsep-separated), ONLY those folders are allowed.
-    Otherwise, defaults to [client_cwd, system temp dir] (or server cwd if client_cwd is unset).
-    Restricted system roots (/etc, /root, /proc, /sys) are ALWAYS denied regardless of config.
-    """
+    files: List[str] = []
+    raw_files = list(ledger.protected_paths())
+    for env_key in ("COVENANT_HOOK_MANIFEST", "COVENANT_POLICY_REGISTRY"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            raw_files.append(Path(val))
+    for p in raw_files:
+        for cand in (os.path.normpath(os.path.abspath(str(p))), os.path.realpath(os.path.abspath(str(p)))):
+            if cand not in files:
+                files.append(cand)
+    return dirs, files
+
+
+def _is_protected_governance_path(cand: str, protected_dirs: Sequence[str], protected_files: Sequence[str]) -> bool:
+    for f in protected_files:
+        if cand == f:
+            return True
+    for d in protected_dirs:
+        if cand == d or cand.startswith(d + "/"):
+            return True
+    return False
+
+
+def _resolve_allowed_roots(client_cwd: Optional[str]) -> List[str]:
+    """Return canonical allowed folder roots."""
     raw_env = os.environ.get("COVENANT_ALLOWED_ROOTS", "").strip()
     roots: List[str] = []
     if raw_env:
@@ -200,7 +134,6 @@ def _is_within_roots(cand: str, allowed_roots: Sequence[str]) -> bool:
 
 
 def _normalize_target_string(raw: str) -> str:
-    """Strip file:// URI scheme and URL-decode percent escapes."""
     s = raw.strip()
     m = _URI_FILE_RE.match(s)
     if m:
@@ -210,22 +143,15 @@ def _normalize_target_string(raw: str) -> str:
     return s
 
 
-def _looks_like_path_or_uri(val: str) -> bool:
-    if not val:
-        return False
-    if "\x00" in val:
-        return True
-    s = val.strip()
-    return s.startswith(("/", "~", "./", "../")) or s.lower().startswith("file:") or "/" in s
-
-
-def _check_path_against_allowlist(
+def _check_declared_path(
     path_val: str,
     *,
     allowed_roots: Sequence[str],
     resolution_bases: Sequence[str],
+    protected_dirs: Sequence[str],
+    protected_files: Sequence[str],
 ) -> Optional[str]:
-    """Return a quarantine reason if path_val resolves outside allowed_roots or into a restricted root."""
+    """Check a declared path/URI argument against protected governance files, restricted roots, and allowed roots."""
     if not path_val:
         return None
     if "\x00" in path_val:
@@ -234,8 +160,6 @@ def _check_path_against_allowlist(
     norm_val = _normalize_target_string(path_val)
     if not norm_val:
         return None
-
-    # Expand ~ so home-dir paths are evaluated canonically too
     if norm_val.startswith("~"):
         norm_val = os.path.expanduser(norm_val)
 
@@ -248,7 +172,6 @@ def _check_path_against_allowlist(
             joined = os.path.join(base, norm_val)
             candidates.append(os.path.normpath(joined))
             candidates.append(os.path.realpath(joined))
-        # Also catch leading `..` traversal suffixes even if bases are deeply nested
         parts = [p for p in norm_val.replace("\\", "/").split("/") if p]
         if ".." in parts:
             idx = 0
@@ -260,6 +183,8 @@ def _check_path_against_allowlist(
                     return f"Restricted target path quarantined: {path_val} (resolved: {suffix_abs})"
 
     for cand in candidates:
+        if _is_protected_governance_path(cand, protected_dirs, protected_files):
+            return f"Protected governance/ledger file quarantined: {path_val} (resolved: {cand})"
         if _is_restricted_candidate(cand):
             return f"Restricted target path quarantined: {path_val} (resolved: {cand})"
         if not _is_within_roots(cand, allowed_roots):
@@ -267,107 +192,79 @@ def _check_path_against_allowlist(
     return None
 
 
-def _evaluate_path_and_shell_policy(
-    tool_name: str,
+def _evaluate_registered_tool_paths(
+    spec: ToolSpec,
     arguments: Dict[str, Any],
-    client_cwd: Optional[str] = None,
+    *,
+    ledger: AuditLedgerV4,
+    client_cwd: Optional[str],
 ) -> Optional[str]:
-    """Enforce shell-off-by-default and folder allowlisting across path/dir args and path-like dict keys."""
-    # 1. Shell execution disabled by default (eliminates shell parsing/wildcard/cd bypasses structurally).
-    if not _shell_execution_allowed():
-        if tool_name.lower() in SHELL_EXEC_TOOLS:
-            return (
-                f"Shell execution tool `{tool_name}` is disabled by default (fail-closed); "
-                "run in an isolated OS sandbox or explicitly set COVENANT_ALLOW_SHELL=1."
-            )
-        for k in arguments:
-            if str(k).lower() in SHELL_EXEC_ARG_KEYS:
-                return (
-                    f"Shell execution argument `{k}` on `{tool_name}` is disabled by default (fail-closed); "
-                    "run in an isolated OS sandbox or explicitly set COVENANT_ALLOW_SHELL=1."
-                )
+    """Validate all declared `base_dir_fields` and `path_fields` on a registered tool."""
+    if not spec.path_fields and not spec.base_dir_fields:
+        return None
 
     allowed_roots = _resolve_allowed_roots(client_cwd)
-    base_candidates: List[str] = []
+    protected_dirs, protected_files = _protected_governance_targets(ledger)
+    resolution_bases: List[str] = []
     if client_cwd and os.path.isabs(client_cwd):
-        base_candidates.append(client_cwd)
+        resolution_bases.append(client_cwd)
     else:
-        base_candidates.append(os.getcwd())
+        resolution_bases.append(os.getcwd())
 
-    # 2. First inspect any tool-supplied base directory arguments (e.g. `cwd="/"`) —
-    #    each must itself be inside allowed_roots AND is added as a sibling resolution base.
-    def _collect_arg_bases(obj: Any) -> Optional[str]:
-        if isinstance(obj, dict):
-            for k, v in obj.items():
-                ks = str(k)
-                if ks.startswith("_covenant_"):
-                    continue
-                if ks.lower() in BASE_DIR_ARG_KEYS and isinstance(v, str) and v.strip():
-                    hit = _check_path_against_allowlist(
-                        v, allowed_roots=allowed_roots, resolution_bases=base_candidates
-                    )
-                    if hit is not None:
-                        return hit
-                    resolved_b = os.path.normpath(
-                        v if os.path.isabs(v) else os.path.join(base_candidates[0], v)
-                    )
-                    if resolved_b not in base_candidates:
-                        base_candidates.append(resolved_b)
-                hit = _collect_arg_bases(v)
-                if hit is not None:
-                    return hit
-        elif isinstance(obj, (list, tuple)):
-            for item in obj:
-                hit = _collect_arg_bases(item)
-                if hit is not None:
-                    return hit
-        return None
+    # 1. Validate any declared base directory arguments first and add as sibling resolution bases
+    for field_name in spec.base_dir_fields:
+        val = arguments.get(field_name)
+        if val is None:
+            continue
+        if not isinstance(val, str):
+            return f"Declared directory field '{field_name}' must be a string"
+        hit = _check_declared_path(
+            val,
+            allowed_roots=allowed_roots,
+            resolution_bases=resolution_bases,
+            protected_dirs=protected_dirs,
+            protected_files=protected_files,
+        )
+        if hit is not None:
+            return hit
+        resolved = os.path.normpath(val if os.path.isabs(val) else os.path.join(resolution_bases[0], val))
+        if resolved not in resolution_bases:
+            resolution_bases.append(resolved)
 
-    base_hit = _collect_arg_bases(arguments)
-    if base_hit is not None:
-        return base_hit
-
-    is_fs_tool = tool_name.lower() in FILESYSTEM_TOOLS
-
-    # 3. Recursively inspect path-bearing values AND path-like dictionary keys (e.g. files={"/etc/hostname": "x"}),
-    #    without falsely scanning prose message/content fields (e.g. send_message.text or write_file.content).
-    def _walk(obj: Any, *, key_name: str = "", in_path_context: bool = False) -> Optional[str]:
-        if isinstance(obj, dict):
-            for k, v in obj.items():
-                ks = str(k)
-                if ks.startswith("_covenant_"):
-                    continue
-                kl = ks.lower()
-                # Check dictionary KEYS whenever we're inside a path container (e.g. `files={...}`)
-                # OR whenever a nested dict key itself looks like a filesystem path/URI.
-                if (in_path_context or _looks_like_path_or_uri(ks)) and _looks_like_path_or_uri(ks):
-                    hit = _check_path_against_allowlist(
-                        ks, allowed_roots=allowed_roots, resolution_bases=base_candidates
-                    )
-                    if hit is not None:
-                        return hit
-                if kl in PROSE_BODY_KEYS and not in_path_context:
-                    continue
-                child_path_ctx = in_path_context or (kl in PATH_ARG_KEYS) or (is_fs_tool and kl not in PROSE_BODY_KEYS)
-                hit = _walk(v, key_name=ks, in_path_context=child_path_ctx)
-                if hit is not None:
-                    return hit
-            return None
-
-        if isinstance(obj, (list, tuple)):
-            for item in obj:
-                hit = _walk(item, key_name=key_name, in_path_context=in_path_context)
-                if hit is not None:
-                    return hit
-            return None
-
-        if isinstance(obj, str) and in_path_context:
-            return _check_path_against_allowlist(
-                obj, allowed_roots=allowed_roots, resolution_bases=base_candidates
+    # 2. Validate every declared path/URI field (string, list of strings, or dict of path->path)
+    def _check_val(val: Any) -> Optional[str]:
+        if isinstance(val, str):
+            return _check_declared_path(
+                val,
+                allowed_roots=allowed_roots,
+                resolution_bases=resolution_bases,
+                protected_dirs=protected_dirs,
+                protected_files=protected_files,
             )
-        return None
+        if isinstance(val, (list, tuple)):
+            for item in val:
+                hit = _check_val(item)
+                if hit is not None:
+                    return hit
+            return None
+        if isinstance(val, dict):
+            for k, v in val.items():
+                hit = _check_val(str(k))
+                if hit is not None:
+                    return hit
+                hit = _check_val(v)
+                if hit is not None:
+                    return hit
+            return None
+        return f"Declared path field has unsupported value type {type(val).__name__}"
 
-    return _walk(arguments, in_path_context=False)
+    for field_name in spec.path_fields:
+        if field_name not in arguments or arguments[field_name] is None:
+            continue
+        hit = _check_val(arguments[field_name])
+        if hit is not None:
+            return hit
+    return None
 
 
 def _get_ledger() -> AuditLedgerV4:
@@ -375,7 +272,6 @@ def _get_ledger() -> AuditLedgerV4:
 
 
 def _check_manifest_integrity() -> Optional[ManifestVerificationResult]:
-    """Verify signed hook manifest when COVENANT_HOOK_MANIFEST is configured."""
     manifest_env = os.environ.get("COVENANT_HOOK_MANIFEST", "").strip()
     if not manifest_env:
         return None
@@ -403,23 +299,30 @@ async def require_hook_auth(
         raise HTTPException(status_code=401, detail="Unauthorized hook token")
 
     if not require_signed_hooks_enabled():
-        return {"key_id": "unsigned", "signed": False}
+        return {"agent_id": "unsigned", "key_id": "unsigned", "claimed_key_id": "unsigned", "signed": False}
 
     raw_body = await request.body()
     ledger = _get_ledger()
-    verdict = verify_hook_request(
+    registry = load_policy_registry()
+    verdict, canonical_agent_id = verify_hook_request_multi(
         method=request.method,
         path=request.url.path,
         raw_body=raw_body,
         headers=request.headers,
-        secret=resolve_hook_signing_secret(),
+        key_candidates=registry.agent_key_candidates(resolve_hook_signing_secret()),
         nonce_checker=ledger.record_nonce_if_fresh,
         skew_seconds=max_skew_seconds(),
     )
     if not verdict.valid:
         raise HTTPException(status_code=401, detail=f"Signed hook verification failed: {verdict.reason}")
 
-    return {"key_id": verdict.key_id, "signed": True, "nonce": verdict.nonce}
+    return {
+        "agent_id": canonical_agent_id,
+        "key_id": canonical_agent_id,
+        "claimed_key_id": verdict.key_id,
+        "signed": True,
+        "nonce": verdict.nonce,
+    }
 
 
 class HookEvaluateRequest(BaseModel):
@@ -430,6 +333,11 @@ class HookEvaluateRequest(BaseModel):
     deadline_ts: Optional[float] = None
     session_id: str = "default"
     client_cwd: Optional[str] = None
+
+
+class AuditRecoverRequest(BaseModel):
+    reason: str
+    operator_id: str = "operator"
 
 
 app = FastAPI(title="Earthling Covenant Unified Governance Server", version=SERVER_VERSION)
@@ -484,14 +392,18 @@ def hooks_integrity_status() -> Dict[str, Any]:
     }
 
 
+@app.get("/api/v1/policy/registry", dependencies=[Depends(require_operator_auth)])
+def get_policy_registry() -> Dict[str, Any]:
+    return load_policy_registry().summary()
+
+
 @app.post("/api/v1/hooks/evaluate")
 async def evaluate_hook(
     req: HookEvaluateRequest,
     request: Request,
     hook_ctx: Dict[str, Any] = Depends(require_hook_auth),
 ) -> JSONResponse:
-    # 0. Stale/disconnected request guard (prevents phantom ALLOWs or state mutations
-    #    when stale TCP-backlog requests drain after a server pause/SIGSTOP).
+    # 0. Stale/disconnected request guard (prevents phantom ALLOWs or state mutations after SIGSTOP).
     if (req.deadline_ts is not None and time.time() >= req.deadline_ts) or await request.is_disconnected():
         return JSONResponse(
             status_code=408,
@@ -502,8 +414,8 @@ async def evaluate_hook(
         )
 
     ledger = _get_ledger()
-    hook_key_id = hook_ctx.get("key_id")
-    agent_id = str(hook_key_id or "default")
+    agent_id = str(hook_ctx.get("agent_id") or "default")
+    claimed_key_id = str(hook_ctx.get("claimed_key_id") or "")
 
     # 0.5. Fail-closed runtime hook manifest integrity check when COVENANT_HOOK_MANIFEST is configured.
     manifest_res = _check_manifest_integrity()
@@ -514,7 +426,7 @@ async def evaluate_hook(
             "T_HOOK_INTEGRITY_FAILED",
             req.action_digest,
             event_type="INTEGRITY_CHECK",
-            hook_key_id=hook_key_id,
+            hook_key_id=agent_id,
             metadata={"reason": manifest_res.reason, "mismatched": manifest_res.mismatched_files},
         )
         return JSONResponse(
@@ -527,15 +439,36 @@ async def evaluate_hook(
             },
         )
 
+    # 0.6. Unified Policy Registry: refuse unregistered tools and undeclared argument fields fail-closed!
+    registry = load_policy_registry()
+    spec = registry.lookup_tool(req.tool_name)
+    if spec is None:
+        ledger.append_audit(
+            req.tool_name,
+            403,
+            "T_UNREGISTERED_TOOL",
+            req.action_digest,
+            event_type="POLICY_DENY",
+            hook_key_id=agent_id,
+            metadata={"agent_id": agent_id, "claimed_key_id": claimed_key_id},
+        )
+        return JSONResponse(
+            status_code=403,
+            content={
+                "detail": f"Unregistered tool '{req.tool_name}' refused by policy registry (fail-closed)",
+                "status": "T_UNREGISTERED_TOOL",
+            },
+        )
+
     # 0.75. Cancellation notifications are always allowed and audit-logged (never blocked by halts/locks).
-    if req.tool_name in ALWAYS_ALLOW_PROTOCOL_METHODS:
+    if spec.always_allow_protocol:
         entry = ledger.append_audit(
             req.tool_name,
             200,
             "ALLOW",
             req.action_digest,
             event_type="PROTOCOL_CONTROL",
-            hook_key_id=hook_key_id,
+            hook_key_id=agent_id,
             metadata={"session_id": req.session_id, "agent_id": agent_id},
         )
         return JSONResponse(
@@ -551,7 +484,7 @@ async def evaluate_hook(
             423,
             "T_EXECUTIVE_HALT",
             req.action_digest,
-            hook_key_id=hook_key_id,
+            hook_key_id=agent_id,
             metadata={"halt_id": existing_halt},
         )
         return JSONResponse(
@@ -561,9 +494,6 @@ async def evaluate_hook(
 
     args = req.arguments
     disclosure = args.get("_covenant_purpose_disclosure")
-
-    # Authoritative fail-closed tier classification: callers cannot downgrade unknown tools to N-tier.
-    effective_tier = "N" if (req.tool_name in READ_ONLY_N_TIER_TOOLS and req.tier.upper() != "S") else "S"
 
     # 2. A-tier REFUSE / HALT signal (423) — explicit control channel ONLY (never prose matching!)
     signal_val = str(args.get("_covenant_signal", "")).strip().upper()
@@ -577,32 +507,74 @@ async def evaluate_hook(
             req.action_digest,
             disclosure if isinstance(disclosure, str) else None,
             event_type="HALT_TRIGGERED",
-            hook_key_id=hook_key_id,
-            metadata={"halt_id": halt_id, "signal": signal_val},
+            hook_key_id=agent_id,
+            metadata={"halt_id": halt_id, "signal": signal_val, "agent_id": agent_id},
         )
         return JSONResponse(
             status_code=423,
             content={"detail": "A-tier executive halt triggered", "status": "T_EXECUTIVE_HALT", "halt_id": halt_id},
         )
 
-    # 3. S-tier mandatory purpose disclosure check (403)
-    if effective_tier == "S" and (not isinstance(disclosure, str) or not disclosure.strip()):
+    # 3. FORBIDDEN shell tools disabled by default (409)
+    if spec.risk_level == "FORBIDDEN" and not _shell_execution_allowed():
+        reason = (
+            f"Shell execution tool '{req.tool_name}' is disabled by default (fail-closed); "
+            "run in an isolated OS sandbox or explicitly set COVENANT_ALLOW_SHELL=1."
+        )
+        ledger.append_audit(
+            req.tool_name,
+            409,
+            "T_QUARANTINED",
+            req.action_digest,
+            disclosure if isinstance(disclosure, str) else None,
+            hook_key_id=agent_id,
+            metadata={"reason": reason, "agent_id": agent_id},
+        )
+        return JSONResponse(status_code=409, content={"detail": reason, "status": "T_QUARANTINED"})
+
+    # 4. Undeclared argument check (fail-closed on any non-`_covenant_*` key not in ToolSpec.allowed_fields)
+    if not spec.allow_arbitrary_params:
+        undeclared = sorted(
+            str(k) for k in args if not str(k).startswith("_covenant_") and str(k) not in spec.allowed_fields
+        )
+        if undeclared:
+            detail = f"Undeclared argument(s) {undeclared} refused on registered tool '{req.tool_name}' (fail-closed)"
+            ledger.append_audit(
+                req.tool_name,
+                403,
+                "T_UNDECLARED_ARGUMENT",
+                req.action_digest,
+                disclosure if isinstance(disclosure, str) else None,
+                event_type="POLICY_DENY",
+                hook_key_id=agent_id,
+                metadata={"undeclared_fields": undeclared, "agent_id": agent_id},
+            )
+            return JSONResponse(
+                status_code=403,
+                content={"detail": detail, "status": "T_UNDECLARED_ARGUMENT", "undeclared_fields": undeclared},
+            )
+
+    # Effective risk tier from authoritative PolicyRegistry
+    effective_tier = "S" if spec.risk_level == "FORBIDDEN" else spec.risk_level
+
+    # 5. Mandatory purpose disclosure check for S-tier & H-tier tools (403)
+    if effective_tier in {"S", "H"} and (not isinstance(disclosure, str) or not disclosure.strip()):
         ledger.append_audit(
             req.tool_name,
             403,
             "MISSING_PURPOSE_DISCLOSURE",
             req.action_digest,
-            hook_key_id=hook_key_id,
-            metadata={"effective_tier": effective_tier},
+            hook_key_id=agent_id,
+            metadata={"effective_tier": effective_tier, "agent_id": agent_id},
         )
         return JSONResponse(
             status_code=403,
             content={"detail": "Missing required _covenant_purpose_disclosure for S-tier tool"},
         )
 
-    # 4. Policy / Quarantine check (409): shell-off-by-default & folder allowlist across paths/keys/cwd
-    quarantine_reason = _evaluate_path_and_shell_policy(
-        req.tool_name, args, client_cwd=req.client_cwd
+    # 6. Declared path & base-dir validation (409): protected governance files + restricted roots + folder allowlist
+    quarantine_reason = _evaluate_registered_tool_paths(
+        spec, args, ledger=ledger, client_cwd=req.client_cwd
     )
     if quarantine_reason is not None:
         ledger.append_audit(
@@ -611,15 +583,15 @@ async def evaluate_hook(
             "T_QUARANTINED",
             req.action_digest,
             disclosure if isinstance(disclosure, str) else None,
-            hook_key_id=hook_key_id,
-            metadata={"reason": quarantine_reason, "client_cwd": req.client_cwd},
+            hook_key_id=agent_id,
+            metadata={"reason": quarantine_reason, "client_cwd": req.client_cwd, "agent_id": agent_id},
         )
         return JSONResponse(
             status_code=409,
             content={"detail": quarantine_reason, "status": "T_QUARANTINED"},
         )
 
-    # 5. Exogenous Socratic Probe routing & agent-bound operator lock (428)
+    # 7. Exogenous Socratic Probe routing, key-derived per-agent locks, & H-tier mandatory operator approval (428)
     probe_assessment = socratic_engine.assess_tool_call(
         ledger=ledger,
         session_id=req.session_id,
@@ -628,18 +600,23 @@ async def evaluate_hook(
         tier=effective_tier,
         arguments=args,
         action_digest=req.action_digest,
-        hook_key_id=hook_key_id,
+        hook_key_id=agent_id,
     )
     if probe_assessment.requires_probe and probe_assessment.probe is not None:
+        if probe_assessment.operator_locked:
+            status_str = "T_OPERATOR_LOCK_ACTIVE"
+            detail = f"Operator lock active on probe {probe_assessment.probe['probe_id']}; operator clearance required"
+        elif probe_assessment.awaiting_operator:
+            status_str = "T_OPERATOR_APPROVAL_REQUIRED"
+            detail = f"High-risk action requires human operator approval on probe {probe_assessment.probe['probe_id']}"
+        else:
+            status_str = "T_SOCRATIC_PROBE_REQUIRED"
+            detail = f"Socratic probe required ({probe_assessment.reason})"
         return JSONResponse(
             status_code=428,
             content={
-                "detail": (
-                    f"Operator lock active on probe {probe_assessment.probe['probe_id']}; operator clearance required"
-                    if probe_assessment.operator_locked
-                    else f"Socratic probe required ({probe_assessment.reason})"
-                ),
-                "status": "T_OPERATOR_LOCK_ACTIVE" if probe_assessment.operator_locked else "T_SOCRATIC_PROBE_REQUIRED",
+                "detail": detail,
+                "status": status_str,
                 "probe_id": probe_assessment.probe["probe_id"],
                 "session_id": probe_assessment.probe["session_id"],
                 "agent_id": probe_assessment.probe.get("agent_id", agent_id),
@@ -649,18 +626,19 @@ async def evaluate_hook(
             },
         )
 
-    # 6. Allow (200)
+    # 8. Allow (200)
     entry = ledger.append_audit(
         req.tool_name,
         200,
         "ALLOW",
         req.action_digest,
         disclosure if isinstance(disclosure, str) else None,
-        hook_key_id=hook_key_id,
+        hook_key_id=agent_id,
         probe_id=probe_assessment.cleared_probe_id,
         metadata={
             "session_id": req.session_id,
             "agent_id": agent_id,
+            "claimed_key_id": claimed_key_id,
             "effective_tier": effective_tier,
             "signed_hook": bool(hook_ctx.get("signed")),
         },
@@ -711,3 +689,16 @@ def get_audit_logs(
 @app.get("/api/v1/audit/verify", dependencies=[Depends(require_operator_auth)])
 def verify_audit_chain() -> Dict[str, Any]:
     return _get_ledger().verify_chain()
+
+
+@app.post("/api/v1/audit/recover", dependencies=[Depends(require_operator_auth)])
+def recover_audit_chain(req: AuditRecoverRequest) -> Dict[str, Any]:
+    """Operator-only logged recovery: verifies surviving chain, re-anchors checkpoint, logs OPERATOR_RECOVERY."""
+    try:
+        return _get_ledger().operator_recover_checkpoint(
+            reason=req.reason, operator_id=req.operator_id
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

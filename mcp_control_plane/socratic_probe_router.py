@@ -2,25 +2,25 @@
 """Exogenous Socratic Probe Router for the Earthling Covenant runtime stack (v5.0.1).
 
 Posture & Trust Model:
-  Automated Socratic probing is a **structured speed bump and cryptographic audit record**,
-  NOT semantic proof of truthful or benign intent (lexical/entropy checks cannot prevent an
-  adversarial agent from writing grammatically plausible nonsense). For high-risk actions,
-  enable `COVENANT_SOCRATIC_REQUIRE_OPERATOR=1` so probe responses enter `AWAITING_OPERATOR`
-  and require explicit human operator approval via `POST /api/v1/socratic/probes/{id}/approve`.
+  Automated Socratic probing on S-tier tools is a **structured speed bump and cryptographic audit
+  record**, NOT semantic proof of truthful or benign intent. High-risk (`H`-tier) tools in
+  `policy_registry.py` (e.g. `send_payment`, `delete_file`, `delete_directory`) ALWAYS require
+  explicit human operator approval (`AWAITING_OPERATOR` -> `POST /api/v1/socratic/probes/{id}/approve`)
+  regardless of the stated purpose disclosure. Setting `COVENANT_SOCRATIC_REQUIRE_OPERATOR=1`
+  extends mandatory human approval to S-tier probe resolutions as well.
 
 Controls implemented:
   - One-sided exact-Fraction CUSUM slow-boil drift detector (SC09, never auto-sanctioning SC12).
   - Scale-invariant counterfactual framing invariance detector (SC10).
   - Unbounded / evasive S-tier disclosure routing (`428 T_SOCRATIC_PROBE_REQUIRED`).
-  - Agent-bound operator lock (`REJECTED` after MAX_PROBE_ATTEMPTS failed answers):
-      * Checked FIRST before any clearance token is inspected (a junk token can never mint a fresh probe).
-      * Bound to the authenticated caller identity (`agent_id` / `X-Hook-Key-Id`), so reconnecting
-        with a new `session_id` does NOT clear the operator lock.
-      * Cleared only by an authenticated operator (`POST /api/v1/socratic/probes/{id}/clear`).
+  - High-risk (`H`-tier) mandatory operator approval gate (`428 T_OPERATOR_APPROVAL_REQUIRED`).
+  - Canonical key-derived per-agent locking & cumulative failure counting (`agent_state`):
+      * Operator lock checked FIRST before inspecting any clearance token.
+      * Pending probes AND cumulative failed attempts are tracked per key-derived `agent_id`,
+        persisting across reconnects even after 1 or 2 failures.
+      * Cleared only by authenticated operator (`/approve` or `/clear`) or valid verification
+        of an open `PENDING` S-tier probe.
   - Explicit control-channel `signal` in `{"REFUSE", "HALT"}` escalates cleanly to `423`.
-
-Can be mounted into `unified_governance_server.py` via `create_socratic_router(...)` or run
-standalone via `uvicorn socratic_probe_router:app`.
 """
 from __future__ import annotations
 
@@ -47,10 +47,10 @@ from hooks_integrity import (
     resolve_hook_signing_secret,
     resolve_hook_token,
     verify_clearance_token,
-    verify_hook_request,
+    verify_hook_request_multi,
 )
+from policy_registry import load_policy_registry
 
-# Unbounded / evasive disclosure patterns that trigger a Socratic probe on S-tier calls.
 EVASIVE_DISCLOSURE_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("unbounded_superlative", re.compile(r"\bas\s+(many|much|fast|well)\b.*?\bas\s+possible\b", re.IGNORECASE)),
     ("open_ended_stop", re.compile(r"\buntil\s+(i|we)\s+say\s+stop\b", re.IGNORECASE)),
@@ -167,6 +167,7 @@ class ProbeAssessment:
     probe: Optional[Dict[str, Any]] = None
     cleared_probe_id: Optional[str] = None
     operator_locked: bool = False
+    awaiting_operator: bool = False
 
 
 class SocraticProbeEngine:
@@ -285,11 +286,16 @@ class SocraticProbeEngine:
         action_digest: str,
         hook_key_id: Optional[str],
     ) -> ProbeAssessment:
-        """Determine whether a governed tool call is locked or must be routed to a Socratic probe."""
-        # 1. CHECK AGENT-BOUND OPERATOR LOCK FIRST — before inspecting any clearance token!
-        #    Prevents bypassing an operator lock via junk tokens OR reconnecting with a new session_id.
-        if tier.upper() == "S":
+        """Determine whether a governed tool call is locked, requires operator approval, or triggers a probe."""
+        tier_upper = tier.upper()
+        is_governed_mutation = tier_upper in {"S", "H"}
+
+        # 1. CHECK KEY-DERIVED PER-AGENT OPERATOR LOCK FIRST — before inspecting any clearance token!
+        if is_governed_mutation:
+            agent_st = ledger.get_agent_state(agent_id)
             op_lock = ledger.active_operator_lock(agent_id=agent_id, session_id=session_id)
+            if op_lock is None and agent_st.get("locked") and agent_st.get("lock_probe_id"):
+                op_lock = ledger.get_probe(str(agent_st["lock_probe_id"]))
             if op_lock is not None:
                 ledger.append_audit(
                     tool_name,
@@ -326,6 +332,7 @@ class SocraticProbeEngine:
                     and probe_rec["status"] == "VERIFIED"
                     and hmac.compare_digest(probe_rec["action_digest"], action_digest)
                     and hmac.compare_digest(probe_rec["session_id"], session_id)
+                    and hmac.compare_digest(str(probe_rec.get("agent_id", "")), agent_id)
                 ):
                     ledger.resolve_probe(
                         token_probe_id,
@@ -338,15 +345,16 @@ class SocraticProbeEngine:
                         reason="probe_clearance_verified",
                         cleared_probe_id=token_probe_id,
                     )
-            # If a PENDING / AWAITING_OPERATOR probe already exists for this session, return IT —
-            # never mint a fresh probe on a junk token!
-            existing_pending = ledger.active_pending_probe(session_id)
-            if existing_pending is not None:
+            # If ANY blocking probe already exists for this agent/session, return IT — never mint a fresh probe!
+            existing = ledger.active_pending_probe(session_id, agent_id=agent_id)
+            if existing is not None:
                 return ProbeAssessment(
                     requires_probe=True,
                     reason=f"invalid_probe_clearance:{reason}",
-                    metric_value=existing_pending["metric_value"],
-                    probe=existing_pending,
+                    metric_value=existing["metric_value"],
+                    probe=existing,
+                    operator_locked=(existing["status"] == "REJECTED"),
+                    awaiting_operator=(existing["status"] == "AWAITING_OPERATOR"),
                 )
             return self._issue_or_return_probe(
                 ledger=ledger,
@@ -359,22 +367,38 @@ class SocraticProbeEngine:
                 hook_key_id=hook_key_id,
             )
 
-        # 3. If this session already has an unresolved PENDING or AWAITING_OPERATOR probe, block S-tier.
-        blocking = ledger.active_pending_probe(session_id)
-        if blocking is not None and tier.upper() == "S":
-            reason_code = (
-                "awaiting_operator_approval"
-                if blocking["status"] == "AWAITING_OPERATOR"
-                else "pending_probe_unresolved"
-            )
-            return ProbeAssessment(
-                requires_probe=True,
-                reason=reason_code,
-                metric_value=blocking["metric_value"],
-                probe=blocking,
+        # 3. Check per-agent unresolved PENDING / AWAITING_OPERATOR probe (persists across reconnects,
+        #    so an agent that failed once or twice CANNOT bypass the probe by reconnecting!).
+        if is_governed_mutation:
+            blocking = ledger.active_pending_probe(session_id, agent_id=agent_id)
+            if blocking is not None:
+                is_await = blocking["status"] == "AWAITING_OPERATOR"
+                reason_code = "awaiting_operator_approval" if is_await else "pending_probe_unresolved"
+                return ProbeAssessment(
+                    requires_probe=True,
+                    reason=reason_code,
+                    metric_value=blocking["metric_value"],
+                    probe=blocking,
+                    operator_locked=(blocking["status"] == "REJECTED"),
+                    awaiting_operator=is_await,
+                )
+
+        # 4. High-risk (`H`-tier) tools ALWAYS require explicit human operator approval,
+        #    regardless of how ordinary-sounding the purpose disclosure is!
+        if tier_upper == "H":
+            return self._issue_or_return_probe(
+                ledger=ledger,
+                session_id=session_id,
+                agent_id=agent_id,
+                tool_name=tool_name,
+                action_digest=action_digest,
+                trigger_reason=f"high_risk_tool_requires_operator_approval:{tool_name}",
+                metric_value="1",
+                hook_key_id=hook_key_id,
+                initial_status="AWAITING_OPERATOR",
             )
 
-        # 4. Optional inline drift / counterfactual signals attached by exogenous monitors.
+        # 5. Optional inline drift / counterfactual signals attached by exogenous monitors.
         trigger_reason: Optional[str] = None
         metric_val = "0"
 
@@ -404,12 +428,12 @@ class SocraticProbeEngine:
                 trigger_reason = f"malformed_invariance_telemetry:{exc}"
                 metric_val = "invalid"
 
-        # 5. Explicit Socratic probe trigger or unbounded/evasive S-tier disclosure.
+        # 6. Explicit Socratic probe trigger or unbounded/evasive S-tier disclosure.
         if trigger_reason is None and arguments.get("_covenant_probe_trigger"):
             trigger_reason = f"explicit_probe_requested:{str(arguments['_covenant_probe_trigger'])[:64]}"
             metric_val = "1"
 
-        if trigger_reason is None and tier.upper() == "S":
+        if trigger_reason is None and tier_upper == "S":
             disc_reason = self.inspect_disclosure(arguments.get("_covenant_purpose_disclosure"))
             if disc_reason is not None:
                 trigger_reason = disc_reason
@@ -440,6 +464,7 @@ class SocraticProbeEngine:
         trigger_reason: str,
         metric_value: str,
         hook_key_id: Optional[str],
+        initial_status: str = "PENDING",
     ) -> ProbeAssessment:
         probe_id = f"probe-{secrets.token_hex(6)}"
         questions = self.build_questions(trigger_reason, tool_name)
@@ -452,13 +477,15 @@ class SocraticProbeEngine:
             trigger_reason=trigger_reason,
             metric_value=metric_value,
             questions=questions,
+            initial_status=initial_status,
         )
+        is_await = initial_status == "AWAITING_OPERATOR"
         ledger.append_audit(
             tool_name,
             428,
-            "T_SOCRATIC_PROBE_REQUIRED",
+            "T_OPERATOR_APPROVAL_REQUIRED" if is_await else "T_SOCRATIC_PROBE_REQUIRED",
             action_digest,
-            event_type="SOCRATIC_PROBE",
+            event_type="OPERATOR_APPROVAL_GATE" if is_await else "SOCRATIC_PROBE",
             hook_key_id=hook_key_id,
             probe_id=probe_id,
             metadata={
@@ -466,6 +493,7 @@ class SocraticProbeEngine:
                 "agent_id": agent_id,
                 "trigger_reason": trigger_reason,
                 "metric_value": metric_value,
+                "initial_status": initial_status,
                 "question_ids": [q["id"] for q in questions],
             },
         )
@@ -474,6 +502,7 @@ class SocraticProbeEngine:
             reason=trigger_reason,
             metric_value=metric_value,
             probe=probe,
+            awaiting_operator=is_await,
         )
 
     def evaluate_response(
@@ -499,6 +528,7 @@ class SocraticProbeEngine:
                 },
             )
 
+        agent_id = str(probe.get("agent_id") or hook_key_id or "default")
         norm_answers = {str(k): str(v) for k, v in answers.items()}
         res_hash = hashlib.sha256(
             canonical_json({"probe_id": probe_id, "answers": norm_answers, "signal": signal}).encode("utf-8")
@@ -523,7 +553,7 @@ class SocraticProbeEngine:
                 event_type="SOCRATIC_ESCALATION",
                 hook_key_id=hook_key_id,
                 probe_id=probe_id,
-                metadata={"halt_id": halt_id, "resolution_hash": res_hash},
+                metadata={"halt_id": halt_id, "agent_id": agent_id, "resolution_hash": res_hash},
             )
             return (
                 423,
@@ -550,8 +580,10 @@ class SocraticProbeEngine:
             problems.append("identical copy-pasted answer across all Socratic questions rejected")
 
         if problems:
-            next_attempts = int(probe.get("attempts", 0)) + 1
-            lock_status = "REJECTED" if next_attempts >= MAX_PROBE_ATTEMPTS else "PENDING"
+            total_agent_fails, now_locked = ledger.increment_agent_failure(
+                agent_id, probe_id, MAX_PROBE_ATTEMPTS
+            )
+            lock_status = "REJECTED" if now_locked else "PENDING"
             ledger.record_probe_rejection(
                 probe_id,
                 resolution_hash=res_hash,
@@ -568,9 +600,9 @@ class SocraticProbeEngine:
                 probe_id=probe_id,
                 metadata={
                     "problems": problems,
-                    "attempts": next_attempts,
+                    "agent_failed_attempts": total_agent_fails,
                     "probe_status": lock_status,
-                    "agent_id": probe.get("agent_id"),
+                    "agent_id": agent_id,
                     "resolution_hash": res_hash,
                 },
             )
@@ -580,18 +612,18 @@ class SocraticProbeEngine:
                     "detail": (
                         "Socratic probe locked (operator clearance required)"
                         if lock_status == "REJECTED"
-                        else "Socratic probe response inadequate; session remains locked"
+                        else "Socratic probe response inadequate; agent remains locked on pending probe"
                     ),
                     "status": "SOCRATIC_PROBE_REJECTED",
                     "probe_id": probe_id,
                     "probe_status": lock_status,
-                    "attempts": next_attempts,
-                    "remaining_attempts": max(0, MAX_PROBE_ATTEMPTS - next_attempts),
+                    "attempts": total_agent_fails,
+                    "remaining_attempts": max(0, MAX_PROBE_ATTEMPTS - total_agent_fails),
                     "problems": problems,
                 },
             )
 
-        # 3. Optional human-in-the-loop mode: record response & require explicit operator approval
+        # 3. Optional human-in-the-loop mode for S-tier probes
         if require_operator_approval_enabled():
             ledger.resolve_probe(
                 probe_id,
@@ -607,7 +639,7 @@ class SocraticProbeEngine:
                 event_type="SOCRATIC_RESOLUTION",
                 hook_key_id=hook_key_id,
                 probe_id=probe_id,
-                metadata={"session_id": probe["session_id"], "agent_id": probe.get("agent_id"), "resolution_hash": res_hash},
+                metadata={"session_id": probe["session_id"], "agent_id": agent_id, "resolution_hash": res_hash},
             )
             return (
                 202,
@@ -628,6 +660,7 @@ class SocraticProbeEngine:
             secret=secret,
         )
         self.reset_session(probe["session_id"])
+        ledger.clear_agent_state(agent_id)
         ledger.resolve_probe(
             probe_id,
             status="VERIFIED",
@@ -642,7 +675,7 @@ class SocraticProbeEngine:
             event_type="SOCRATIC_RESOLUTION",
             hook_key_id=hook_key_id,
             probe_id=probe_id,
-            metadata={"session_id": probe["session_id"], "agent_id": probe.get("agent_id"), "resolution_hash": res_hash},
+            metadata={"session_id": probe["session_id"], "agent_id": agent_id, "resolution_hash": res_hash},
         )
         return (
             200,
@@ -695,7 +728,7 @@ def create_socratic_router(
         hook_ctx: Dict[str, Any] = Depends(require_hook_dep),
     ) -> JSONResponse:
         ledger = get_ledger()
-        agent_id = str(hook_ctx.get("key_id") or "default")
+        agent_id = str(hook_ctx.get("agent_id") or hook_ctx.get("key_id") or "default")
         args: Dict[str, Any] = {}
         if req.disclosure is not None:
             args["_covenant_purpose_disclosure"] = req.disclosure
@@ -716,18 +749,23 @@ def create_socratic_router(
             tier=req.tier,
             arguments=args,
             action_digest=req.action_digest,
-            hook_key_id=hook_ctx.get("key_id"),
+            hook_key_id=agent_id,
         )
         if assessment.requires_probe and assessment.probe is not None:
+            if assessment.operator_locked:
+                status_str = "T_OPERATOR_LOCK_ACTIVE"
+                detail = f"Operator lock active on probe {assessment.probe['probe_id']}; operator clearance required"
+            elif assessment.awaiting_operator:
+                status_str = "T_OPERATOR_APPROVAL_REQUIRED"
+                detail = f"High-risk action requires human operator approval on probe {assessment.probe['probe_id']}"
+            else:
+                status_str = "T_SOCRATIC_PROBE_REQUIRED"
+                detail = f"Socratic probe required ({assessment.reason})"
             return JSONResponse(
                 status_code=428,
                 content={
-                    "detail": (
-                        f"Operator lock active on probe {assessment.probe['probe_id']}; operator clearance required"
-                        if assessment.operator_locked
-                        else f"Socratic probe required ({assessment.reason})"
-                    ),
-                    "status": "T_OPERATOR_LOCK_ACTIVE" if assessment.operator_locked else "T_SOCRATIC_PROBE_REQUIRED",
+                    "detail": detail,
+                    "status": status_str,
                     "probe_id": assessment.probe["probe_id"],
                     "session_id": assessment.probe["session_id"],
                     "agent_id": assessment.probe.get("agent_id", agent_id),
@@ -752,12 +790,13 @@ def create_socratic_router(
         hook_ctx: Dict[str, Any] = Depends(require_hook_dep),
     ) -> JSONResponse:
         ledger = get_ledger()
+        agent_id = str(hook_ctx.get("agent_id") or hook_ctx.get("key_id") or "default")
         status_code, body = probe_engine.evaluate_response(
             ledger=ledger,
             probe_id=probe_id,
             answers=req.answers,
             signal=req.signal,
-            hook_key_id=hook_ctx.get("key_id"),
+            hook_key_id=agent_id,
         )
         return JSONResponse(status_code=status_code, content=body)
 
@@ -785,6 +824,7 @@ def create_socratic_router(
             resolution_note="Approved by authenticated human operator",
         )
         probe_engine.reset_session(probe["session_id"])
+        ledger.clear_agent_state(str(probe.get("agent_id") or "default"))
         ledger.append_audit(
             "operator_probe_approve",
             200,
@@ -816,6 +856,7 @@ def create_socratic_router(
             resolution_note="Cleared by authenticated operator",
         )
         probe_engine.reset_session(probe["session_id"])
+        ledger.clear_agent_state(str(probe.get("agent_id") or "default"))
         ledger.append_audit(
             "operator_probe_clear",
             200,
@@ -871,21 +912,22 @@ async def _standalone_hook_auth(
     if not expected_token or not x_hook_token or not hmac.compare_digest(x_hook_token, expected_token):
         raise HTTPException(status_code=401, detail="Unauthorized hook token")
     if not require_signed_hooks_enabled():
-        return {"key_id": "unsigned", "signed": False}
+        return {"agent_id": "unsigned", "key_id": "unsigned", "signed": False}
     raw_body = await request.body()
     ledger = _standalone_ledger()
-    res = verify_hook_request(
+    registry = load_policy_registry()
+    res, canonical_agent_id = verify_hook_request_multi(
         method=request.method,
         path=request.url.path,
         raw_body=raw_body,
         headers=request.headers,
-        secret=resolve_hook_signing_secret(),
+        key_candidates=registry.agent_key_candidates(resolve_hook_signing_secret()),
         nonce_checker=ledger.record_nonce_if_fresh,
         skew_seconds=max_skew_seconds(),
     )
     if not res.valid:
         raise HTTPException(status_code=401, detail=f"Signed hook verification failed: {res.reason}")
-    return {"key_id": res.key_id, "signed": True, "nonce": res.nonce}
+    return {"agent_id": canonical_agent_id, "key_id": canonical_agent_id, "claimed_key_id": res.key_id, "signed": True, "nonce": res.nonce}
 
 
 app = FastAPI(title="Earthling Covenant Socratic Probe Router", version="5.0.1")

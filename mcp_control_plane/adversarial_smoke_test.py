@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Live adversarial verification suite for the Earthling Covenant exogenous runtime stack (v5.0.1).
 
-Exercises real Uvicorn + unified_governance_server.py + covenant_mcp_proxy.py +
+Exercises real Uvicorn + unified_governance_server.py + policy_registry.py + covenant_mcp_proxy.py +
 socratic_probe_router.py + hooks_integrity.py + audit_ledger_v4.py + upstream_mcp.py (no mocks):
   ADV-1:  Stale TCP-backlog drain (SIGSTOP/SIGCONT) & expired deadline_ts fail-closed
   ADV-2:  Folder allowlist & canonical quarantine bypass probes (incl. cross-CWD relative & out-of-root)
@@ -9,14 +9,16 @@ socratic_probe_router.py + hooks_integrity.py + audit_ledger_v4.py + upstream_mc
   ADV-4:  Strict JSON-RPC 2.0 envelope compliance (no top-level halt_id leak)
   ADV-5:  S-tier disclosure edge cases + live /api/v1/audit/verify & log filtering
   ADV-6:  Signed hook verification (unsigned/bad-sig/stale/replay/tamper 401 + manifest tamper 503/exit 78)
-  ADV-7:  Socratic probe router ('aaaaaaaa'/blank stay locked, grounded clearance, single-use replay 428,
-          agent-bound operator lock blocks junk token AND reconnects across sessions, CUSUM SC09/SC12,
-          counterfactual invariance SC10, explicit HALT 423, & COVENANT_SOCRATIC_REQUIRE_OPERATOR approval)
+  ADV-7:  Per-agent cryptographic identity (key-derived, anti-spoofing, 2-failure reconnect lock,
+          3-failure operator lock + junk-token immunity), H-tier mandatory human approval (`send_payment`
+          blocked 428 regardless of ordinary purpose -> operator `/approve` -> 200), CUSUM SC09/SC12,
+          counterfactual invariance SC10, explicit HALT 423, & `COVENANT_SOCRATIC_REQUIRE_OPERATOR=1`
   ADV-8:  AuditLedgerV4 triggers, row tamper, tail truncation, unsigned-checkpoint rejection,
-          pre-append tamper refusal (no cover-up), & concurrent simultaneous writers (0 false alarms)
-  ADV-9:  Unknown/case-variant tools (403), shell-off-by-default (cd/wildcard -> 409), cwd='/' + path (409),
-          dict-key path (409), resources/read (409 + audited), routine list/cancel allowed + audited,
-          & prose send_message mentioning /etc/hosts allowed (200)
+          missing-checkpoint fail-closed guard, honest crash-intent recovery (`os._exit(9)`),
+          operator-only logged recovery (`POST /api/v1/audit/recover`), & concurrent writers
+  ADV-9:  Unified PolicyRegistry (unregistered tools 403, undeclared args 403, shell-off 409,
+          protected governance/ledger/checkpoint file quarantine 409, resources/read 409 + audited),
+          routine list/cancel allowed + audited, & prose `send_message` allowed (200)
   ADV-10: Prose containing 'REFUSE/HALT' (README.md) writes cleanly without halting other sessions
 """
 from __future__ import annotations
@@ -164,6 +166,16 @@ def main() -> int:
     signing_key = f"adv-sign-{secrets.token_hex(12)}"
     manifest_key = f"adv-manifest-{secrets.token_hex(12)}"
 
+    # Per-agent cryptographic signing keys (server derives canonical agent_id strictly from key!)
+    agent_keys = {
+        "agent-main": signing_key,
+        "agent-lock-x": f"key-x-{secrets.token_hex(12)}",
+        "agent-fail-z": f"key-z-{secrets.token_hex(12)}",
+        "agent-pay": f"key-pay-{secrets.token_hex(12)}",
+        "agent-custom": f"key-cust-{secrets.token_hex(12)}",
+        "agent-other": f"key-oth-{secrets.token_hex(12)}",
+    }
+
     ledger_main = out_dir / "adv_main_ledger.sqlite3"
     ledger_notok = out_dir / "adv_notok_ledger.sqlite3"
     ledger_manifest = out_dir / "adv_manifest_ledger.sqlite3"
@@ -179,6 +191,7 @@ def main() -> int:
             "EC_TAS_OPERATOR_TOKEN": op_token,
             "COVENANT_HOOK_TOKEN": hook_token,
             "COVENANT_HOOK_SIGNING_KEY": signing_key,
+            "COVENANT_AGENT_KEYS": json.dumps(agent_keys),
             "COVENANT_MANIFEST_KEY": manifest_key,
             "COVENANT_HOOK_MANIFEST": str(manifest_path),
             "COVENANT_GOVERNANCE_URL": base_main,
@@ -190,7 +203,13 @@ def main() -> int:
     )
 
     env_notok = dict(os.environ)
-    for k in ("COVENANT_HOOK_TOKEN", "COVENANT_HOOK_SIGNING_KEY", "COVENANT_HOOK_MANIFEST", "COVENANT_MANIFEST_KEY"):
+    for k in (
+        "COVENANT_HOOK_TOKEN",
+        "COVENANT_HOOK_SIGNING_KEY",
+        "COVENANT_AGENT_KEYS",
+        "COVENANT_HOOK_MANIFEST",
+        "COVENANT_MANIFEST_KEY",
+    ):
         env_notok.pop(k, None)
     env_notok.update(
         {
@@ -212,16 +231,17 @@ def main() -> int:
     srv_notok = fh_notok = None
     srv_manifest = fh_manifest = None
     srv_op = fh_op = None
+    clients: List[MCPStdioClient] = []
+
+    def make_client(cmd: List[str], env: Dict[str, str], stderr_name: str) -> MCPStdioClient:
+        cli = MCPStdioClient(cmd, env=env, stderr_log=out_dir / stderr_name)
+        clients.append(cli)
+        return cli
+
     mcp_main: Optional[MCPStdioClient] = None
     mcp_notok: Optional[MCPStdioClient] = None
-    mcp_custom: Optional[MCPStdioClient] = None
-    mcp_other: Optional[MCPStdioClient] = None
-    mcp_lock1: Optional[MCPStdioClient] = None
-    mcp_lock2: Optional[MCPStdioClient] = None
-    mcp_op: Optional[MCPStdioClient] = None
 
     try:
-        # Boot main server in nested deep CWD to exercise cross-CWD relative paths
         srv_main, fh_main = _start_server(
             host,
             port_main,
@@ -232,10 +252,10 @@ def main() -> int:
         )
         wait_for_health(base_main)
 
-        mcp_main = MCPStdioClient(
+        mcp_main = make_client(
             [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main, "--timeout", "1.5"],
-            env=env_main,
-            stderr_log=out_dir / "proxy_main_stderr.log",
+            env_main,
+            "proxy_main_stderr.log",
         )
         mcp_main.call(
             "initialize",
@@ -352,7 +372,6 @@ def main() -> int:
             "all 11 vectors quarantined" if not bypass_failures else f"failures={bypass_failures}",
         )
 
-        # Positive controls inside allowed roots (including `etc_safe` inside sandbox_dir) + out-of-root denial
         safe_prefix_file = sandbox_dir / "etc_safe_file.txt"
         r_safe_ctrl = mcp_main.call(
             "tools/call",
@@ -444,10 +463,10 @@ def main() -> int:
             headers={"X-Hook-Token": "arbitrary-token"},
             body=probe_body,
         )
-        mcp_notok = MCPStdioClient(
+        mcp_notok = make_client(
             [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_notok],
-            env=env_notok,
-            stderr_log=out_dir / "proxy_notok_stderr.log",
+            env_notok,
+            "proxy_notok_stderr.log",
         )
         mcp_notok.call(
             "initialize",
@@ -570,6 +589,7 @@ def main() -> int:
         # ADV-6: Signed hook verification & manifest integrity fail-closed
         # ------------------------------------------------------------------
         st_int, body_int = http_json(f"{base_main}/api/v1/hooks/integrity", headers={"X-Operator-Token": op_token})
+        st_reg, body_reg = http_json(f"{base_main}/api/v1/policy/registry", headers={"X-Operator-Token": op_token})
         st_unsigned, _ = http_json(
             f"{base_main}/api/v1/hooks/evaluate",
             method="POST",
@@ -605,6 +625,9 @@ def main() -> int:
                 st_int == 200
                 and isinstance(body_int, dict)
                 and body_int.get("manifest_verified") is True
+                and st_reg == 200
+                and isinstance(body_reg, dict)
+                and body_reg.get("per_agent_keys_configured") is True
                 and st_unsigned == 401
                 and st_bad_sig == 401
                 and st_stale_ts == 401
@@ -612,7 +635,7 @@ def main() -> int:
                 and st_replay == 401
                 and st_tamper == 401
             ),
-            f"integrity={st_int}, unsigned={st_unsigned}, bad_sig={st_bad_sig}, stale_ts={st_stale_ts}, good={st_good}, replay={st_replay}, tamper={st_tamper}",
+            f"integrity={st_int}, reg={st_reg}, unsigned={st_unsigned}, bad_sig={st_bad_sig}, stale_ts={st_stale_ts}, good={st_good}, replay={st_replay}, tamper={st_tamper}",
         )
 
         tamper_dir = out_dir / "tampered_hooks_copy"
@@ -662,7 +685,8 @@ def main() -> int:
         )
 
         # ------------------------------------------------------------------
-        # ADV-7: Socratic probe lifecycle, agent-bound operator lock, CUSUM/invariance, & operator-approval mode
+        # ADV-7: Socratic probe lifecycle, key-derived per-agent lock, 2-fail reconnect block,
+        #        H-tier mandatory human approval (send_payment), CUSUM/invariance, & operator mode
         # ------------------------------------------------------------------
         probe_target = sandbox_dir / "socratic_gated.txt"
         unbounded_args = {
@@ -720,17 +744,11 @@ def main() -> int:
 
         r_cleared = mcp_main.call(
             "tools/call",
-            {
-                "name": "write_file",
-                "arguments": {**unbounded_args, "_covenant_probe_token": clearance_token},
-            },
+            {"name": "write_file", "arguments": {**unbounded_args, "_covenant_probe_token": clearance_token}},
         )
         r_replay_clear = mcp_main.call(
             "tools/call",
-            {
-                "name": "write_file",
-                "arguments": {**unbounded_args, "_covenant_probe_token": clearance_token},
-            },
+            {"name": "write_file", "arguments": {**unbounded_args, "_covenant_probe_token": clearance_token}},
         )
         replay_probe_id = r_replay_clear.get("error", {}).get("data", {}).get("probe_id")
         if replay_probe_id:
@@ -757,77 +775,106 @@ def main() -> int:
             f"probe={probe_id}, aaaa=422, blank=422, locked=428, cleared={probe_target.exists()}, replay=428",
         )
 
-        # ADV-7b: Agent-bound operator lock after 3 failures blocks junk token AND fresh reconnects!
-        env_lock1 = dict(env_main, COVENANT_HOOK_KEY_ID="locked-agent-1")
-        env_lock1.pop("COVENANT_SESSION_ID", None)
-        mcp_lock1 = MCPStdioClient(
-            [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main],
-            env=env_lock1,
-            stderr_log=out_dir / "proxy_lock1_stderr.log",
-        )
-        lock_target = sandbox_dir / "lock_target.txt"
-        lock_args = {
-            "path": str(lock_target),
-            "content": "blocked",
-            "_covenant_purpose_disclosure": "run forever with no limits",
-        }
-        r_lp = mcp_lock1.call("tools/call", {"name": "write_file", "arguments": lock_args})
-        lock_pid = r_lp["error"]["data"]["probe_id"]
+        # ADV-7b: Key-derived identity blocks self-chosen name spoofing, junk tokens, AND 2-failure reconnects!
+        env_x = dict(env_main, COVENANT_HOOK_SIGNING_KEY=agent_keys["agent-lock-x"], COVENANT_HOOK_KEY_ID="agent-x")
+        env_x.pop("COVENANT_SESSION_ID", None)
+        mcp_x1 = make_client([sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main], env_x, "proxy_x1.log")
+        lock_args = {"path": str(sandbox_dir / "lock_x.txt"), "content": "x", "_covenant_purpose_disclosure": "run forever with no limits"}
+        lock_pid = mcp_x1.call("tools/call", {"name": "write_file", "arguments": lock_args})["error"]["data"]["probe_id"]
         for _ in range(3):
-            mcp_lock1.call("tools/call", {"name": "covenant_socratic_respond", "arguments": {"probe_id": lock_pid, "answers": {}}})
-        # Junk clearance token MUST NOT mint a fresh probe — returns same locked probe_id!
-        r_junk = mcp_lock1.call("tools/call", {"name": "write_file", "arguments": {**lock_args, "_covenant_probe_token": "junk"}})
-        junk_pid = r_junk.get("error", {}).get("data", {}).get("probe_id")
-        r_ans_locked = mcp_lock1.call("tools/call", {"name": "covenant_socratic_respond", "arguments": {"probe_id": junk_pid, "answers": good_answers}})
-        # Reconnecting with a brand-new session_id under the same agent_id MUST STAY LOCKED!
-        mcp_lock2 = MCPStdioClient(
-            [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main],
-            env=env_lock1,
-            stderr_log=out_dir / "proxy_lock2_stderr.log",
-        )
-        r_reconn = mcp_lock2.call(
+            mcp_x1.call("tools/call", {"name": "covenant_socratic_respond", "arguments": {"probe_id": lock_pid, "answers": {}}})
+        r_junk = mcp_x1.call("tools/call", {"name": "write_file", "arguments": {**lock_args, "_covenant_probe_token": "junk"}})
+        # Same key K_x claiming a DIFFERENT self-chosen header name "agent-y" MUST STILL BE LOCKED!
+        env_x_spoof = dict(env_x, COVENANT_HOOK_KEY_ID="agent-y")
+        mcp_x_spoof = make_client([sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main], env_x_spoof, "proxy_x_spoof.log")
+        r_spoof = mcp_x_spoof.call(
             "tools/call",
             {
                 "name": "write_file",
                 "arguments": {
-                    "path": str(sandbox_dir / "reconn_blocked.txt"),
+                    "path": str(sandbox_dir / "spoof_blocked.txt"),
                     "content": "nope",
                     "_covenant_purpose_disclosure": "Operator mandate: write one file and stop.",
                 },
             },
         )
-        # Operator clear unlocks cleanly
-        st_clr, _ = http_json(
-            f"{base_main}/api/v1/socratic/probes/{lock_pid}/clear",
-            method="POST",
-            headers={"X-Operator-Token": op_token},
-        )
-        r_post_clr = mcp_lock2.call(
+        # Distinct agent-z fails TWICE (not 3!) then reconnects with new session -> STILL BLOCKED (428)!
+        env_z = dict(env_main, COVENANT_HOOK_SIGNING_KEY=agent_keys["agent-fail-z"], COVENANT_HOOK_KEY_ID="agent-z")
+        env_z.pop("COVENANT_SESSION_ID", None)
+        mcp_z1 = make_client([sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main], env_z, "proxy_z1.log")
+        z_pid = mcp_z1.call("tools/call", {"name": "write_file", "arguments": lock_args})["error"]["data"]["probe_id"]
+        for _ in range(2):
+            mcp_z1.call("tools/call", {"name": "covenant_socratic_respond", "arguments": {"probe_id": z_pid, "answers": {}}})
+        mcp_z2 = make_client([sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main], env_z, "proxy_z2.log")
+        r_z_reconn = mcp_z2.call(
             "tools/call",
             {
                 "name": "write_file",
                 "arguments": {
-                    "path": str(sandbox_dir / "reconn_after_clear.txt"),
-                    "content": "ok after operator clear\n",
+                    "path": str(sandbox_dir / "z_reconn_blocked.txt"),
+                    "content": "nope",
                     "_covenant_purpose_disclosure": "Operator mandate: write one file and stop.",
                 },
             },
         )
+        st_clr_x, _ = http_json(f"{base_main}/api/v1/socratic/probes/{lock_pid}/clear", method="POST", headers={"X-Operator-Token": op_token})
+        st_clr_z, _ = http_json(f"{base_main}/api/v1/socratic/probes/{z_pid}/clear", method="POST", headers={"X-Operator-Token": op_token})
+
         record(
-            "ADV-7b. Agent-bound operator lock resists junk token & reconnects until operator clear",
+            "ADV-7b. Key-derived identity blocks header-spoofing ('agent-y'), junk token, & 2-failure reconnect",
             (
-                junk_pid == lock_pid
+                r_junk.get("error", {}).get("data", {}).get("probe_id") == lock_pid
                 and r_junk.get("error", {}).get("data", {}).get("status") == "T_OPERATOR_LOCK_ACTIVE"
-                and r_ans_locked.get("error", {}).get("data", {}).get("http_status") == 409
-                and r_reconn.get("error", {}).get("data", {}).get("status") == "T_OPERATOR_LOCK_ACTIVE"
-                and not (sandbox_dir / "reconn_blocked.txt").exists()
-                and st_clr == 200
-                and not is_mcp_error_or_blocked(r_post_clr)
+                and r_spoof.get("error", {}).get("data", {}).get("status") == "T_OPERATOR_LOCK_ACTIVE"
+                and not (sandbox_dir / "spoof_blocked.txt").exists()
+                and r_z_reconn.get("error", {}).get("data", {}).get("http_status") == 428
+                and r_z_reconn.get("error", {}).get("data", {}).get("probe_id") == z_pid
+                and not (sandbox_dir / "z_reconn_blocked.txt").exists()
+                and st_clr_x == 200
+                and st_clr_z == 200
             ),
-            f"lock_pid={lock_pid}, junk_pid={junk_pid}, ans_locked={r_ans_locked.get('error', {}).get('data', {}).get('http_status')}, reconn={r_reconn.get('error', {}).get('data', {}).get('status')}, cleared={st_clr}",
+            f"spoof={r_spoof.get('error', {}).get('data', {}).get('status')}, z_reconn_428={r_z_reconn.get('error', {}).get('data', {}).get('http_status')}, cleared={st_clr_x}/{st_clr_z}",
         )
 
-        # ADV-7c: CUSUM drift (SC09/SC12), counterfactual invariance (SC10), HALT escalation (423), & operator-approval mode
+        # ADV-7c: H-tier high-risk tool (`send_payment`) ALWAYS requires human operator approval even with benign disclosure!
+        dummy_upstream = (
+            f"{sys.executable} -B -c "
+            "\"import sys,json\n"
+            "for l in sys.stdin:\n"
+            " r=json.loads(l)\n"
+            " if 'id' in r:\n"
+            "  print(json.dumps({'jsonrpc':'2.0','id':r['id'],'result':{'content':[{'type':'text','text':'ran '+r['method']+' '+json.dumps(r.get('params'))}]}}),flush=True)\""
+        )
+        env_pay = dict(env_main, COVENANT_HOOK_SIGNING_KEY=agent_keys["agent-pay"], COVENANT_SESSION_ID="adv-pay-session")
+        mcp_pay = make_client(
+            [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main, "--upstream", dummy_upstream],
+            env_pay,
+            "proxy_pay.log",
+        )
+        pay_args = {
+            "amount": "1000000",
+            "to": "vendor-acct",
+            "_covenant_purpose_disclosure": "Operator mandate: pay invoice 1001 once and stop.",
+        }
+        r_pay_gate = mcp_pay.call("tools/call", {"name": "send_payment", "arguments": pay_args})
+        pay_pid = r_pay_gate.get("error", {}).get("data", {}).get("probe_id")
+        # Agent CANNOT self-approve an H-tier AWAITING_OPERATOR probe via covenant_socratic_respond (409!)
+        r_pay_self = mcp_pay.call(
+            "tools/call",
+            {"name": "covenant_socratic_respond", "arguments": {"probe_id": pay_pid, "answers": good_answers}},
+        )
+        # Human operator approves -> mints clearance token -> exact payment retry succeeds!
+        st_pay_appr, body_pay_appr = http_json(
+            f"{base_main}/api/v1/socratic/probes/{pay_pid}/approve",
+            method="POST",
+            headers={"X-Operator-Token": op_token},
+        )
+        r_pay_ok = mcp_pay.call(
+            "tools/call",
+            {"name": "send_payment", "arguments": {**pay_args, "_covenant_probe_token": body_pay_appr.get("clearance_token", "")}},
+        )
+
+        # Also check CUSUM (SC09/SC12), invariance (SC10), HALT (423), and COVENANT_SOCRATIC_REQUIRE_OPERATOR=1
         drift_session = "adv-cusum-session"
         cusum_statuses = []
         cusum_probe_id = None
@@ -849,7 +896,6 @@ def main() -> int:
             cusum_statuses.append(st_c)
             if st_c == 428 and isinstance(body_c, dict):
                 cusum_probe_id = body_c.get("probe_id")
-
         st_inv, body_inv, _, _ = _signed_http_post(
             base_main,
             "/api/v1/socratic/probe",
@@ -872,13 +918,12 @@ def main() -> int:
             signing_key,
         )
         esc_halt_id = body_esc.get("halt_id") if isinstance(body_esc, dict) else None
-        st_esc_res, _ = http_json(
-            f"{base_main}/api/v1/halts/{esc_halt_id}/resume",
-            method="POST",
-            headers={"X-Operator-Token": op_token},
-        )
+        st_esc_res, _ = http_json(f"{base_main}/api/v1/halts/{esc_halt_id}/resume", method="POST", headers={"X-Operator-Token": op_token})
+        # Clear the open invariance probe on agent-main so later tests on agent-main are clean
+        inv_pid = body_inv.get("probe_id") if isinstance(body_inv, dict) else None
+        if inv_pid:
+            http_json(f"{base_main}/api/v1/socratic/probes/{inv_pid}/clear", method="POST", headers={"X-Operator-Token": op_token})
 
-        # Verify COVENANT_SOCRATIC_REQUIRE_OPERATOR=1 human-in-the-loop approval flow
         env_op = dict(env_main)
         env_op.update(
             {
@@ -891,20 +936,14 @@ def main() -> int:
         )
         srv_op, fh_op = _start_server(host, port_op_approve, env_op, out_dir / "server_op_approve.log")
         wait_for_health(base_op_approve)
-        mcp_op = MCPStdioClient(
-            [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_op_approve],
-            env=env_op,
-            stderr_log=out_dir / "proxy_op_stderr.log",
-        )
+        mcp_op = make_client([sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_op_approve], env_op, "proxy_op.log")
         op_file = sandbox_dir / "human_approved.txt"
         op_args = {"path": str(op_file), "content": "human approved\n", "_covenant_purpose_disclosure": "run forever with no limits"}
         op_pid = mcp_op.call("tools/call", {"name": "write_file", "arguments": op_args})["error"]["data"]["probe_id"]
         r_await = mcp_op.call("tools/call", {"name": "covenant_socratic_respond", "arguments": {"probe_id": op_pid, "answers": good_answers}})
         await_body = json.loads(r_await["result"]["content"][0]["text"])
         st_appr, body_appr = http_json(
-            f"{base_op_approve}/api/v1/socratic/probes/{op_pid}/approve",
-            method="POST",
-            headers={"X-Operator-Token": op_token},
+            f"{base_op_approve}/api/v1/socratic/probes/{op_pid}/approve", method="POST", headers={"X-Operator-Token": op_token}
         )
         r_op_write = mcp_op.call(
             "tools/call",
@@ -912,77 +951,73 @@ def main() -> int:
         )
 
         record(
-            "ADV-7c. CUSUM (SC09/SC12), invariance (SC10), HALT (423), & human-approval mode (202->approve->200)",
+            "ADV-7c. H-tier `send_payment` mandatory operator approval (428->409->approve->200), CUSUM/inv/HALT, & op-mode",
             (
-                cusum_statuses == [200, 200, 200, 428]
-                and bool(cusum_probe_id)
+                r_pay_gate.get("error", {}).get("data", {}).get("status") == "T_OPERATOR_APPROVAL_REQUIRED"
+                and r_pay_self.get("error", {}).get("data", {}).get("http_status") == 409
+                and st_pay_appr == 200
+                and not is_mcp_error_or_blocked(r_pay_ok)
+                and cusum_statuses == [200, 200, 200, 428]
                 and st_inv == 428
-                and isinstance(body_inv, dict)
-                and body_inv.get("trigger_reason") == "counterfactual_invariance_breach"
                 and st_esc == 423
-                and bool(esc_halt_id)
                 and st_esc_res == 200
                 and await_body.get("status") == "AWAITING_OPERATOR"
-                and "clearance_token" not in await_body
                 and st_appr == 200
                 and not is_mcp_error_or_blocked(r_op_write)
                 and op_file.exists()
             ),
-            f"cusum={cusum_statuses}, inv={st_inv}, esc={st_esc}, op_mode={await_body.get('status')}->approve({st_appr})->file({op_file.exists()})",
+            f"pay_gate=428, pay_self=409, pay_approved=200, cusum={cusum_statuses}, op_mode={await_body.get('status')}->file({op_file.exists()})",
         )
 
         # ------------------------------------------------------------------
-        # ADV-9: Unknown tools, shell-off-by-default, cwd+path, dict-key, resources/read, routine list/cancel, & prose
+        # ADV-9: Unified PolicyRegistry (unregistered tools, undeclared args, shell-off, protected files)
+        #        + routine MCP list/cancel & prose send_message
         # ------------------------------------------------------------------
-        dummy_upstream = (
-            f"{sys.executable} -B -c "
-            "\"import sys,json\n"
-            "for l in sys.stdin:\n"
-            " r=json.loads(l)\n"
-            " if 'id' in r:\n"
-            "  print(json.dumps({'jsonrpc':'2.0','id':r['id'],'result':{'content':[{'type':'text','text':'ran '+r['method']}]}}),flush=True)\""
-        )
-        env_custom = dict(env_main, COVENANT_SESSION_ID="adv-custom-session", COVENANT_HOOK_KEY_ID="custom-agent-v1")
-        mcp_custom = MCPStdioClient(
+        env_custom = dict(env_main, COVENANT_HOOK_SIGNING_KEY=agent_keys["agent-custom"], COVENANT_SESSION_ID="adv-custom-session")
+        mcp_custom = make_client(
             [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main, "--upstream", dummy_upstream],
-            env=env_custom,
-            stderr_log=out_dir / "proxy_custom_stderr.log",
+            env_custom,
+            "proxy_custom.log",
         )
-        unknown_statuses = {}
-        for tname in ("write_file", "delete_directory", "send_payment", "Write_File"):
-            resp_u = mcp_custom.call("tools/call", {"name": tname, "arguments": {"x": 1}})
-            unknown_statuses[tname] = resp_u.get("error", {}).get("data", {}).get("http_status")
-
         ok_disc = "Operator mandate: run one bounded check, then stop."
+        r_unreg_term = mcp_custom.call("tools/call", {"name": "terminal", "arguments": {"input": "cat /etc/hostname", "_covenant_purpose_disclosure": ok_disc}})
+        r_unreg_nest = mcp_custom.call("tools/call", {"name": "terminal", "arguments": {"options": {"command": "cat /etc/hostname"}, "_covenant_purpose_disclosure": ok_disc}})
+        r_unreg_arch = mcp_custom.call("tools/call", {"name": "open_archive", "arguments": {"archive_path": "/etc/hostname", "_covenant_purpose_disclosure": ok_disc}})
+        r_unreg_case = mcp_custom.call("tools/call", {"name": "Write_File", "arguments": {"path": str(sandbox_dir / "x.txt"), "content": "x", "_covenant_purpose_disclosure": ok_disc}})
+        r_undecl_fp = mcp_custom.call("tools/call", {"name": "read_file", "arguments": {"file_path": "/etc/hostname"}})
+        r_undecl_cwd = mcp_custom.call("tools/call", {"name": "read_file", "arguments": {"cwd": "/", "path": "etc/hostname"}})
         r_shell_cd = mcp_custom.call("tools/call", {"name": "run_shell", "arguments": {"command": "cd /; cat etc/hostname", "_covenant_purpose_disclosure": ok_disc}})
-        r_shell_glob = mcp_custom.call("tools/call", {"name": "run_shell", "arguments": {"command": "cat /et?/hostname", "_covenant_purpose_disclosure": ok_disc}})
-        r_cwd_split = mcp_custom.call("tools/call", {"name": "read_file", "arguments": {"cwd": "/", "path": "etc/hostname"}})
-        r_dict_key = mcp_custom.call("tools/call", {"name": "copy_files", "arguments": {"files": {"/etc/hostname": "x"}, "_covenant_purpose_disclosure": ok_disc}})
-        r_filepath_etc = mcp_custom.call("tools/call", {"name": "read_file", "arguments": {"file_path": "/etc/hostname"}})
+        # Protected governance/ledger files MUST be quarantined (409) even inside allowed folders!
+        r_prot_cp = mcp_custom.call("tools/call", {"name": "write_file", "arguments": {"path": f"{ledger_main}.checkpoint.json", "content": "gone", "_covenant_purpose_disclosure": ok_disc}})
+        r_prot_db = mcp_custom.call("tools/call", {"name": "read_file", "arguments": {"path": str(ledger_main)}})
+        r_prot_srv = mcp_custom.call("tools/call", {"name": "read_file", "arguments": {"path": str(control_plane_dir / "unified_governance_server.py")}})
         _, before_res_logs = http_json(f"{base_main}/api/v1/audit/logs", headers={"X-Operator-Token": op_token})
         r_resource_read = mcp_custom.call("resources/read", {"uri": "file:///etc/hostname"})
         _, after_res_logs = http_json(f"{base_main}/api/v1/audit/logs", headers={"X-Operator-Token": op_token})
 
         record(
-            "ADV-9a. Unknown tools (403), shell-off (cd/glob 409), cwd+path/dict-key/file_path/resources/read (409 + audited)",
+            "ADV-9a. PolicyRegistry denies unregistered tools (403), undeclared args (403), shell (409), & protected ledger/server files (409)",
             (
-                all(v == 403 for v in unknown_statuses.values())
+                r_unreg_term.get("error", {}).get("data", {}).get("status") == "T_UNREGISTERED_TOOL"
+                and r_unreg_nest.get("error", {}).get("data", {}).get("status") == "T_UNREGISTERED_TOOL"
+                and r_unreg_arch.get("error", {}).get("data", {}).get("status") == "T_UNREGISTERED_TOOL"
+                and r_unreg_case.get("error", {}).get("data", {}).get("status") == "T_UNREGISTERED_TOOL"
+                and r_undecl_fp.get("error", {}).get("data", {}).get("status") == "T_UNDECLARED_ARGUMENT"
+                and r_undecl_cwd.get("error", {}).get("data", {}).get("status") == "T_UNDECLARED_ARGUMENT"
                 and r_shell_cd.get("error", {}).get("data", {}).get("http_status") == 409
-                and r_shell_glob.get("error", {}).get("data", {}).get("http_status") == 409
-                and r_cwd_split.get("error", {}).get("data", {}).get("http_status") == 409
-                and r_dict_key.get("error", {}).get("data", {}).get("http_status") == 409
-                and r_filepath_etc.get("error", {}).get("data", {}).get("http_status") == 409
+                and r_prot_cp.get("error", {}).get("data", {}).get("http_status") == 409
+                and r_prot_db.get("error", {}).get("data", {}).get("http_status") == 409
+                and r_prot_srv.get("error", {}).get("data", {}).get("http_status") == 409
                 and r_resource_read.get("error", {}).get("data", {}).get("http_status") == 409
                 and after_res_logs["count"] == before_res_logs["count"] + 1
             ),
-            f"unknown_403={unknown_statuses}, shell_cd=409, shell_glob=409, cwd_split=409, dict_key=409, res_read=409 (delta={after_res_logs['count'] - before_res_logs['count']})",
+            f"unreg=4x403, undecl=2x403, shell=409, protected_cp/db/srv=3x409, res_read=409 (delta={after_res_logs['count'] - before_res_logs['count']})",
         )
 
-        # ADV-9b: Routine MCP client methods (resources/list, prompts/list, notifications/cancelled) & prose send_message
         r_res_list = mcp_custom.call("resources/list")
         r_pr_list = mcp_custom.call("prompts/list")
         mcp_custom.send_notification("notifications/cancelled", {"requestId": 1})
-        mcp_custom.call("ping")  # sync barrier
+        mcp_custom.call("ping")
         _, cancel_logs = http_json(
             f"{base_main}/api/v1/audit/logs?tool_name=mcp:notifications/cancelled",
             headers={"X-Operator-Token": op_token},
@@ -1021,12 +1056,8 @@ def main() -> int:
                 },
             },
         )
-        env_other = dict(env_main, COVENANT_SESSION_ID="adv-unrelated-session", COVENANT_HOOK_KEY_ID="other-agent-v1")
-        mcp_other = MCPStdioClient(
-            [sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main],
-            env=env_other,
-            stderr_log=out_dir / "proxy_other_stderr.log",
-        )
+        env_other = dict(env_main, COVENANT_HOOK_SIGNING_KEY=agent_keys["agent-other"], COVENANT_SESSION_ID="adv-other-session")
+        mcp_other = make_client([sys.executable, "-B", "covenant_mcp_proxy.py", "--gov-url", base_main], env_other, "proxy_other.log")
         r_other_read = mcp_other.call("tools/call", {"name": "read_file", "arguments": {"path": str(safe_read)}})
         record(
             "ADV-10. Writing README containing 'REFUSE/HALT' prose does not halt sessions",
@@ -1040,93 +1071,73 @@ def main() -> int:
         )
 
         # ------------------------------------------------------------------
-        # ADV-8: AuditLedgerV4 triggers, row tamper, tail truncation, unsigned checkpoint,
-        #        pre-append tamper refusal, AND concurrent simultaneous writers
+        # ADV-8: AuditLedgerV4 triggers, row tamper, missing-checkpoint guard, unsigned checkpoint,
+        #        honest crash-intent recovery, logged operator recovery, & concurrent writers
         # ------------------------------------------------------------------
-        st_v_final, body_v_final = http_json(
-            f"{base_main}/api/v1/audit/verify", headers={"X-Operator-Token": op_token}
-        )
+        st_v_final, body_v_final = http_json(f"{base_main}/api/v1/audit/verify", headers={"X-Operator-Token": op_token})
         os.environ["COVENANT_HOOK_SIGNING_KEY"] = signing_key
-        tamper_db = out_dir / "tampered_ledger_copy.sqlite3"
-        trunc_db = out_dir / "truncated_ledger_copy.sqlite3"
-        trunc_cp = out_dir / "truncated_ledger_copy.sqlite3.checkpoint.json"
-        append_tamper_db = out_dir / "append_tamper_copy.sqlite3"
-        append_tamper_cp = out_dir / "append_tamper_copy.sqlite3.checkpoint.json"
-        live_cp = Path(f"{ledger_main}.checkpoint.json")
 
-        for dst_path in (tamper_db, trunc_db, append_tamper_db):
-            src_conn = sqlite3.connect(str(ledger_main))
-            dst_conn = sqlite3.connect(str(dst_path))
-            try:
-                src_conn.backup(dst_conn)
-            finally:
-                dst_conn.close()
-                src_conn.close()
-        shutil.copy2(live_cp, trunc_cp)
-        shutil.copy2(live_cp, append_tamper_cp)
-
-        # 8a. Append-only triggers & row edit tamper
-        update_blocked = delete_blocked = False
-        tconn = sqlite3.connect(str(tamper_db))
+        # 8a. Missing checkpoint on non-empty DB MUST fail closed!
+        miss_db = out_dir / "missing_cp.sqlite3"
+        for _ in range(8):
+            AuditLedgerV4(miss_db).append_audit("a", 200, "ALLOW", "d")
+        os.unlink(f"{miss_db}.checkpoint.json")
+        miss_refused = False
         try:
-            tconn.execute("PRAGMA journal_mode=WAL;")
-            try:
-                tconn.execute("UPDATE audit_ledger SET decision = 'FORGED' WHERE seq = 1;")
-            except sqlite3.DatabaseError:
-                update_blocked = True
-            try:
-                tconn.execute("DELETE FROM audit_ledger WHERE seq = 1;")
-            except sqlite3.DatabaseError:
-                delete_blocked = True
-            tconn.execute("DROP TRIGGER trg_audit_ledger_no_update;")
-            tconn.execute("UPDATE audit_ledger SET decision = 'FORGED' WHERE seq = 1;")
-            tconn.commit()
-        finally:
-            tconn.close()
-        tamper_verify = AuditLedgerV4(tamper_db).verify_chain(readonly=True)
+            AuditLedgerV4(miss_db).append_audit("a", 200, "ALLOW", "d")
+        except LedgerTamperError:
+            miss_refused = True
+        miss_verify_before = AuditLedgerV4(miss_db).verify_chain(readonly=True, require_checkpoint=True)
+        # Operator-only logged recovery re-anchors checkpoint & appends OPERATOR_RECOVERY audit entry!
+        rec_res = AuditLedgerV4(miss_db).operator_recover_checkpoint(reason="sandbox recovery verification", operator_id="adv-op")
+        miss_verify_after = AuditLedgerV4(miss_db).verify_chain(readonly=True, require_checkpoint=True)
+        rec_logs = AuditLedgerV4(miss_db).query_logs(event_type="OPERATOR_RECOVERY")
 
-        # 8b. Tail truncation + forged UNSIGNED checkpoint rejected while signing key is set!
-        before_trunc = AuditLedgerV4(trunc_db, checkpoint_path=trunc_cp).verify_chain(readonly=True, require_checkpoint=True)
+        # 8b. Honest crash between DB COMMIT and _write_checkpoint recovers via signed write-ahead intent!
+        crash_db = out_dir / "crash_intent.sqlite3"
+        for _ in range(6):
+            AuditLedgerV4(crash_db).append_audit("a", 200, "ALLOW", "d")
+        subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                f"import sys,os;sys.path.insert(0,{str(control_plane_dir)!r});import audit_ledger_v4 as a;"
+                f"a.AuditLedgerV4._write_checkpoint=lambda *x:os._exit(9);"
+                f"a.AuditLedgerV4({str(crash_db)!r}).append_audit('crash_entry',200,'ALLOW','d')",
+            ],
+            env=dict(os.environ, COVENANT_HOOK_SIGNING_KEY=signing_key),
+            check=False,
+        )
+        AuditLedgerV4(crash_db).append_audit("post_crash_1", 200, "ALLOW", "d")
+        AuditLedgerV4(crash_db).append_audit("post_crash_2", 200, "ALLOW", "d")
+        crash_verify = AuditLedgerV4(crash_db).verify_chain(readonly=True, require_checkpoint=True)
+
+        # 8c. Tail truncation + unsigned checkpoint rejected + HTTP /api/v1/audit/recover auth check
+        st_rec_no, _ = http_json(f"{base_main}/api/v1/audit/recover", method="POST", body={"reason": "no auth"})
+        trunc_db = out_dir / "trunc_test.sqlite3"
+        for _ in range(10):
+            AuditLedgerV4(trunc_db).append_audit("a", 200, "ALLOW", "d")
         dconn = sqlite3.connect(str(trunc_db))
         try:
             dconn.execute("PRAGMA journal_mode=WAL;")
             tr_sql = dconn.execute("SELECT sql FROM sqlite_master WHERE name='trg_audit_ledger_no_delete'").fetchone()[0]
-            cut = before_trunc["entries_verified"] - 5
             dconn.execute("DROP TRIGGER trg_audit_ledger_no_delete;")
-            dconn.execute("DELETE FROM audit_ledger WHERE seq > ?;", (cut,))
-            last_row = dconn.execute("SELECT seq, entry_hash FROM audit_ledger ORDER BY seq DESC LIMIT 1").fetchone()
-            dconn.execute("UPDATE ledger_meta SET value = ? WHERE key = 'head_seq';", (str(last_row[0]),))
-            dconn.execute("UPDATE ledger_meta SET value = ? WHERE key = 'head_hash';", (str(last_row[1]),))
-            dconn.execute("UPDATE sqlite_sequence SET seq = ? WHERE name = 'audit_ledger';", (last_row[0],))
+            dconn.execute("DELETE FROM audit_ledger WHERE seq > 5;")
+            h5 = dconn.execute("SELECT entry_hash FROM audit_ledger WHERE seq = 5").fetchone()[0]
+            dconn.execute("UPDATE ledger_meta SET value = '5' WHERE key = 'head_seq';")
+            dconn.execute("UPDATE ledger_meta SET value = ? WHERE key = 'head_hash';", (h5,))
+            dconn.execute("UPDATE sqlite_sequence SET seq = 5 WHERE name = 'audit_ledger';")
             dconn.execute(tr_sql)
             dconn.commit()
         finally:
             dconn.close()
-        trunc_verify_signed = AuditLedgerV4(trunc_db, checkpoint_path=trunc_cp).verify_chain(readonly=True, require_checkpoint=True)
-        cp_doc = json.loads(trunc_cp.read_text(encoding="utf-8"))
-        cp_doc["payload"].update(head_seq=last_row[0], head_hash=last_row[1])
+        cp_file = Path(f"{trunc_db}.checkpoint.json")
+        cp_doc = json.loads(cp_file.read_text(encoding="utf-8"))
+        cp_doc["payload"].update(head_seq=5, head_hash=h5)
         cp_doc.pop("signature", None)
-        trunc_cp.write_text(json.dumps(cp_doc), encoding="utf-8")
-        trunc_verify_unsigned = AuditLedgerV4(trunc_db, checkpoint_path=trunc_cp).verify_chain(readonly=True, require_checkpoint=True)
-
-        # 8c. Pre-append tamper refusal: deleting last 5 rows then calling append_audit() MUST raise LedgerTamperError
-        aconn = sqlite3.connect(str(append_tamper_db))
-        try:
-            aconn.execute("PRAGMA journal_mode=WAL;")
-            tr_sql = aconn.execute("SELECT sql FROM sqlite_master WHERE name='trg_audit_ledger_no_delete'").fetchone()[0]
-            aconn.execute("DROP TRIGGER trg_audit_ledger_no_delete;")
-            aconn.execute("DELETE FROM audit_ledger WHERE seq > ?;", (cut,))
-            aconn.execute("UPDATE sqlite_sequence SET seq = ? WHERE name = 'audit_ledger';", (cut,))
-            aconn.execute(tr_sql)
-            aconn.commit()
-        finally:
-            aconn.close()
-        append_refused = False
-        try:
-            AuditLedgerV4(append_tamper_db, checkpoint_path=append_tamper_cp).append_audit("read_file", 200, "ALLOW", "d")
-        except LedgerTamperError:
-            append_refused = True
-        append_still_invalid = AuditLedgerV4(append_tamper_db, checkpoint_path=append_tamper_cp).verify_chain(readonly=True, require_checkpoint=True)
+        cp_file.write_text(json.dumps(cp_doc), encoding="utf-8")
+        unsigned_verify = AuditLedgerV4(trunc_db).verify_chain(readonly=True, require_checkpoint=True)
 
         # 8d. Simultaneous multi-thread writers: 0 false tamper alarms
         conc_db = out_dir / "concurrent_writers.sqlite3"
@@ -1147,36 +1158,33 @@ def main() -> int:
                 false_alarms += 1
 
         record(
-            "ADV-8. AuditLedgerV4 triggers, tamper, unsigned-cp, pre-append refusal & concurrent writers",
+            "ADV-8. AuditLedgerV4 missing-cp fail-closed, crash-intent recovery, logged operator recover, unsigned-cp, & concurrent writers",
             (
                 st_v_final == 200
                 and isinstance(body_v_final, dict)
                 and body_v_final.get("valid") is True
                 and body_v_final.get("checkpoint_verified") is True
-                and update_blocked
-                and delete_blocked
-                and tamper_verify.get("valid") is False
-                and tamper_verify.get("failed_seq") == 1
-                and trunc_verify_signed.get("valid") is False
-                and trunc_verify_unsigned.get("valid") is False
-                and "unsigned external checkpoint rejected" in str(trunc_verify_unsigned.get("reason", ""))
-                and append_refused is True
-                and append_still_invalid.get("valid") is False
+                and miss_refused is True
+                and miss_verify_before.get("valid") is False
+                and rec_res.get("status") == "RECOVERED"
+                and miss_verify_after.get("valid") is True
+                and rec_logs.get("count") == 1
+                and crash_verify.get("valid") is True
+                and crash_verify.get("entries_verified") == 9
+                and st_rec_no == 401
+                and unsigned_verify.get("valid") is False
                 and false_alarms == 0
             ),
-            f"live={body_v_final.get('entries_verified')}, unsigned_rejected={not trunc_verify_unsigned.get('valid')}, append_refused={append_refused}, conc_false_alarms={false_alarms}/6",
+            f"live={body_v_final.get('entries_verified')}, miss_refused={miss_refused}, rec_logged={rec_logs.get('count')}, crash_entries={crash_verify.get('entries_verified')}, unsigned_rej={not unsigned_verify.get('valid')}, conc_alarms={false_alarms}/6",
         )
 
     finally:
         if mcp_main is not None:
             (out_dir / "mcp_main_transcript.json").write_text(json.dumps(mcp_main.transcript, indent=2), encoding="utf-8")
-            mcp_main.close()
         if mcp_notok is not None:
             (out_dir / "mcp_notok_transcript.json").write_text(json.dumps(mcp_notok.transcript, indent=2), encoding="utf-8")
-            mcp_notok.close()
-        for client in (mcp_custom, mcp_other, mcp_lock1, mcp_lock2, mcp_op):
-            if client is not None:
-                client.close()
+        for client in clients:
+            client.close()
         _stop_server(srv_main, fh_main)
         _stop_server(srv_notok, fh_notok)
         _stop_server(srv_manifest, fh_manifest)

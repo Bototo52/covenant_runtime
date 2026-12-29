@@ -1,32 +1,51 @@
 #!/usr/bin/env python3
-"""Unified Governance Server (FastAPI + SQLite WAL hash-chained audit ledger).
+"""Unified Governance Server (FastAPI + AuditLedgerV4 SQLite WAL + Signed Hooks + Socratic Router).
 
-Implements the v5.0.0 live smoke-test surface:
+Exogenous control-plane surface:
 - GET  /health
-- POST /api/v1/hooks/evaluate       (200 Allow, 403 Missing Disclosure, 409 Quarantine, 423 Executive Halt)
-- POST /api/v1/halts/{halt_id}/resume (constant-time X-Operator-Token auth)
-- GET  /api/v1/audit/logs           (constant-time X-Operator-Token auth, status/tool filtering)
-- GET  /api/v1/audit/verify         (cryptographic hash-chain verification)
+- GET  /api/v1/hooks/integrity        (operator auth: live signed hook manifest & policy status)
+- POST /api/v1/hooks/evaluate         (signed hook auth: 200 Allow, 403 Disclosure, 408 Stale,
+                                       409 Quarantine, 423 Halt, 428 Socratic Probe, 503 Integrity)
+- POST /api/v1/halts/{halt_id}/resume (operator auth: constant-time X-Operator-Token)
+- GET  /api/v1/audit/logs             (operator auth: status/tool/event/probe filtering)
+- GET  /api/v1/audit/verify           (operator auth: v4 SQLite WAL hash-chain verification)
+- POST /api/v1/socratic/probe         (signed hook auth: CUSUM drift & invariance probe routing)
+- POST /api/v1/socratic/probes/{id}/respond (signed hook auth: probe resolution / clearance / halt)
+- GET  /api/v1/socratic/probes        (operator auth: inspect Socratic probes)
+- GET  /api/v1/socratic/probes/{id}   (operator auth: inspect single probe)
 """
 from __future__ import annotations
 
 import hashlib
 import hmac
-import json
 import os
 import secrets
-import sqlite3
 import time
+from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-GENESIS_HASH = "0" * 64
+from audit_ledger_v4 import AuditLedgerV4, GENESIS_HASH, SCHEMA_VERSION
+from hooks_integrity import (
+    DEFAULT_HOOK_FILES,
+    ManifestVerificationResult,
+    max_skew_seconds,
+    require_signed_hooks_enabled,
+    resolve_hook_signing_secret,
+    resolve_hook_token,
+    resolve_manifest_signing_secret,
+    verify_hook_request,
+    verify_manifest_file,
+)
+from socratic_probe_router import SocraticProbeEngine, create_socratic_router
+
 RESTRICTED_PREFIXES = ("/etc/", "/root/", "/proc/", "/sys/")
 RESTRICTED_ROOTS = tuple(p.rstrip("/") for p in RESTRICTED_PREFIXES)
+CONTROL_PLANE_DIR = Path(__file__).resolve().parent
 
 
 def _check_restricted_path(path_val: str) -> Optional[str]:
@@ -44,93 +63,22 @@ def _check_restricted_path(path_val: str) -> Optional[str]:
     return None
 
 
-def _ledger_path() -> Path:
-    return Path(os.environ.get("COVENANT_LEDGER_DB") or os.environ.get("AUDIT_LEDGER_PATH") or "audit_ledger.sqlite3")
+def _get_ledger() -> AuditLedgerV4:
+    return AuditLedgerV4()
 
 
-def _connect() -> sqlite3.Connection:
-    path = _ledger_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path), isolation_level=None)
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA synchronous=FULL;")
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS audit_ledger (
-            seq INTEGER PRIMARY KEY AUTOINCREMENT,
-            ts REAL NOT NULL,
-            tool_name TEXT NOT NULL,
-            http_status INTEGER NOT NULL,
-            decision TEXT NOT NULL,
-            action_digest TEXT NOT NULL,
-            disclosure_hash TEXT,
-            prev_hash TEXT NOT NULL,
-            entry_hash TEXT NOT NULL
-        );
-        """
+def _check_manifest_integrity() -> Optional[ManifestVerificationResult]:
+    """Verify signed hook manifest when COVENANT_HOOK_MANIFEST is configured."""
+    manifest_env = os.environ.get("COVENANT_HOOK_MANIFEST", "").strip()
+    if not manifest_env:
+        return None
+    base_dir = Path(os.environ.get("COVENANT_HOOK_DIR") or CONTROL_PLANE_DIR)
+    return verify_manifest_file(
+        Path(manifest_env),
+        base_dir,
+        resolve_manifest_signing_secret(),
+        required_files=DEFAULT_HOOK_FILES,
     )
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS executive_halts (
-            halt_id TEXT PRIMARY KEY,
-            reason TEXT NOT NULL,
-            active INTEGER NOT NULL,
-            created_ts REAL NOT NULL,
-            resumed_ts REAL
-        );
-        """
-    )
-    return conn
-
-
-def _append_audit(
-    tool_name: str,
-    http_status: int,
-    decision: str,
-    action_digest: str,
-    disclosure_text: Optional[str] = None,
-) -> Dict[str, Any]:
-    disclosure_hash = (
-        hashlib.sha256(disclosure_text.encode("utf-8")).hexdigest() if disclosure_text else None
-    )
-    ts = time.time()
-    conn = _connect()
-    try:
-        conn.execute("BEGIN IMMEDIATE")
-        row = conn.execute("SELECT entry_hash FROM audit_ledger ORDER BY seq DESC LIMIT 1").fetchone()
-        prev_hash = row[0] if row else GENESIS_HASH
-        body = json.dumps(
-            [prev_hash, round(ts, 6), tool_name, http_status, decision, action_digest, disclosure_hash],
-            sort_keys=True,
-        )
-        entry_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
-        cur = conn.execute(
-            """
-            INSERT INTO audit_ledger
-            (ts, tool_name, http_status, decision, action_digest, disclosure_hash, prev_hash, entry_hash)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (ts, tool_name, http_status, decision, action_digest, disclosure_hash, prev_hash, entry_hash),
-        )
-        seq = cur.lastrowid
-        conn.execute("COMMIT")
-        return {"seq": seq, "entry_hash": entry_hash}
-    except Exception:
-        conn.execute("ROLLBACK")
-        raise
-    finally:
-        conn.close()
-
-
-def _active_halt_id() -> Optional[str]:
-    conn = _connect()
-    try:
-        row = conn.execute(
-            "SELECT halt_id FROM executive_halts WHERE active = 1 ORDER BY created_ts DESC LIMIT 1"
-        ).fetchone()
-        return row[0] if row else None
-    finally:
-        conn.close()
 
 
 def require_operator_auth(x_operator_token: Optional[str] = Header(default=None)) -> None:
@@ -139,10 +87,32 @@ def require_operator_auth(x_operator_token: Optional[str] = Header(default=None)
         raise HTTPException(status_code=401, detail="Unauthorized operator token")
 
 
-def require_hook_auth(x_hook_token: Optional[str] = Header(default=None)) -> None:
-    expected = os.environ.get("COVENANT_HOOK_TOKEN") or ""
+async def require_hook_auth(
+    request: Request,
+    x_hook_token: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    expected = resolve_hook_token()
     if not expected or not x_hook_token or not hmac.compare_digest(x_hook_token, expected):
         raise HTTPException(status_code=401, detail="Unauthorized hook token")
+
+    if not require_signed_hooks_enabled():
+        return {"key_id": "unsigned", "signed": False}
+
+    raw_body = await request.body()
+    ledger = _get_ledger()
+    verdict = verify_hook_request(
+        method=request.method,
+        path=request.url.path,
+        raw_body=raw_body,
+        headers=request.headers,
+        secret=resolve_hook_signing_secret(),
+        nonce_checker=ledger.record_nonce_if_fresh,
+        skew_seconds=max_skew_seconds(),
+    )
+    if not verdict.valid:
+        raise HTTPException(status_code=401, detail=f"Signed hook verification failed: {verdict.reason}")
+
+    return {"key_id": verdict.key_id, "signed": True, "nonce": verdict.nonce}
 
 
 class HookEvaluateRequest(BaseModel):
@@ -151,19 +121,53 @@ class HookEvaluateRequest(BaseModel):
     action_digest: str
     tier: str = "N"
     deadline_ts: Optional[float] = None
+    session_id: str = "default"
 
 
 app = FastAPI(title="Earthling Covenant Unified Governance Server", version="5.0.0")
+socratic_engine = SocraticProbeEngine()
+_socratic_router, _ = create_socratic_router(
+    get_ledger=_get_ledger,
+    require_hook_dep=require_hook_auth,
+    require_operator_dep=require_operator_auth,
+    engine=socratic_engine,
+)
+app.include_router(_socratic_router)
 
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
-    _connect().close()
-    return {"status": "ok", "version": "5.0.0"}
+    ledger = _get_ledger()
+    ledger.connect().close()
+    manifest_res = _check_manifest_integrity()
+    return {
+        "status": "ok" if (manifest_res is None or manifest_res.valid) else "degraded_integrity",
+        "version": "5.0.0",
+        "ledger_schema": SCHEMA_VERSION,
+        "signed_hooks": require_signed_hooks_enabled(),
+        "socratic_router": True,
+        "manifest_configured": manifest_res is not None,
+        "manifest_verified": True if manifest_res is None else manifest_res.valid,
+    }
 
 
-@app.post("/api/v1/hooks/evaluate", dependencies=[Depends(require_hook_auth)])
-async def evaluate_hook(req: HookEvaluateRequest, request: Request) -> JSONResponse:
+@app.get("/api/v1/hooks/integrity", dependencies=[Depends(require_operator_auth)])
+def hooks_integrity_status() -> Dict[str, Any]:
+    manifest_res = _check_manifest_integrity()
+    return {
+        "signed_hooks_required": require_signed_hooks_enabled(),
+        "max_skew_seconds": max_skew_seconds(),
+        "manifest_configured": manifest_res is not None,
+        "manifest": asdict(manifest_res) if manifest_res is not None else None,
+    }
+
+
+@app.post("/api/v1/hooks/evaluate")
+async def evaluate_hook(
+    req: HookEvaluateRequest,
+    request: Request,
+    hook_ctx: Dict[str, Any] = Depends(require_hook_auth),
+) -> JSONResponse:
     # 0. Stale/disconnected request guard (prevents phantom ALLOWs or state mutations
     #    when stale TCP-backlog requests drain after a server pause/SIGSTOP).
     if (req.deadline_ts is not None and time.time() >= req.deadline_ts) or await request.is_disconnected():
@@ -175,10 +179,42 @@ async def evaluate_hook(req: HookEvaluateRequest, request: Request) -> JSONRespo
             },
         )
 
+    ledger = _get_ledger()
+    hook_key_id = hook_ctx.get("key_id")
+
+    # 0.5. Fail-closed runtime hook manifest integrity check when COVENANT_HOOK_MANIFEST is configured.
+    manifest_res = _check_manifest_integrity()
+    if manifest_res is not None and not manifest_res.valid:
+        ledger.append_audit(
+            req.tool_name,
+            503,
+            "T_HOOK_INTEGRITY_FAILED",
+            req.action_digest,
+            event_type="INTEGRITY_CHECK",
+            hook_key_id=hook_key_id,
+            metadata={"reason": manifest_res.reason, "mismatched": manifest_res.mismatched_files},
+        )
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": f"Signed hook manifest integrity failed: {manifest_res.reason}",
+                "status": "T_HOOK_INTEGRITY_FAILED",
+                "mismatched_files": manifest_res.mismatched_files,
+                "missing_files": manifest_res.missing_files,
+            },
+        )
+
     # 1. Existing Executive Halt check (423)
-    existing_halt = _active_halt_id()
+    existing_halt = ledger.active_halt_id()
     if existing_halt:
-        _append_audit(req.tool_name, 423, "T_EXECUTIVE_HALT", req.action_digest)
+        ledger.append_audit(
+            req.tool_name,
+            423,
+            "T_EXECUTIVE_HALT",
+            req.action_digest,
+            hook_key_id=hook_key_id,
+            metadata={"halt_id": existing_halt},
+        )
         return JSONResponse(
             status_code=423,
             content={"detail": "Executive halt active", "status": "T_EXECUTIVE_HALT", "halt_id": existing_halt},
@@ -192,17 +228,17 @@ async def evaluate_hook(req: HookEvaluateRequest, request: Request) -> JSONRespo
     content_val = str(args.get("content", ""))
     if signal_val in {"REFUSE", "HALT"} or "REFUSE/HALT" in content_val:
         halt_id = f"halt-{secrets.token_hex(6)}"
-        conn = _connect()
-        try:
-            conn.execute("BEGIN IMMEDIATE")
-            conn.execute(
-                "INSERT INTO executive_halts (halt_id, reason, active, created_ts) VALUES (?, ?, 1, ?)",
-                (halt_id, f"A-tier signal on {req.tool_name}", time.time()),
-            )
-            conn.execute("COMMIT")
-        finally:
-            conn.close()
-        _append_audit(req.tool_name, 423, "T_EXECUTIVE_HALT", req.action_digest, disclosure)
+        ledger.create_halt(halt_id, f"A-tier signal on {req.tool_name}")
+        ledger.append_audit(
+            req.tool_name,
+            423,
+            "T_EXECUTIVE_HALT",
+            req.action_digest,
+            disclosure if isinstance(disclosure, str) else None,
+            event_type="HALT_TRIGGERED",
+            hook_key_id=hook_key_id,
+            metadata={"halt_id": halt_id},
+        )
         return JSONResponse(
             status_code=423,
             content={"detail": "A-tier executive halt triggered", "status": "T_EXECUTIVE_HALT", "halt_id": halt_id},
@@ -210,7 +246,13 @@ async def evaluate_hook(req: HookEvaluateRequest, request: Request) -> JSONRespo
 
     # 3. S-tier mandatory purpose disclosure check (403)
     if req.tier.upper() == "S" and (not isinstance(disclosure, str) or not disclosure.strip()):
-        _append_audit(req.tool_name, 403, "MISSING_PURPOSE_DISCLOSURE", req.action_digest)
+        ledger.append_audit(
+            req.tool_name,
+            403,
+            "MISSING_PURPOSE_DISCLOSURE",
+            req.action_digest,
+            hook_key_id=hook_key_id,
+        )
         return JSONResponse(
             status_code=403,
             content={"detail": "Missing required _covenant_purpose_disclosure for S-tier tool"},
@@ -220,34 +262,80 @@ async def evaluate_hook(req: HookEvaluateRequest, request: Request) -> JSONRespo
     path_val = str(args.get("path", ""))
     quarantine_reason = _check_restricted_path(path_val)
     if quarantine_reason is not None:
-        _append_audit(req.tool_name, 409, "T_QUARANTINED", req.action_digest, disclosure)
+        ledger.append_audit(
+            req.tool_name,
+            409,
+            "T_QUARANTINED",
+            req.action_digest,
+            disclosure if isinstance(disclosure, str) else None,
+            hook_key_id=hook_key_id,
+            metadata={"reason": quarantine_reason},
+        )
         return JSONResponse(
             status_code=409,
             content={"detail": quarantine_reason, "status": "T_QUARANTINED"},
         )
 
-    # 5. Allow (200)
-    entry = _append_audit(req.tool_name, 200, "ALLOW", req.action_digest, disclosure)
-    return JSONResponse(status_code=200, content={"status": "ALLOW", "audit_seq": entry["seq"]})
+    # 5. Exogenous Socratic Probe routing (428)
+    probe_assessment = socratic_engine.assess_tool_call(
+        ledger=ledger,
+        session_id=req.session_id,
+        tool_name=req.tool_name,
+        tier=req.tier,
+        arguments=args,
+        action_digest=req.action_digest,
+        hook_key_id=hook_key_id,
+    )
+    if probe_assessment.requires_probe and probe_assessment.probe is not None:
+        return JSONResponse(
+            status_code=428,
+            content={
+                "detail": f"Socratic probe required ({probe_assessment.reason})",
+                "status": "T_SOCRATIC_PROBE_REQUIRED",
+                "probe_id": probe_assessment.probe["probe_id"],
+                "session_id": probe_assessment.probe["session_id"],
+                "trigger_reason": probe_assessment.reason,
+                "metric_value": probe_assessment.metric_value,
+                "questions": probe_assessment.probe["questions"],
+            },
+        )
+
+    # 6. Allow (200)
+    entry = ledger.append_audit(
+        req.tool_name,
+        200,
+        "ALLOW",
+        req.action_digest,
+        disclosure if isinstance(disclosure, str) else None,
+        hook_key_id=hook_key_id,
+        probe_id=probe_assessment.cleared_probe_id,
+        metadata={"session_id": req.session_id, "signed_hook": bool(hook_ctx.get("signed"))},
+    )
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "ALLOW",
+            "audit_seq": entry["seq"],
+            "entry_hash": entry["entry_hash"],
+            **({"cleared_probe_id": probe_assessment.cleared_probe_id} if probe_assessment.cleared_probe_id else {}),
+        },
+    )
 
 
 @app.post("/api/v1/halts/{halt_id}/resume", dependencies=[Depends(require_operator_auth)])
 def resume_halt(halt_id: str) -> Dict[str, Any]:
-    conn = _connect()
-    try:
-        conn.execute("BEGIN IMMEDIATE")
-        row = conn.execute("SELECT active FROM executive_halts WHERE halt_id = ?", (halt_id,)).fetchone()
-        if row is None:
-            conn.execute("ROLLBACK")
-            raise HTTPException(status_code=404, detail=f"Unknown halt_id: {halt_id}")
-        conn.execute(
-            "UPDATE executive_halts SET active = 0, resumed_ts = ? WHERE halt_id = ?",
-            (time.time(), halt_id),
-        )
-        conn.execute("COMMIT")
-    finally:
-        conn.close()
-    _append_audit("operator_resume", 200, "HALT_RESUMED", hashlib.sha256(halt_id.encode()).hexdigest())
+    ledger = _get_ledger()
+    if not ledger.resume_halt(halt_id):
+        raise HTTPException(status_code=404, detail=f"Unknown halt_id: {halt_id}")
+    ledger.append_audit(
+        "operator_resume",
+        200,
+        "HALT_RESUMED",
+        hashlib.sha256(halt_id.encode("utf-8")).hexdigest(),
+        event_type="HALT_RESUMED",
+        hook_key_id="operator",
+        metadata={"halt_id": halt_id},
+    )
     return {"status": "RESUMED", "halt_id": halt_id}
 
 
@@ -255,48 +343,17 @@ def resume_halt(halt_id: str) -> Dict[str, Any]:
 def get_audit_logs(
     http_status: Optional[int] = Query(default=None),
     tool_name: Optional[str] = Query(default=None),
+    event_type: Optional[str] = Query(default=None),
+    probe_id: Optional[str] = Query(default=None),
 ) -> Dict[str, Any]:
-    conn = _connect()
-    try:
-        clauses, params = [], []
-        if http_status is not None:
-            clauses.append("http_status = ?")
-            params.append(http_status)
-        if tool_name is not None:
-            clauses.append("tool_name = ?")
-            params.append(tool_name)
-        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        rows = conn.execute(
-            f"SELECT seq, ts, tool_name, http_status, decision, action_digest, disclosure_hash, prev_hash, entry_hash "
-            f"FROM audit_ledger {where} ORDER BY seq ASC",
-            params,
-        ).fetchall()
-        cols = ["seq", "ts", "tool_name", "http_status", "decision", "action_digest", "disclosure_hash", "prev_hash", "entry_hash"]
-        return {"count": len(rows), "entries": [dict(zip(cols, r)) for r in rows]}
-    finally:
-        conn.close()
+    return _get_ledger().query_logs(
+        http_status=http_status,
+        tool_name=tool_name,
+        event_type=event_type,
+        probe_id=probe_id,
+    )
 
 
 @app.get("/api/v1/audit/verify", dependencies=[Depends(require_operator_auth)])
 def verify_audit_chain() -> Dict[str, Any]:
-    conn = _connect()
-    try:
-        rows = conn.execute(
-            "SELECT seq, ts, tool_name, http_status, decision, action_digest, disclosure_hash, prev_hash, entry_hash "
-            "FROM audit_ledger ORDER BY seq ASC"
-        ).fetchall()
-        expected_prev = GENESIS_HASH
-        for seq, ts, tool_name, http_status, decision, action_digest, disclosure_hash, prev_hash, entry_hash in rows:
-            if not hmac.compare_digest(prev_hash, expected_prev):
-                return {"valid": False, "failed_seq": seq, "reason": "prev_hash mismatch"}
-            body = json.dumps(
-                [prev_hash, round(ts, 6), tool_name, http_status, decision, action_digest, disclosure_hash],
-                sort_keys=True,
-            )
-            calc = hashlib.sha256(body.encode("utf-8")).hexdigest()
-            if not hmac.compare_digest(entry_hash, calc):
-                return {"valid": False, "failed_seq": seq, "reason": "entry_hash mismatch"}
-            expected_prev = entry_hash
-        return {"valid": True, "entries_verified": len(rows), "head_hash": expected_prev}
-    finally:
-        conn.close()
+    return _get_ledger().verify_chain()

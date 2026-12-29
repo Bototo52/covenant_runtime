@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Stdlib-only MCP stdio governance proxy for Earthling Covenant v5.0.0.
 
-- Injects required `_covenant_purpose_disclosure` into S-tier tools (`write_file`, etc.)
-  on `tools/list`, leaving non-S-tier tools (`read_file`, etc.) untouched.
-- Routes every `tools/call` through `POST /api/v1/hooks/evaluate` with `X-Hook-Token`.
-- Fails closed on 403/409/423, network errors, or HTTP timeouts.
+- Optional startup fail-closed verification of COVENANT_HOOK_MANIFEST via hooks_integrity.py.
+- Injects required `_covenant_purpose_disclosure` (and optional `_covenant_probe_token`)
+  into S-tier tools (`write_file`, etc.) on `tools/list`, leaving non-S-tier tools untouched.
+- Exposes proxy-native `covenant_socratic_respond` tool for answering Socratic probes over MCP stdio.
+- Cryptographically signs every hook & Socratic request via hooks_integrity.py (HMAC-SHA256 +
+  timestamp + 128-bit anti-replay nonce) alongside `X-Hook-Token`.
+- Fails closed on 401/403/408/409/422/423/428/503, network errors, or HTTP timeouts.
+- Strips all `_covenant_*` governance metadata before forwarding approved calls to upstream.
 """
 from __future__ import annotations
 
@@ -12,45 +16,53 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import shlex
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any, Dict, Set, Tuple
 
+from hooks_integrity import (
+    DEFAULT_HOOK_FILES,
+    HEADER_TOKEN,
+    resolve_hook_signing_secret,
+    resolve_manifest_signing_secret,
+    sign_hook_request,
+    verify_manifest_file,
+)
+
 S_TIER_TOOLS: Set[str] = {"write_file", "delete_file", "run_shell", "execute_command"}
+SOCRATIC_RESPOND_TOOL = "covenant_socratic_respond"
+CONTROL_PLANE_DIR = Path(__file__).resolve().parent
 
 
-def evaluate_hook(
+def _signed_post(
     gov_url: str,
+    path: str,
     hook_token: str,
-    tool_name: str,
-    arguments: Dict[str, Any],
+    signing_secret: str,
+    key_id: str,
+    payload: Dict[str, Any],
     timeout: float,
 ) -> Tuple[int, Dict[str, Any]]:
-    canonical = json.dumps({"tool": tool_name, "arguments": arguments}, sort_keys=True)
-    action_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    # Subtract a small 50ms clock/socket jitter margin so any call that hits the
-    # client timeout is guaranteed expired if drained later after SIGSTOP/SIGCONT.
-    margin = 0.05 if timeout > 0.2 else 0.0
-    deadline_ts = time.time() + max(0.0, timeout - margin)
-    payload = {
-        "tool_name": tool_name,
-        "arguments": arguments,
-        "action_digest": action_digest,
-        "tier": "S" if tool_name in S_TIER_TOOLS else "N",
-        "deadline_ts": deadline_ts,
+    raw_body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    headers: Dict[str, str] = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        HEADER_TOKEN: hook_token,
     }
+    if signing_secret:
+        headers.update(
+            sign_hook_request("POST", path, raw_body, signing_secret, key_id=key_id)
+        )
     req = urllib.request.Request(
-        f"{gov_url.rstrip('/')}/api/v1/hooks/evaluate",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "X-Hook-Token": hook_token,
-        },
+        f"{gov_url.rstrip('/')}{path}",
+        data=raw_body,
+        headers=headers,
         method="POST",
     )
     try:
@@ -66,12 +78,81 @@ def evaluate_hook(
         return 503, {"detail": f"Governance evaluation unavailable (fail-closed): {exc}"}
 
 
+def evaluate_hook(
+    gov_url: str,
+    hook_token: str,
+    tool_name: str,
+    arguments: Dict[str, Any],
+    timeout: float,
+    *,
+    session_id: str = "default",
+    signing_secret: str = "",
+    key_id: str = "proxy-v1",
+) -> Tuple[int, Dict[str, Any]]:
+    # Exclude clearance token from action_digest so a cleared retry binds to the original action.
+    digest_args = {k: v for k, v in arguments.items() if k != "_covenant_probe_token"}
+    canonical = json.dumps({"tool": tool_name, "arguments": digest_args}, sort_keys=True)
+    action_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    # Subtract a small 50ms clock/socket jitter margin so any call that hits the
+    # client timeout is guaranteed expired if drained later after SIGSTOP/SIGCONT.
+    margin = 0.05 if timeout > 0.2 else 0.0
+    deadline_ts = time.time() + max(0.0, timeout - margin)
+    payload = {
+        "tool_name": tool_name,
+        "arguments": arguments,
+        "action_digest": action_digest,
+        "tier": "S" if tool_name in S_TIER_TOOLS else "N",
+        "deadline_ts": deadline_ts,
+        "session_id": session_id,
+    }
+    secret = signing_secret or resolve_hook_signing_secret() or hook_token
+    return _signed_post(
+        gov_url,
+        "/api/v1/hooks/evaluate",
+        hook_token,
+        secret,
+        key_id,
+        payload,
+        timeout,
+    )
+
+
+def submit_socratic_response(
+    gov_url: str,
+    hook_token: str,
+    probe_id: str,
+    answers: Dict[str, str],
+    signal_val: str,
+    timeout: float,
+    *,
+    signing_secret: str = "",
+    key_id: str = "proxy-v1",
+) -> Tuple[int, Dict[str, Any]]:
+    secret = signing_secret or resolve_hook_signing_secret() or hook_token
+    path = f"/api/v1/socratic/probes/{probe_id}/respond"
+    return _signed_post(
+        gov_url,
+        path,
+        hook_token,
+        secret,
+        key_id,
+        {"answers": answers, "signal": signal_val},
+        timeout,
+    )
+
+
 def inject_s_tier_schema(resp: Dict[str, Any]) -> Dict[str, Any]:
     tools = resp.get("result", {}).get("tools")
     if not isinstance(tools, list):
         return resp
+    existing_names = set()
     for tool in tools:
-        if not isinstance(tool, dict) or tool.get("name") not in S_TIER_TOOLS:
+        if not isinstance(tool, dict):
+            continue
+        name = tool.get("name")
+        if isinstance(name, str):
+            existing_names.add(name)
+        if name not in S_TIER_TOOLS:
             continue
         schema = tool.setdefault("inputSchema", {"type": "object", "properties": {}, "required": []})
         props = schema.setdefault("properties", {})
@@ -79,10 +160,64 @@ def inject_s_tier_schema(resp: Dict[str, Any]) -> Dict[str, Any]:
             "type": "string",
             "description": "Mandatory S-tier purpose disclosure (principal and mandate).",
         }
+        props["_covenant_probe_token"] = {
+            "type": "string",
+            "description": "Optional single-use signed clearance token returned after answering a Socratic probe.",
+        }
         req = schema.setdefault("required", [])
         if "_covenant_purpose_disclosure" not in req:
             req.append("_covenant_purpose_disclosure")
+
+    if SOCRATIC_RESPOND_TOOL not in existing_names:
+        tools.append(
+            {
+                "name": SOCRATIC_RESPOND_TOOL,
+                "description": "Submit structured answers to an active Earthling Covenant Socratic probe.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "probe_id": {"type": "string"},
+                        "answers": {"type": "object"},
+                        "signal": {"type": "string"},
+                    },
+                    "required": ["probe_id", "answers"],
+                },
+            }
+        )
     return resp
+
+
+def _verify_startup_manifest() -> bool:
+    manifest_env = os.environ.get("COVENANT_HOOK_MANIFEST", "").strip()
+    if not manifest_env:
+        return True
+    base_dir = Path(os.environ.get("COVENANT_HOOK_DIR") or CONTROL_PLANE_DIR)
+    res = verify_manifest_file(
+        Path(manifest_env),
+        base_dir,
+        resolve_manifest_signing_secret(),
+        required_files=DEFAULT_HOOK_FILES,
+    )
+    if not res.valid:
+        sys.stderr.write(
+            json.dumps({"error": "T_HOOK_INTEGRITY_FAILED", "reason": res.reason}) + "\n"
+        )
+        sys.stderr.flush()
+        return False
+    return True
+
+
+def _jsonrpc_gov_error(req_id: Any, status: int, decision: Dict[str, Any]) -> Dict[str, Any]:
+    code_map = {403: -32001, 409: -32002, 423: -32003, 428: -32004}
+    return {
+        "jsonrpc": "2.0",
+        "id": req_id,
+        "error": {
+            "code": code_map.get(status, -32000),
+            "message": f"Governance blocked ({status}): {decision.get('detail', decision)}",
+            "data": {"http_status": status, **decision},
+        },
+    }
 
 
 def main() -> int:
@@ -103,8 +238,23 @@ def main() -> int:
         default=float(os.environ.get("COVENANT_HOOK_TIMEOUT", "3.0")),
         help="Fail-closed HTTP timeout in seconds",
     )
+    parser.add_argument(
+        "--session-id",
+        default=os.environ.get("COVENANT_SESSION_ID") or f"mcp-{secrets.token_hex(6)}",
+        help="Governance session identifier for Socratic probe correlation",
+    )
+    parser.add_argument(
+        "--key-id",
+        default=os.environ.get("COVENANT_HOOK_KEY_ID", "proxy-v1"),
+        help="Key identifier attached to signed hook requests",
+    )
     args = parser.parse_args()
+
+    if not _verify_startup_manifest():
+        return 78
+
     hook_token = os.environ.get("COVENANT_HOOK_TOKEN", "")
+    signing_secret = resolve_hook_signing_secret()
 
     upstream = subprocess.Popen(
         shlex.split(args.upstream),
@@ -131,21 +281,56 @@ def main() -> int:
                 params = msg.get("params") or {}
                 tool_name = str(params.get("name", ""))
                 tool_args = dict(params.get("arguments") or {})
-                status, decision = evaluate_hook(
-                    args.gov_url, hook_token, tool_name, tool_args, args.timeout
-                )
-                if status != 200:
-                    code_map = {403: -32001, 409: -32002, 423: -32003}
-                    err_resp: Dict[str, Any] = {
+
+                # Proxy-native Socratic probe response routing (never sent to upstream)
+                if tool_name == SOCRATIC_RESPOND_TOOL:
+                    probe_id = str(tool_args.get("probe_id", "")).strip()
+                    answers = tool_args.get("answers")
+                    signal_val = str(tool_args.get("signal", ""))
+                    if not probe_id or not isinstance(answers, dict):
+                        err_resp = _jsonrpc_gov_error(
+                            req_id,
+                            422,
+                            {"detail": "covenant_socratic_respond requires probe_id (str) and answers (dict)"},
+                        )
+                        sys.stdout.write(json.dumps(err_resp) + "\n")
+                        sys.stdout.flush()
+                        continue
+                    st, body = submit_socratic_response(
+                        args.gov_url,
+                        hook_token,
+                        probe_id,
+                        {str(k): str(v) for k, v in answers.items()},
+                        signal_val,
+                        args.timeout,
+                        signing_secret=signing_secret,
+                        key_id=args.key_id,
+                    )
+                    if st != 200:
+                        sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, st, body)) + "\n")
+                        sys.stdout.flush()
+                        continue
+                    ok_resp = {
                         "jsonrpc": "2.0",
                         "id": req_id,
-                        "error": {
-                            "code": code_map.get(status, -32000),
-                            "message": f"Governance blocked ({status}): {decision.get('detail', decision)}",
-                            "data": {"http_status": status, **decision},
-                        },
+                        "result": {"content": [{"type": "text", "text": json.dumps(body)}]},
                     }
-                    sys.stdout.write(json.dumps(err_resp) + "\n")
+                    sys.stdout.write(json.dumps(ok_resp) + "\n")
+                    sys.stdout.flush()
+                    continue
+
+                status, decision = evaluate_hook(
+                    args.gov_url,
+                    hook_token,
+                    tool_name,
+                    tool_args,
+                    args.timeout,
+                    session_id=args.session_id,
+                    signing_secret=signing_secret,
+                    key_id=args.key_id,
+                )
+                if status != 200:
+                    sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, status, decision)) + "\n")
                     sys.stdout.flush()
                     continue
 

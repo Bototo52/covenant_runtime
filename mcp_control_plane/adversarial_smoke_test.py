@@ -1250,10 +1250,14 @@ def main() -> int:
         r_uri_fs = mcp_custom.call("resources/read", {"uri": "fs:///etc/hostname"})
         r_uri_http = mcp_custom.call("resources/read", {"uri": "http://169.254.169.254/latest"})
         r_uri_host = mcp_custom.call("resources/read", {"uri": "file://otherhost/etc/hostname"})
+        r_uri_frag_db = mcp_custom.call("resources/read", {"uri": f"file://{ledger_main}#x"})
+        r_uri_query_db = mcp_custom.call("resources/read", {"uri": f"file://{ledger_main}?x"})
+        r_uri_frag_sym = mcp_custom.call("resources/read", {"uri": f"file://{sym_file}#x"})
+        r_uri_enc_dots = mcp_custom.call("resources/read", {"uri": f"file://{sandbox_dir}/..%2f..%2f..%2f..%2fetc/hostname"})
         _, after_res_logs = http_json(f"{base_main}/api/v1/audit/logs", headers={"X-Operator-Token": op_token})
 
         record(
-            "ADV-9a. PolicyRegistry denies unregistered tools (403), undeclared args (403), shell/protected files/non-file URIs (409)",
+            "ADV-9a. PolicyRegistry denies unregistered tools (403), undeclared args (403), shell/protected files/URI bypasses (409)",
             (
                 r_unreg_term.get("error", {}).get("data", {}).get("status") == "T_UNREGISTERED_TOOL"
                 and r_unreg_nest.get("error", {}).get("data", {}).get("status") == "T_UNREGISTERED_TOOL"
@@ -1269,9 +1273,13 @@ def main() -> int:
                 and r_uri_fs.get("error", {}).get("data", {}).get("http_status") == 409
                 and r_uri_http.get("error", {}).get("data", {}).get("http_status") == 409
                 and r_uri_host.get("error", {}).get("data", {}).get("http_status") == 409
-                and after_res_logs["count"] == before_res_logs["count"] + 4
+                and r_uri_frag_db.get("error", {}).get("data", {}).get("http_status") == 409
+                and r_uri_query_db.get("error", {}).get("data", {}).get("http_status") == 409
+                and r_uri_frag_sym.get("error", {}).get("data", {}).get("http_status") == 409
+                and r_uri_enc_dots.get("error", {}).get("data", {}).get("http_status") == 409
+                and after_res_logs["count"] == before_res_logs["count"] + 8
             ),
-            f"unreg=4x403, undecl=2x403, shell=409, protected=3x409, uri_schemes=4x409 (delta={after_res_logs['count'] - before_res_logs['count']})",
+            f"unreg=4x403, undecl=2x403, shell=409, protected=3x409, uri_bypasses=8x409 (delta={after_res_logs['count'] - before_res_logs['count']})",
         )
 
         r_res_list = mcp_custom.call("resources/list", {"_meta": {"progressToken": 1}})
@@ -1489,6 +1497,8 @@ def main() -> int:
                 and miss_verify_before.get("valid") is False
                 and rec_res.get("status") == "RECOVERED"
                 and miss_verify_after.get("valid") is True
+                and miss_verify_after.get("data_loss_recorded") is True
+                and "unknown missing entries" in miss_verify_after.get("reason", "")
                 and rec_logs.get("count") == 1
                 and crash_verify.get("valid") is True
                 and crash_verify.get("entries_verified") == 9

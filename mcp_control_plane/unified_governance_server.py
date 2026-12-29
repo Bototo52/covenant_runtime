@@ -165,6 +165,8 @@ def _parse_uri_or_path(raw: str) -> Tuple[Optional[str], Optional[str]]:
                 None,
                 f"Disallowed URI scheme '{scheme}:' quarantined (only local file:// URIs within allowed roots are permitted): {raw}",
             )
+        if "?" in s or "#" in s:
+            return None, f"file:// URI with a query or fragment quarantined: {raw}"
         m_local = _LOCAL_FILE_URI_RE.match(s)
         if not m_local:
             return None, f"Non-local or malformed file:// URI quarantined: {raw}"

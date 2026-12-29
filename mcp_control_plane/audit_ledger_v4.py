@@ -1242,9 +1242,23 @@ class AuditLedgerV4:
             if recovery_events:
                 result["recovery_events"] = recovery_events
             if data_loss_recorded:
+                has_unknown_loss = any(
+                    ev.get("missing_entries") is None
+                    or (
+                        ev.get("missing_entries") == 0
+                        and ev.get("discrepancy") not in (None, "checkpoint_resync")
+                    )
+                    for ev in recovery_events
+                )
+                if missing_entries_total > 0 and has_unknown_loss:
+                    loss_desc = f"{missing_entries_total}+ (plus unknown) missing entries"
+                elif missing_entries_total > 0:
+                    loss_desc = f"{missing_entries_total} missing entries"
+                else:
+                    loss_desc = "unknown missing entries"
                 result["reason"] = (
                     f"chain verified after operator recovery, but prior loss recorded "
-                    f"({missing_entries_total} missing entries across {len(recovery_events)} recovery event(s))"
+                    f"({loss_desc} across {len(recovery_events)} recovery event(s))"
                 )
             return result
         finally:

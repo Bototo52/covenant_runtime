@@ -2,13 +2,13 @@
 """Stdlib-only MCP stdio governance proxy for Earthling Covenant v5.0.1.
 
 - Optional startup fail-closed verification of COVENANT_HOOK_MANIFEST via hooks_integrity.py.
-- Fail-closed tiering: ONLY exact lowercase read-only tools (`read_file`, `list_files`, etc.)
-  are N-tier; every other tool (including unknown tools and case variants) is S-tier and receives
-  mandatory `_covenant_purpose_disclosure` schema injection on `tools/list`.
-- Governs ALL non-handshake MCP methods (`tools/call`, `resources/read`, `prompts/get`, etc.),
-  never forwarding unchecked resource/method calls to upstream.
-- Sends `client_cwd` inside the HMAC-SHA256 signed hook request so relative paths resolve
-  consistently even when the governance server runs in a different working directory.
+- Fail-closed tiering: ONLY exact lowercase read-only tools and routine MCP listing/cancellation
+  methods are N-tier; every other tool (including unknown tools and case variants) is S-tier and
+  receives mandatory `_covenant_purpose_disclosure` schema injection on `tools/list`.
+- Governs ALL non-handshake MCP methods (`tools/call`, `resources/read`, `resources/list`,
+  `prompts/list`, `notifications/cancelled`, etc.), logging every action in the audit ledger.
+- Sends `client_cwd` inside the HMAC-SHA256 signed hook request so folder allowlisting resolves
+  relative paths consistently even when the governance server runs in a different working directory.
 - Exposes proxy-native `covenant_socratic_respond` tool for answering Socratic probes over stdio.
 - Fails closed on 401/403/408/409/422/423/428/503, network errors, or HTTP timeouts.
 - Strips all `_covenant_*` governance metadata before forwarding approved calls to upstream.
@@ -38,7 +38,8 @@ from hooks_integrity import (
     verify_manifest_file,
 )
 
-# Fail-closed classification: ONLY exact lowercase read-only tools are N-tier.
+# Fail-closed classification: ONLY exact lowercase read-only tools and routine MCP
+# listing/cancellation protocol methods are N-tier.
 READ_ONLY_N_TIER_TOOLS: FrozenSet[str] = frozenset(
     {
         "read_file",
@@ -47,6 +48,13 @@ READ_ONLY_N_TIER_TOOLS: FrozenSet[str] = frozenset(
         "stat_file",
         "get_file_info",
         "mcp:resources/read",
+        "mcp:resources/list",
+        "mcp:resources/templates/list",
+        "mcp:prompts/list",
+        "mcp:prompts/get",
+        "mcp:notifications/cancelled",
+        "mcp:notifications/progress",
+        "mcp:logging/setLevel",
     }
 )
 
@@ -273,7 +281,7 @@ def main() -> int:
     parser.add_argument(
         "--key-id",
         default=os.environ.get("COVENANT_HOOK_KEY_ID", "proxy-v1"),
-        help="Key identifier attached to signed hook requests",
+        help="Authenticated agent/key identifier attached to signed hook requests",
     )
     args = parser.parse_args()
 
@@ -336,7 +344,7 @@ def main() -> int:
                         key_id=args.key_id,
                     )
                     if req_id is not None:
-                        if st != 200:
+                        if st not in (200, 202):
                             sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, st, body)) + "\n")
                         else:
                             ok_resp = {
@@ -370,7 +378,7 @@ def main() -> int:
                 msg = {**msg, "params": {**params, "arguments": clean_args}}
 
             elif method not in UNGOVERNED_PROTOCOL_METHODS:
-                # Fail-closed: govern all non-handshake MCP methods (e.g. resources/read, prompts/get, etc.)
+                # Govern all non-handshake MCP methods (routine listings & cancellations are N-tier + audited)
                 params = dict(msg.get("params") or {}) if isinstance(msg.get("params"), dict) else {}
                 status, decision = evaluate_hook(
                     args.gov_url,

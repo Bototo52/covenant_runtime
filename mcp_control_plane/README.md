@@ -35,7 +35,7 @@ Live FastAPI + SQLite WAL exogenous governance control plane and stdlib-only MCP
 
 ## Run live verification
 
-> **CI scope note:** Hosted GitHub Actions (`.github/workflows/verify.yml`) checks root `SHA256SUMS.txt` (22/22) and `runtime_pilot/verify.py` (70/70). The live `mcp_control_plane/` suites below are run directly in Linux with Python 3.12+.
+> **CI scope note:** Hosted GitHub Actions (`.github/workflows/verify_packages.yml`) runs `sandbox_smoke_test.py`, `adversarial_smoke_test.py` and checkpoint verification of their saved ledgers on every pull request and every change to `main`. Before v5.0.1 was released, these suites were run locally only.
 
 ```sh
 cd mcp_control_plane

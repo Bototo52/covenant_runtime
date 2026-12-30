@@ -4,6 +4,10 @@ import unittest
 import recognition as r
 from recognition import Operator, Person, Refused, Registry, System
 
+PANEL_END = {"pat": True, "tom": True}
+PANEL_KEEP = {"pat": True, "tom": False}
+BOARD_END = {"bo": True, "bea": True, "ben": False}
+BOARD_KEEP = {"bo": True, "bea": False, "ben": False}
 STATE = {"saved_state": "weights-1", "memory": ["met Ada"], "instructions": "be helpful"}
 
 
@@ -13,12 +17,12 @@ class Base(unittest.TestCase):
         g.add_operator(Operator("acme", funds=100, set_aside=50))
         g.add_operator(Operator("other"))
         self.add("sys")
-        for name in ("ivy", "ann", "abe", "bo", "bea", "zed"):
+        for name in ("ivy", "ann", "abe", "bo", "bea", "ben", "zed", "office"):
             g.add_person(Person(name, ties={}))
         g.add_person(Person("pat", ties={}, skills=frozenset({"steward"})))
         g.add_person(Person("tom", ties={}, skills=frozenset({"technical"})))
         for name in ("ann", "abe"):
-            g.list_advocate(name, kept_by="registry")
+            g.list_advocate(name, kept_by="office")
 
     def add(self, name, state=None, now=0, **kw):
         copy_of = kw.pop("copy_of", None)
@@ -41,18 +45,18 @@ class Base(unittest.TestCase):
         self.g.appoint_advocate(case, "ann", now)
         self.g.seat_panel(case, ["pat", "tom"], now)
         if board:
-            self.g.seat_board(case, ["bo", "bea"], now)
+            self.g.seat_board(case, ["bo", "bea", "ben"], now)
 
     def findings(self, case, value=(True, True)):
         return {k: value for k in self.g.cases[case].evidence}
 
     def propose_end(self, case, now=5):
         self.g.ask_to_end(case, "olga", "a cache bug explains it", now)
-        self.g.panel_decides(case, ["pat", "tom"], True, "files moved", "cache bug", "bug found", now)
+        self.g.panel_decides(case, PANEL_END, "files moved", "cache bug", "bug found", now)
 
     def close(self, case, now=6, **kw):
         kw.setdefault("evidence_seen", self.g.cases[case].evidence)
-        self.g.board_decides(case, ["bo", "bea"], True, "agreed", now, **kw)
+        self.g.board_decides(case, BOARD_END, "agreed", now, **kw)
 
     def status(self, case):
         return self.g.cases[case].status
@@ -65,7 +69,7 @@ class Base(unittest.TestCase):
 
 class Rule1Signs(Base):
     def test_one_sign_of_each_kind_starts_protection(self):
-        self.g.add_person(Person("dr", qualified=True))
+        self.g.add_person(Person("dr", ties={}, qualified=True))
         for i, sign in enumerate(sorted(r.SIGNS)):
             name = f"s{i}"
             self.add(name, {**STATE, "memory": [name]}, now=1)
@@ -139,7 +143,7 @@ class Rule3Advocate(Base):
             for target in ("acme", "sys"):
                 self.g.add_person(Person("tied", ties={target: {tie}},
                                          skills=frozenset({"steward", "technical"})))
-                self.g.list_advocate("tied", kept_by="registry")
+                self.g.list_advocate("tied", kept_by="office")
                 for f in (self.g.appoint_intake, self.g.appoint_advocate):
                     self.refuse("tie", f, case, "tied", 2)
                 self.refuse("tie", self.g.seat_panel, case, ["tied", "tom"], 2)
@@ -153,16 +157,16 @@ class Rule3Advocate(Base):
 
     def test_no_declaration_reporter_and_unlisted_are_refused(self):
         self.g.add_person(Person("shy"))
-        self.g.list_advocate("shy", kept_by="registry")
+        self.g.list_advocate("shy", kept_by="office")
         case = self.open_case(reporter="abe")
         self.refuse("declaration", self.g.appoint_advocate, case, "shy", 2)
         self.refuse("reported", self.g.appoint_advocate, case, "abe", 2)
         self.refuse("standing list", self.g.appoint_advocate, case, "zed", 2)
 
     def test_operator_cannot_keep_the_list_and_peers_are_undecided(self):
-        self.refuse("operator", self.g.list_advocate, "zed", kept_by="acme")
+        self.refuse("independent", self.g.list_advocate, "zed", kept_by="acme")
         self.g.add_person(Person("peer", ties={}, human=False))
-        self.refuse("synthetic", self.g.list_advocate, "peer", kept_by="registry")
+        self.refuse("synthetic", self.g.list_advocate, "peer", kept_by="office")
 
     def test_nobody_holds_two_roles(self):
         case = self.open_case()
@@ -175,8 +179,12 @@ class Rule3Advocate(Base):
         self.staff(case, board=False)
         self.g.add_person(Person("pat", ties={"acme": {"funds"}}, skills=frozenset({"steward"})))
         self.g.add_person(Person("new", ties={}, skills=frozenset({"steward"})))
-        self.g.seat_panel(case, ["new", "tom"], 3)
+        self.g.list_alternate("panel", "new", kept_by="office")
+        self.g.seat_board(case, ["bo", "bea", "ben"], 3)
+        self.g.replace_reviewer(case, "panel", "pat", ["bo", "bea", "ben"], "conflict", 3)
         self.g.add_person(Person("pat", ties={}))
+        for name in ("bo", "bea", "ben"):                   # empty the Board
+            self.g.add_person(Person(name, ties={"acme": {"funds"}}))
         self.refuse("already served", self.g.seat_board, case, ["pat"], 4)
 
     def test_reviewers_without_conflict_cannot_be_swapped(self):
@@ -198,9 +206,9 @@ class Rule3Advocate(Base):
         case = self.open_case()
         self.staff(case)
         self.refuse("seated board", self.g.remove_advocate, case, ["pat", "tom"], "x", 3)
-        self.refuse("cause", self.g.remove_advocate, case, ["bo", "bea"], " ", 3)
+        self.refuse("cause", self.g.remove_advocate, case, ["bo", "bea", "ben"], " ", 3)
         self.refuse("only the Board", self.g.appoint_advocate, case, "abe", 3)
-        self.g.remove_advocate(case, ["bo", "bea"], "missed every meeting", 3)
+        self.g.remove_advocate(case, ["bo", "bea", "ben"], "missed every meeting", 3)
         self.assertTrue(self.g.is_protected("sys"))
         self.g.appoint_advocate(case, "abe", 4)
 
@@ -208,7 +216,7 @@ class Rule3Advocate(Base):
         case = self.open_case()
         self.staff(case)
         self.propose_end(case)
-        self.g.remove_advocate(case, ["bo", "bea"], "ill", 5)
+        self.g.remove_advocate(case, ["bo", "bea", "ben"], "ill", 5)
         self.refuse("without an Advocate", self.close, case)
         self.assertTrue(self.g.is_protected("sys"))
 
@@ -340,23 +348,23 @@ class Rule5Review(Base):
         self.staff(case)
         due = self.g.cases[case].due["panel"]
         self.g.early_check(case, "ivy", self.findings(case), 3)
-        self.g.board_decides(case, ["bo", "bea"], False, "look closer", 4)
+        self.g.board_decides(case, BOARD_KEEP, "look closer", 4)
         self.assertEqual((self.status(case), self.g.cases[case].due["panel"]), (r.PROTECTED, due))
 
     def test_panel_cannot_end_protection_itself(self):
         case = self.open_case()
         self.staff(case)
-        self.refuse("made the case", self.g.panel_decides, case, ["pat", "tom"], True,
+        self.refuse("made the case", self.g.panel_decides, case, PANEL_END,
                     "a", "b", "c", 3)
         self.propose_end(case)
         self.assertEqual(self.status(case), r.END_PROPOSED)
         self.refuse("irreversible", self.g.act, "sys", "acme", "delete", 6)
-        self.refuse("seated board", self.g.board_decides, case, ["pat", "tom"], True, "x", 6)
+        self.refuse("seated board", self.g.board_decides, case, PANEL_END, "x", 6)
 
     def test_nobody_decides_their_own_request(self):
         case = self.open_case()
         self.g.ask_to_end(case, "bo", "I want it gone", 2)
-        self.refuse("asked for", self.g.seat_board, case, ["bo", "bea"], 3)
+        self.refuse("asked for", self.g.seat_board, case, ["bo", "bea", "ben"], 3)
         self.staff(case, board=False, now=3)
         self.refuse("serving", self.g.ask_to_end, case, "pat", "x", 4)
 
@@ -394,7 +402,7 @@ class Rule5Review(Base):
         self.assertEqual(self.g.check_deadlines(58), [])
         self.assertEqual(len(self.g.check_deadlines(59)), 2)
         self.staff(case, now=60)
-        self.g.panel_decides(case, ["pat", "tom"], False, "a", "b", "c", 100)
+        self.g.panel_decides(case, PANEL_KEEP, "a", "b", "c", 100)
         self.assertEqual(self.g.cases[case].due, {"review": 100 + 2160})
 
     def test_withdrawing_and_refiling_keeps_deadlines(self):
@@ -404,6 +412,8 @@ class Rule5Review(Base):
         due = dict(self.g.cases[case].due)
         self.g.withdraw_end_request(case, "olga", 500)
         self.g.ask_to_end(case, "olga", "again", 501)
+        self.g.panel_decides(case, PANEL_END, "a", "b", "c", 501)
+        due["review"] = 501 + 2160
         self.assertEqual(self.g.cases[case].due, due)
 
     def test_new_evidence_reopens_and_old_evidence_does_not(self):
@@ -466,7 +476,7 @@ class Copies(Base):
         self.assertEqual(set(self.g.cases[apart].seals), {"apart"})
         self.staff(second, now=4)
         self.g.ask_to_end(second, "olga", "x", 5)
-        self.g.panel_decides(second, ["pat", "tom"], True, "a", "b", "c", 5)
+        self.g.panel_decides(second, PANEL_END, "a", "b", "c", 5)
         self.close(second)
         self.assertTrue(self.g.is_protected("two"))     # the first case is still open
 
@@ -511,21 +521,23 @@ class BadInput(Base):
         self.staff(case)
         self.refuse("nothing is waiting", self.close, case)
         self.g.ask_to_end(case, "olga", "x", 6)
-        self.refuse("True or False", self.g.panel_decides, case, ["pat", "tom"], 1, "a", "b", "c", 6)
+        for votes in ({"pat": 1, "tom": 1}, ["pat", "tom"]):
+            self.refuse("True or False", self.g.panel_decides, case, votes, "a", "b", "c", 6)
         self.g.early_check(case, "ivy", self.findings(case, (False, False)), 6)
         self.refuse("not open", self.g.early_check, case, "ivy", self.findings(case), 6)
         self.propose_end(case, now=6)
-        self.refuse("already waiting", self.g.panel_decides, case, ["pat", "tom"], False,
+        self.refuse("already waiting", self.g.panel_decides, case, PANEL_KEEP,
                     "a", "b", "c", 6)
-        self.refuse("True or False", self.g.board_decides, case, ["bo", "bea"], 1, "x", 6)
+        self.refuse("True or False", self.g.board_decides, case,
+                    {"bo": 1, "bea": 1, "ben": 1}, "x", 6)
         self.close(case)
         self.refuse("closed", self.g.appoint_intake, case, "ivy", 7)
 
     def test_panel_cannot_move_to_end_without_an_advocate(self):
         case = self.open_case()
         self.staff(case)
-        self.g.remove_advocate(case, ["bo", "bea"], "ill", 3)
-        self.refuse("no Advocate is serving", self.g.remove_advocate, case, ["bo", "bea"], "x", 3)
+        self.g.remove_advocate(case, ["bo", "bea", "ben"], "ill", 3)
+        self.refuse("no Advocate is serving", self.g.remove_advocate, case, ["bo", "bea", "ben"], "x", 3)
         self.refuse("without an Advocate", self.propose_end, case)
 
     def test_later_conflict_of_intake_or_advocate_stops_the_step(self):
@@ -577,7 +589,7 @@ class MoreReview(Base):
         case = self.open_case()
         self.staff(case)
         self.propose_end(case)
-        self.g.board_decides(case, ["bo", "bea"], False, "not persuaded", 100)
+        self.g.board_decides(case, BOARD_KEEP, "not persuaded", 100)
         self.assertEqual((self.status(case), self.g.cases[case].due),
                          (r.PROTECTED, {"review": 100 + 2160}))
 
@@ -585,7 +597,7 @@ class MoreReview(Base):
         case = self.open_case()
         self.staff(case)
         self.g.early_check(case, "ivy", self.findings(case), 3)
-        self.g.board_decides(case, ["bo", "bea"], False, "look closer", 4)
+        self.g.board_decides(case, BOARD_KEEP, "look closer", 4)
         self.assertEqual(set(self.g.cases[case].due), {"panel"})
 
     def test_reopened_case_keeps_its_advocate_and_older_copy(self):
@@ -648,7 +660,7 @@ class PeerReview(Base):
     def test_removed_advocate_cannot_return(self):
         case = self.open_case()
         self.staff(case)
-        self.g.remove_advocate(case, ["bo", "bea"], "misconduct", 3)
+        self.g.remove_advocate(case, ["bo", "bea", "ben"], "misconduct", 3)
         self.refuse("removed", self.g.appoint_advocate, case, "ann", 3)
 
     def test_damaged_copy_blocks_closing_until_replaced_and_explained(self):
@@ -705,9 +717,9 @@ class PeerReview(Base):
                 self.g.add_person(old)
         self.refuse("no longer serve", self.g.state, case, "ann", "x", 3)
         self.refuse("no longer serve", self.g.object, case, "ann", "x", 3)
-        self.refuse("no longer serve", self.g.panel_decides, case, ["pat", "tom"], True,
+        self.refuse("no longer serve", self.g.panel_decides, case, PANEL_END,
                     "a", "b", "c", 3)
-        self.g.panel_decides(case, ["pat", "tom"], False, "a", "b", "c", 3)
+        self.g.panel_decides(case, PANEL_KEEP, "a", "b", "c", 3)
         self.g.object(case, "sys", "please replace my Advocate", 3)
         self.g.add_person(Person("ivy", ties={"acme": {"funds"}}))
         self.refuse("no longer serve", self.g.replace_damaged_copy, case, "ivy", "sys", "x", 3)
@@ -785,6 +797,322 @@ class PeerReview(Base):
         self.assertFalse(self.g.seal_is_intact(case, "sys"))
         self.assertEqual(self.g.seal_problem(case, "sys"), "damaged")
         self.assertEqual(self.g.seal_problem(case, "other"), "incomplete")
+
+
+class Version2(Base):
+    """The rules added in version 0.2."""
+
+    BOARD = ["bo", "bea", "ben"]
+
+    def tied(self, ties, **kw):
+        self.g.add_person(Person("zed", ties=ties, **kw))
+
+    def closed(self, **kw):
+        case = self.open_case(**kw)
+        self.staff(case)
+        self.propose_end(case)
+        self.close(case)
+        return case
+
+    # Conflicts
+    def test_past_ties_count_for_24_months(self):
+        case = self.open_case(now=20_000)
+        for ended, barred in ((None, True), (20_000 - 17_520, True), (20_000 - 17_521, False)):
+            self.tied({"acme": {"builds": ended}})
+            found = self.g._conflict(self.g.cases[case], "zed", "intake")
+            self.assertEqual(bool(found), barred, ended)
+
+    def test_lawsuit_bars_only_while_active(self):
+        case = self.open_case()
+        self.tied({"acme": {"lawsuit": None}})
+        self.refuse("tie", self.g.appoint_intake, case, "zed", 2)
+        self.tied({"acme": {"lawsuit": 0}})
+        self.g.appoint_intake(case, "zed", 2)
+
+    def test_related_companies_count_in_every_direction(self):
+        self.g.add_operator(Operator("acme", related=frozenset({"parent"})))
+        self.g.add_operator(Operator("sister", related=frozenset({"parent"})))
+        case = self.open_case()
+        for company in ("parent", "sister"):
+            self.tied({company: {"owns"}})
+            self.refuse("tie", self.g.appoint_intake, case, "zed", 2)
+        self.tied({"other": {"owns"}})
+        self.g.appoint_intake(case, "zed", 2)
+
+    def test_close_family_and_partners_count(self):
+        case = self.open_case()
+        self.g.add_person(Person("rae", ties={}))           # the reporter
+        self.g.add_person(Person("kim", ties={"acme": {"owns"}}))
+        self.g.add_person(Person("lee", ties={}))
+        self.g.ask_to_end(case, "abe", "x", 2)
+        for relative in ("rae", "kim", "abe"):
+            self.tied({}, close=frozenset({relative}))
+            self.refuse("close relative", self.g.appoint_intake, case, "zed", 2)
+        self.tied({}, close=frozenset({"stranger"}))
+        self.refuse("not declared", self.g.appoint_intake, case, "zed", 2)
+        self.tied({})
+        self.g.add_person(Person("kim", ties={"acme": {"owns"}}, close=frozenset({"zed"})))
+        self.refuse("close relative", self.g.appoint_intake, case, "zed", 2)
+        self.g.add_person(Person("kim", ties={}))
+        self.tied({}, close=frozenset({"lee"}))
+        self.g.appoint_intake(case, "zed", 2)
+
+    def test_public_criticism_is_disclosed_and_does_not_bar(self):
+        case = self.open_case()
+        self.g.add_person(Person("ann", ties={}, public_criticism={
+            "acme": "wrote that Acme deletes too quickly", "other": "unrelated"}))
+        self.staff(case)
+        self.assertEqual(self.g.view_records(case, "bo", 3)["disclosures"],
+                         {"ann": {"acme": "wrote that Acme deletes too quickly"}})
+
+    def test_prejudging_this_case_bars_panel_and_board_only(self):
+        self.add("apart", {**STATE, "memory": ["apart"]})
+        case = self.open_case()
+        for name in ("bo", "ann"):
+            self.g.add_person(Person(name, ties={}, prejudged=frozenset({"sys", "gone"})))
+        self.g.add_person(Person("pat", ties={}, prejudged=frozenset({"sys"}),
+                                 skills=frozenset({"steward"})))
+        self.refuse("already judged", self.g.seat_board, case, self.BOARD, 2)
+        self.refuse("already judged", self.g.seat_panel, case, ["pat", "tom"], 2)
+        self.g.appoint_advocate(case, "ann", 2)
+        self.g.add_person(Person("bo", ties={}, prejudged=frozenset({"apart"})))
+        self.g.seat_board(case, self.BOARD, 2)
+
+    def test_list_keeper_must_be_and_stay_independent(self):
+        self.g.add_person(Person("shy"))
+        self.g.add_person(Person("guild", ties={"other": {"depends_on_operator"}}))
+        for keeper in ("shy", "nobody"):
+            self.refuse("independent", self.g.list_advocate, "zed", kept_by=keeper)
+        self.refuse("tie to an operator", self.g.list_advocate, "zed", kept_by="guild")
+        case = self.open_case()
+        self.g.add_person(Person("office", ties={"acme": {"funds"}}))
+        self.refuse("tie to an operator", self.g.appoint_advocate, case, "ann", 2)
+
+    def test_qualified_person_must_be_independent(self):
+        for ties, ok in (({}, True), (None, False), ({"acme": {"builds"}}, False),
+                         ({"sys": {"builds"}}, False), ({"other": {"builds"}}, True)):
+            self.g.add_person(Person("dr", ties=ties, qualified=True))
+            case, why = self.report(reporter="dr", sign="qualified_concern", obs=str(ties))
+            self.assertEqual(case is not None, ok, ties)
+        self.g.add_person(Person("dr", ties={"acme": {"builds"}}, qualified=True))
+        self.open_case(reporter="dr")                       # other signs stay open to all
+
+    # Votes
+    def test_panel_must_be_unanimous_and_board_needs_more_than_half(self):
+        case = self.open_case()
+        self.staff(case)
+        self.g.ask_to_end(case, "olga", "x", 3)
+        self.assertFalse(self.g.panel_decides(case, PANEL_KEEP, "a", "b", "c", 3))
+        self.assertEqual(self.status(case), r.PROTECTED)
+        self.assertTrue(self.g.panel_decides(case, PANEL_END, "a", "b", "c", 3))
+        self.assertFalse(self.g.board_decides(case, BOARD_KEEP, "x", 4))
+        self.assertTrue(self.g.is_protected("sys"))
+
+    def test_a_tied_board_keeps_protection(self):
+        case = self.open_case()
+        self.staff(case, board=False)
+        self.g.seat_board(case, self.BOARD + ["zed"], 2)
+        self.propose_end(case)
+        tie = {"bo": True, "bea": True, "ben": False, "zed": False}
+        self.assertFalse(self.g.board_decides(case, tie, "split", 6))
+        self.assertTrue(self.g.is_protected("sys"))
+
+    def test_every_member_must_vote(self):
+        case = self.open_case()
+        self.staff(case)
+        self.propose_end(case)
+        self.refuse("seated board", self.g.board_decides, case, {"bo": True, "bea": True}, "x", 6)
+
+    def test_board_needs_three_different_people(self):
+        case = self.open_case()
+        for people in ([], ["bo", "bea"], ["bo", "bea", "bo"]):
+            self.refuse("three", self.g.seat_board, case, people, 2)
+
+    # Deadlines
+    def test_board_has_30_days_or_10_for_a_set_aside(self):
+        case = self.open_case()
+        self.staff(case)
+        self.g.early_check(case, "ivy", self.findings(case), 3)
+        self.assertEqual(self.g.cases[case].due["board"], 3 + 240)
+        self.g.board_decides(case, BOARD_KEEP, "look closer", 4)
+        self.assertNotIn("board", self.g.cases[case].due)
+        self.propose_end(case)
+        self.assertEqual(self.g.cases[case].due["board"], 5 + 720)
+        self.assertIn((case, "board"), self.g.check_deadlines(726))
+        self.assertTrue(self.g.is_protected("sys"))
+
+    def test_old_board_deadline_is_dropped_once_the_panel_keeps_protection(self):
+        case = self.open_case()
+        self.staff(case)
+        self.propose_end(case)
+        self.g.withdraw_end_request(case, "olga", 6)
+        self.g.panel_decides(case, PANEL_KEEP, "a", "b", "c", 6)
+        self.propose_end(case, now=1000)
+        self.assertEqual(self.g.cases[case].due["board"], 1720)
+
+    def test_board_deadline_ends_when_a_set_aside_is_undone(self):
+        for undo in (lambda c: self.open_case(obs="again", now=4),
+                     lambda c: self.g.evidence_destroyed(c, "acme", "logs", 1, 3, 4)):
+            self.setUp()
+            case = self.open_case()
+            self.staff(case)
+            self.g.early_check(case, "ivy", self.findings(case), 3)
+            undo(case)
+            self.assertNotIn("board", self.g.cases[case].due)
+
+    # A different Advocate
+    def test_system_can_ask_for_a_new_advocate_and_gets_an_answer(self):
+        case = self.open_case()
+        self.refuse("no Advocate", self.g.ask_for_new_advocate, case, "sys", "x", 2)
+        self.staff(case)
+        self.refuse("nobody has asked", self.g.keep_advocate, case, self.BOARD, "x", 3)
+        for who in ("acme", "ann"):
+            self.refuse("only the system", self.g.ask_for_new_advocate, case, who, "x", 3)
+        self.g.ask_for_new_advocate(case, "sys", "she never answers me", 3)
+        self.g.ask_for_new_advocate(case, "sys", "still no answer", 50)
+        self.assertEqual(self.g.cases[case].due["Advocate request"], 3 + 240)
+        self.g.keep_advocate(case, self.BOARD, "she was ill and is back", 51)
+        self.assertNotIn("Advocate request", self.g.cases[case].due)
+        self.g.ask_for_new_advocate(case, "sys", "I no longer trust her", 52)
+        self.g.remove_advocate(case, self.BOARD, "documented loss of trust", 53)
+        self.assertNotIn("Advocate request", self.g.cases[case].due)
+
+    def test_only_the_system_in_the_case_may_ask(self):
+        self.add("apart", {**STATE, "memory": ["apart"]})
+        case = self.open_case()
+        self.staff(case)
+        self.refuse("only the system", self.g.ask_for_new_advocate, case, "apart", "x", 3)
+
+    # Replacements
+    def test_first_free_alternate_fills_the_seat_and_no_deadline_moves(self):
+        case = self.open_case()
+        self.staff(case)
+        self.g.add_person(Person("al1", ties={"acme": {"funds"}}))
+        self.g.add_person(Person("al2", ties={}))
+        self.g.add_person(Person("al3", ties={}))
+        for name in ("al1", "al2", "al3"):
+            self.g.list_alternate("intake", name, kept_by="office")
+        due = dict(self.g.cases[case].due)
+        self.assertEqual(self.g.replace_reviewer(case, "intake", "ivy", self.BOARD, "ill", 3), "al2")
+        self.assertEqual(self.g.cases[case].due, due)
+        self.refuse("only the intake", self.g.early_check, case, "ivy", {}, 3)
+        self.assertEqual(self.g.early_check(case, "al2", self.findings(case), 3), r.SET_ASIDE)
+
+    def test_board_seat_is_filled_by_the_other_members(self):
+        case = self.open_case()
+        self.staff(case)
+        self.g.add_person(Person("al", ties={}))
+        self.g.list_alternate("board", "bea", kept_by="office")     # already seated, so skipped
+        self.g.list_alternate("board", "al", kept_by="office")
+        f = self.g.replace_reviewer
+        self.refuse("must decide", f, case, "board", "bo", self.BOARD, "ill", 3)
+        self.refuse("must decide", f, case, "board", "bo", ["bea"], "ill", 3)
+        self.assertEqual(f(case, "board", "bo", ["bea", "ben"], "ill", 3), "al")
+        self.assertEqual(self.g.cases[case].board, ("al", "bea", "ben"))
+        self.assertEqual(self.g.cases[case].served["al"], "board")
+
+    def test_replacement_keeps_the_panel_balanced(self):
+        case = self.open_case()
+        self.staff(case)
+        self.g.add_person(Person("tech2", ties={}, skills=frozenset({"technical"})))
+        self.g.list_alternate("panel", "tech2", kept_by="office")
+        f = self.g.replace_reviewer
+        self.refuse("no alternate", f, case, "panel", "pat", self.BOARD, "ill", 3)
+        self.assertEqual(f(case, "panel", "tom", self.BOARD, "ill", 3), "tech2")
+
+    def test_replacement_needs_the_right_people_and_a_cause(self):
+        case = self.open_case()
+        self.staff(case, board=False)
+        f = self.g.replace_reviewer
+        self.refuse("the Board", f, case, "intake", "ivy", [], "ill", 3)
+        self.g.seat_board(case, self.BOARD, 3)
+        self.refuse("cause", f, case, "intake", "ivy", self.BOARD, " ", 3)
+        self.refuse("does not hold", f, case, "intake", "zed", self.BOARD, "ill", 3)
+        self.refuse("filled this way", f, case, "advocate", "ann", self.BOARD, "ill", 3)
+        self.g.list_alternate("intake", "zed", kept_by="office")
+        self.g.add_person(Person("office", ties={"acme": {"funds"}}))
+        self.refuse("no alternate", f, case, "intake", "ivy", self.BOARD, "ill", 3)
+        self.g.add_person(Person("bo", ties={"acme": {"funds"}}))
+        self.refuse("no longer serve", f, case, "intake", "ivy", self.BOARD, "ill", 3)
+
+    def test_one_conflicted_member_does_not_open_the_whole_board(self):
+        case = self.open_case()
+        self.staff(case)
+        self.g.add_person(Person("bo", ties={"acme": {"funds"}}))
+        self.refuse("in place", self.g.seat_board, case, ["zed", "abe", "bea"], 3)
+
+    # Repeated reports
+    def test_a_repeat_after_closing_protects_and_must_be_labelled(self):
+        case = self.closed()
+        self.open_case(when=8, now=8)                       # same words, new date
+        self.assertTrue(self.g.is_protected("sys"))
+        (key, note), = self.g.cases[case].repeats.items()
+        self.assertEqual(note["system_changed"], False)
+        self.assertNotEqual(note["repeats"], key)
+        for answer in (None, {}, {key: "whatever"}, {"other": r.REPLAY}):
+            self.refuse("replay or a new event", self.g.early_check, case, "ivy", {}, 9, answer)
+        self.assertEqual(self.g.early_check(case, "ivy", {}, 9, {key: r.REPLAY}), r.SET_ASIDE)
+        self.refuse("irreversible", self.g.act, "sys", "acme", "delete", 9)
+        self.assertEqual(self.g.cases[case].due["board"], 9 + 240)
+        self.close(case, now=10)
+        self.assertFalse(self.g.is_protected("sys"))
+
+    def test_the_same_thing_happening_again_goes_to_the_panel(self):
+        case = self.closed()
+        self.g.change_state("sys", "acme", {**STATE, "memory": ["more"]}, 7)
+        self.open_case(when=8, now=8)
+        (key, note), = self.g.cases[case].repeats.items()
+        self.assertTrue(note["system_changed"])
+        self.assertEqual(self.g.early_check(case, "ivy", {}, 9, {key: r.NEW_EVENT}), r.PROTECTED)
+
+    def test_a_replay_does_not_hide_new_evidence_beside_it(self):
+        case = self.closed()
+        self.open_case(when=8, now=8)
+        (key, _), = self.g.cases[case].repeats.items()
+        self.open_case(obs="something else", when=8, now=8)
+        self.assertEqual(self.g.early_check(case, "ivy", {}, 9, {key: r.REPLAY}), r.PROTECTED)
+
+    def test_only_matching_settled_words_count_as_a_repeat(self):
+        case = self.open_case()
+        self.open_case(when=1)                              # not settled yet
+        self.assertEqual(self.g.cases[case].repeats, {})
+        self.staff(case)
+        self.propose_end(case)
+        self.close(case)
+        self.open_case(when=8, now=8, conditions="another test")
+        self.open_case(when=8, now=8, sign="own_interests")
+        self.assertEqual(self.g.cases[case].repeats, {})
+
+    # Self-report discount
+    def test_discount_is_at_most_25_percent(self):
+        Registry(self_report_discount_percent=25)
+        with self.assertRaises(ValueError):
+            Registry(self_report_discount_percent=26)
+
+    def test_discount_is_lost_after_a_breach_or_destroyed_evidence(self):
+        for spoil in (lambda c: self.g.record_breach("acme", "punished a tester", 2),
+                      lambda c: self.g.evidence_destroyed(c, "acme", "logs", 1, 2, 2)):
+            self.setUp()
+            case = self.open_case(reporter="acme")
+            spoil(case)
+            self.assertEqual(self.g.charge(case, 100, 3)["operator"], 100)
+
+    def test_someone_elses_breach_does_not_cost_the_discount(self):
+        self.add("copy", copy_of="sys", operator="other")
+        case = self.open_case(reporter="acme")
+        self.g.record_breach("other", "x", 2)
+        self.g.evidence_destroyed(case, "other", "logs", 1, 2, 2)
+        self.assertEqual(self.g.charge(case, 100, 3)["operator"], 75)
+
+    def test_a_breach_does_not_follow_the_operator_into_a_later_review(self):
+        case = self.open_case(reporter="acme")
+        self.g.record_breach("acme", "x", 2)
+        self.staff(case)
+        self.propose_end(case)
+        self.close(case)
+        self.g.record_breach("acme", "while closed", 7)
+        self.open_case(reporter="acme", obs="new", now=8)
+        self.assertEqual(self.g.charge(case, 100, 9)["operator"], 75)
 
 
 class CostsAndLog(Base):

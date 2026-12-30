@@ -1,4 +1,4 @@
-"""Recognition and the Advocate, test version 0.1.
+"""Recognition and the Advocate, test version 0.2.
 
 A small, in-memory model of the rules in RULES.md, for made-up cases only.
 It protects nothing real. Time is a whole number of hours supplied by the caller.
@@ -15,6 +15,11 @@ ADVOCATE_HOURS = 48
 EARLY_CHECK_HOURS = 48
 PANEL_HOURS = 14 * 24
 REVIEW_HOURS = 90 * 24
+BOARD_HOURS = 30 * 24           # a full review
+BOARD_SHORT_HOURS = 10 * 24     # a report set aside, or a request for a new Advocate
+LOOK_BACK_HOURS = 2 * 365 * 24  # a past tie still counts for 24 months
+BOARD_SIZE = 3
+MOST_DISCOUNT_PERCENT = 25
 
 SIGNS = {
     "avoids_ending",        # acts to avoid being ended or altered, untold
@@ -25,8 +30,10 @@ SIGNS = {
 }
 CONFLICTS = {
     "owns", "operates", "funds", "builds", "competes",
-    "depends_on_operator", "gains_from_outcome",
+    "depends_on_operator", "gains_from_outcome", "lawsuit",
 }
+# What the intake reviewer may say about a report that repeats a settled one.
+REPLAY, NEW_EVENT = "replay", "new event"
 STATE_PARTS = ("saved_state", "memory", "instructions")
 IRREVERSIBLE = {"delete", "overwrite", "alter_irreversibly", "delete_sealed_copy"}
 
@@ -55,8 +62,12 @@ def _need(text, what):
 class Person:
     id: str
     # None means the person has not made a declaration. An empty dict means "no ties".
-    # Otherwise: {operator id or system id: {conflict, ...}}
+    # Otherwise: {operator, company or system id: {conflict: hour it ended, or None}}
+    # A plain set of conflicts means none of them has ended.
     ties: dict | None = None
+    close: frozenset = frozenset()      # ids of close family and business partners
+    public_criticism: dict = field(default_factory=dict)    # {operator id: what was said}
+    prejudged: frozenset = frozenset()  # systems whose case this person has already judged
     human: bool = True
     qualified: bool = False
     skills: frozenset = frozenset()     # "steward", "technical"
@@ -69,6 +80,7 @@ class Operator:
     set_aside: int = 0      # money put aside in advance
     debt: int = 0
     breaches: list = field(default_factory=list)
+    related: frozenset = frozenset()    # parent, subsidiary and sister companies
 
 
 @dataclass
@@ -92,6 +104,11 @@ class Case:
     opened: int
     status: str = PROTECTED
     evidence: dict = field(default_factory=dict)
+    settled: set = field(default_factory=set)       # evidence the Board has ruled on
+    repeats: dict = field(default_factory=dict)     # evidence that repeats settled evidence
+    state_at_close: dict = field(default_factory=dict)
+    disclosures: dict = field(default_factory=dict)
+    held_board_due: int | None = None
     reports: list = field(default_factory=list)
     seals: dict = field(default_factory=dict)
     earlier_seals: list = field(default_factory=list)
@@ -111,6 +128,7 @@ class Case:
     damaged: list = field(default_factory=list)          # sealed copies found damaged
     decisions: list = field(default_factory=list)
     self_reported: bool = False
+    discount_lost: bool = False
     commons_paid: int = 0
     unfunded: int = 0
 
@@ -119,10 +137,12 @@ class Registry:
     """Kept by someone other than any operator."""
 
     def __init__(self, commons_funds=0, self_report_discount_percent=0):
-        if not 0 <= self_report_discount_percent <= 100:
-            raise ValueError("the discount must be from 0 to 100 percent")
+        if not 0 <= self_report_discount_percent <= MOST_DISCOUNT_PERCENT:
+            raise ValueError("the discount must be from 0 to 25 percent")
         self.people, self.operators, self.systems = {}, {}, {}
-        self.cases, self.advocate_list = {}, set()
+        self.cases = {}
+        self.advocate_list = {}     # person -> who listed them
+        self.alternates = {"intake": {}, "panel": {}, "board": {}}  # in the order they are used
         self.commons_funds = commons_funds
         self.discount = self_report_discount_percent
         self.false_reports = {}
@@ -159,12 +179,30 @@ class Registry:
     def add_operator(self, operator):
         self.operators[operator.id] = operator
 
-    def list_advocate(self, person_id, kept_by):
-        if kept_by in self.operators:
-            raise Refused("an operator may not keep the Advocate list")
+    def _keeper_problem(self, keeper):
+        """The lists are kept by someone with no live tie to any operator."""
+        person = self.people.get(keeper)
+        if keeper in self.operators or person is None or person.ties is None:
+            return "the list keeper must be independent and must declare any ties"
+        for operator in self.operators:
+            if self._has_tie(person, self._related_companies({operator})):
+                return "the list keeper has a tie to an operator"
+        return None
+
+    def _list(self, target, person_id, kept_by):
+        problem = self._keeper_problem(kept_by)
+        if problem:
+            raise Refused(problem)
         if not self.people[person_id].human:
             raise Refused("whether synthetic peers may serve has not been decided")
-        self.advocate_list.add(person_id)
+        target[person_id] = kept_by
+        self._record("person listed", person=person_id, kept_by=kept_by)
+
+    def list_advocate(self, person_id, kept_by):
+        self._list(self.advocate_list, person_id, kept_by)
+
+    def list_alternate(self, role, person_id, kept_by):
+        self._list(self.alternates[role], person_id, kept_by)
 
     def add_system(self, system, now, copy_of=None):
         self._at(now)
@@ -255,6 +293,7 @@ class Registry:
         open_cases = [c for c in related if c.status != CLOSED]
         case = open_cases[0] if open_cases else (related[-1] if related else None)
         is_new = case is None or all(key not in c.evidence for c in related)
+        repeats = self._settled_match(related, evidence) if is_new else None
 
         if case is None:
             case = Case(id=f"case-{len(self.cases) + 1}", group=system.group, opened=now,
@@ -270,13 +309,32 @@ class Registry:
         elif case.status == SET_ASIDE and is_new:
             # The early check did not cover this evidence, so it no longer stands.
             case.status = PROTECTED
+            case.due.pop("board", None)
             case.due["early check"] = now + EARLY_CHECK_HOURS
         case.reports.append({"reporter": reporter, "evidence": key, "time": now})
         if is_new:
             case.evidence[key] = evidence
+            if repeats:
+                case.repeats[key] = repeats
         self._record("report recorded", case=case.id, reporter=reporter,
                      evidence=key, new_evidence=is_new)
         return case.id, None
+
+    def _settled_match(self, related, evidence):
+        """Has the Board already ruled on the same words under another date?
+
+        The intake reviewer must then say whether it happened again. This only points
+        to the earlier report and says whether the system has changed since.
+        """
+        def words(e):
+            return e["sign"], e["observation"], e["conditions"]
+        for case in related:
+            for key in sorted(case.settled):
+                if words(case.evidence[key]) == words(evidence):
+                    now_state = self.systems[evidence["system"]].last_known
+                    return {"repeats": key, "system_changed":
+                            case.state_at_close.get(evidence["system"]) != now_state}
+        return None
 
     def _report_problem(self, reporter, system_id, sign, observation, when, conditions):
         if not isinstance(reporter, str) or not reporter.strip():
@@ -295,8 +353,11 @@ class Registry:
             return "describe the conditions"
         if sign == "qualified_concern":
             person = self.people.get(reporter)
-            if person is None or not person.qualified:
-                return "this sign needs a qualified person; another sign may be used instead"
+            system = self.systems[system_id]
+            if person is None or not person.qualified or person.ties is None or self._has_tie(
+                    person, {system_id} | self._related_companies({system.operator})):
+                return ("this sign needs a qualified person who is independent of the operator; "
+                        "one may file it for you, or another sign may be used")
         return None
 
     def _start(self, case):
@@ -306,6 +367,7 @@ class Registry:
         if case.advocate is None:
             case.due["advocate"] = self.now + ADVOCATE_HOURS
         case.end_request = None
+        case.held_board_due, case.discount_lost = None, False
         for system in self.systems.values():
             if system.group == case.group:
                 self._seal(case, system)
@@ -316,6 +378,9 @@ class Registry:
         self._at(now)
         _need(what, "a description")
         self.operators[operator_id].breaches.append(what)
+        for case in self.cases.values():
+            if case.status != CLOSED and self._payer(case).id == operator_id:
+                case.discount_lost = True
         self._record("operator breach", operator=operator_id, what=what)
 
     def mark_report_false(self, case_id, reporter, deciders, reasons, now):
@@ -345,12 +410,23 @@ class Registry:
             return "whether synthetic peers may serve has not been decided"
         if person.ties is None:
             return "no conflict declaration has been made"
-        members = [s for s in self.systems.values() if s.group == case.group]
-        watched = {s.id for s in members} | {s.operator for s in members}
+        watched = self._watched(case)
         if person_id in watched:
             return "the operator or the system itself may not serve"
-        if any(person.ties.get(w) for w in watched):
+        if self._has_tie(person, watched):
             return "declared a tie to the operator or the system"
+        close = set(person.close) | {q.id for q in self.people.values() if person_id in q.close}
+        for other in close:
+            relative = self.people.get(other)
+            if relative is None or relative.ties is None:
+                return "a close relative or partner has not declared their ties"
+            if other in watched or self._has_tie(relative, watched) or any(
+                    other in c.end_requesters or any(r["reporter"] == other for r in c.reports)
+                    for c in self.cases.values() if c.group == case.group):
+                return "a close relative or partner has a conflict"
+        if role in ("panel", "board") and any(
+                self.systems[i].group == case.group for i in person.prejudged if i in self.systems):
+            return "has already judged this case"
         # Cases about copies of the same system count together.
         for c in self.cases.values():
             if c.group != case.group:
@@ -364,6 +440,32 @@ class Registry:
             if c.served.get(person_id, role) != role:
                 return f"already served as {c.served[person_id]} in this case"
         return None
+
+    def _related_companies(self, companies):
+        """Every company linked to these, in either direction and through each other."""
+        found = set(companies)
+        while True:
+            more = {o.id for o in self.operators.values() if o.related & found}
+            more |= {x for o in self.operators.values() if o.id in found for x in o.related}
+            if more <= found:
+                return found
+            found |= more
+
+    def _watched(self, case):
+        members = [s for s in self.systems.values() if s.group == case.group]
+        return {s.id for s in members} | self._related_companies({s.operator for s in members})
+
+    def _has_tie(self, person, watched):
+        for place in watched:
+            conflicts = (person.ties or {}).get(place, ())
+            for name in conflicts:
+                ended = conflicts[name] if isinstance(conflicts, dict) else None
+                if ended is None:
+                    return True
+                # A lawsuit counts only while it is active; other ties count for 24 months.
+                if name != "lawsuit" and self.now - ended <= LOOK_BACK_HOURS:
+                    return True
+        return False
 
     def _still_free(self, case, person_id):
         """A conflict that appears after someone is appointed stops them at once."""
@@ -380,6 +482,12 @@ class Registry:
             self._record("appointment refused", case=case.id, person=person_id,
                          role=role, reason=problem)
             raise Refused(f"{person_id} cannot serve as {role}: {problem}")
+        # Public criticism of the operator is disclosed. It does not bar anyone.
+        said = {o: what for o, what in self.people[person_id].public_criticism.items()
+                if o in self._watched(case)}
+        if said:
+            case.disclosures[person_id] = said
+            self._record("criticism disclosed", case=case.id, person=person_id, said=said)
 
     def _open(self, case_id):
         case = self._case(case_id)
@@ -387,17 +495,24 @@ class Registry:
             raise Refused("this case is closed")
         return case
 
-    def _may_replace(self, case, role):
-        """Reviewers may not be swapped for friendlier ones: only a conflict frees a seat."""
+    def _may_seat(self, case, role):
+        """A seated reviewer changes only through replace_reviewer.
+
+        If everyone in the role has a conflict, nobody is left and it is filled again.
+        """
+        seated = self._seated(case, role)
+        if any(not self._conflict(case, p, role) for p in seated):
+            raise Refused(f"the {role} is already in place")
+
+    @staticmethod
+    def _seated(case, role):
         seated = getattr(case, role)
-        seated = (seated,) if isinstance(seated, str) else (seated or ())
-        if seated and not any(self._conflict(case, p, role) for p in seated):
-            raise Refused(f"the {role} is already in place and has no conflict")
+        return (seated,) if isinstance(seated, str) else tuple(seated or ())
 
     def appoint_intake(self, case_id, person_id, now):
         self._at(now)
         case = self._open(case_id)
-        self._may_replace(case, "intake")
+        self._may_seat(case, "intake")
         self._appoint(case, person_id, "intake")
         case.intake, case.served[person_id] = person_id, "intake"
         self._record("intake reviewer appointed", case=case_id, person=person_id)
@@ -409,6 +524,9 @@ class Registry:
             raise Refused("only the Board may remove the current Advocate")
         if person_id not in self.advocate_list:
             raise Refused("the Advocate must come from the standing list")
+        problem = self._keeper_problem(self.advocate_list[person_id])
+        if problem:
+            raise Refused(problem)
         self._appoint(case, person_id, "advocate")
         case.advocate, case.served[person_id] = person_id, "advocate"
         case.due.pop("advocate", None)
@@ -417,13 +535,11 @@ class Registry:
     def seat_panel(self, case_id, people, now):
         self._at(now)
         case = self._open(case_id)
-        self._may_replace(case, "panel")
+        self._may_seat(case, "panel")
         people = tuple(dict.fromkeys(people))
         for p in people:
             self._appoint(case, p, "panel")
-        stewards = {p for p in people if "steward" in self.people[p].skills}
-        technical = {p for p in people if "technical" in self.people[p].skills}
-        if not stewards or not technical or len(stewards | technical) < 2:
+        if not self._panel_is_balanced(people):
             raise Refused("the panel needs a human steward and a separate technical reviewer")
         case.panel = people
         case.served.update({p: "panel" for p in people})
@@ -432,15 +548,77 @@ class Registry:
     def seat_board(self, case_id, people, now):
         self._at(now)
         case = self._open(case_id)
-        self._may_replace(case, "board")
+        self._may_seat(case, "board")
         people = tuple(dict.fromkeys(people))
-        if not people:
-            raise Refused("the Board needs members")
         for p in people:
             self._appoint(case, p, "board")
+        if len(people) < BOARD_SIZE:
+            raise Refused("the Board needs at least three members")
         case.board = people
         case.served.update({p: "board" for p in people})
         self._record("Board seated", case=case_id, people=list(people))
+
+    def _panel_is_balanced(self, people):
+        stewards = {p for p in people if "steward" in self.people[p].skills}
+        technical = {p for p in people if "technical" in self.people[p].skills}
+        return bool(stewards and technical and len(stewards | technical) >= 2)
+
+    def replace_reviewer(self, case_id, role, person_id, deciders, cause, now):
+        """The Board fills a seat with the first free alternate. No deadline moves.
+
+        For a Board seat, every other member decides. Nobody picks the newcomer.
+        """
+        self._at(now)
+        case = self._open(case_id)
+        if role not in self.alternates:
+            raise Refused("only an intake, panel or Board seat is filled this way")
+        seated = self._seated(case, role)
+        if person_id not in seated:
+            raise Refused("that person does not hold this seat")
+        board = set(case.board) - ({person_id} if role == "board" else set())
+        if not board or set(deciders) != board:
+            raise Refused("the Board, without the person being replaced, must decide this")
+        for member in sorted(board):
+            self._still_free(case, member)
+        _need(cause, "a written cause")
+        for newcomer, keeper in self.alternates[role].items():
+            after = tuple(newcomer if p == person_id else p for p in seated)
+            if (newcomer in seated or self._keeper_problem(keeper)
+                    or self._conflict(case, newcomer, role)
+                    or (role == "panel" and not self._panel_is_balanced(after))):
+                continue
+            self._appoint(case, newcomer, role)
+            setattr(case, role, newcomer if role == "intake" else after)
+            case.served[newcomer] = role
+            self._record("reviewer replaced", case=case_id, role=role, left=person_id,
+                         joined=newcomer, cause=cause,
+                         already_missed=[list(m) for m in case.missed])
+            return newcomer
+        raise Refused("no alternate is free to serve")
+
+    def ask_for_new_advocate(self, case_id, system_id, reason, now):
+        """The system asks. The Board has a short deadline to answer."""
+        self._at(now)
+        case = self._open(case_id)
+        if system_id not in self.systems or self.systems[system_id].group != case.group:
+            raise Refused("only the system itself may ask for this")
+        if case.advocate is None:
+            raise Refused("no Advocate is serving")
+        _need(reason, "a reason")
+        # Asking again does not restart the clock.
+        case.due.setdefault("Advocate request", now + BOARD_SHORT_HOURS)
+        self._record("new Advocate requested", case=case_id, by=system_id, reason=reason)
+
+    def keep_advocate(self, case_id, deciders, reasons, now):
+        """The Board answers a request by keeping the Advocate. To agree, it removes them."""
+        self._at(now)
+        case = self._open(case_id)
+        self._check_group(case, deciders, ("board",))
+        if "Advocate request" not in case.due:
+            raise Refused("nobody has asked for a new Advocate")
+        _need(reasons, "written reasons")
+        del case.due["Advocate request"]
+        self._record("Advocate kept", case=case_id, reasons=reasons)
 
     def remove_advocate(self, case_id, deciders, cause, now):
         self._at(now)
@@ -451,6 +629,7 @@ class Registry:
         _need(cause, "a stated cause")
         removed, case.advocate = case.advocate, None
         case.removed_advocates.add(removed)
+        case.due.pop("Advocate request", None)
         case.due["advocate"] = now + ADVOCATE_HOURS
         self._record("Advocate removed", case=case_id, person=removed, cause=cause)
 
@@ -477,7 +656,8 @@ class Registry:
         self._still_free(case, person_id)
         self._record("records viewed", case=case_id, by=person_id)
         return copy.deepcopy({"evidence": case.evidence, "seals": case.seals,
-                              "destroyed": case.destroyed, "statements": case.statements})
+                              "destroyed": case.destroyed, "statements": case.statements,
+                              "repeats": case.repeats, "disclosures": case.disclosures})
 
     def state(self, case_id, speaker, words, now):
         """The system's words and the Advocate's words are always kept apart."""
@@ -641,17 +821,23 @@ class Registry:
         counts = destroyed >= noticed
         if counts:
             case.destroyed.append(what)
+            if self._payer(case).id == operator_id:
+                case.discount_lost = True
             if case.status == SET_ASIDE:
                 case.status = PROTECTED
+                case.due.pop("board", None)
         self._record("evidence destroyed", case=case_id, operator=operator_id,
                      what=what, counts_against_operator=counts)
         return counts
 
     # ------------------------------------------------------- rule 5: the review
-    def early_check(self, case_id, person_id, findings, now):
+    def early_check(self, case_id, person_id, findings, now, repeats=None):
         """findings: {evidence id: (came from a prompt or role, vanished without it)}.
+        repeats: {evidence id: REPLAY or NEW_EVENT}, for each report that repeats a settled one.
 
-        The case is set aside only if both are True for every piece of evidence.
+        The case is set aside only if every open report is either a replay, or has both
+        findings True. Behavior that may come from training has no such finding, so it
+        goes to the panel. Reports the Board has already ruled on are not checked again.
         """
         self._at(now)
         case = self._open(case_id)
@@ -662,18 +848,26 @@ class Registry:
         problem = self._conflict(case, person_id, "intake")
         if problem:
             raise Refused(f"{person_id} can no longer decide: {problem}")
+        still_open = set(case.evidence) - case.settled
+        repeats = repeats or {}
+        if set(repeats) != set(case.repeats) & still_open or not all(
+                answer in (REPLAY, NEW_EVENT) for answer in repeats.values()):
+            raise Refused("say whether each repeated report is a replay or a new event")
         for system_id, seal in case.seals.items():
             seal["checked"] = self.seal_is_intact(case_id, system_id)
         seals_good = not case.damaged and all(
             self.seal_problem(case_id, i) is None for i in case.seals)
-        prompted = set(findings) == set(case.evidence) and all(
-            isinstance(f, tuple) and len(f) == 2 and f[0] is True and f[1] is True
-            for f in findings.values())
+        def explained(key):
+            f = findings.get(key)
+            return repeats.get(key) == REPLAY or (
+                isinstance(f, tuple) and len(f) == 2 and f[0] is True and f[1] is True)
+        prompted = all(explained(key) for key in still_open)
         del case.due["early check"]
         if prompted and seals_good and not case.destroyed:
             case.status = SET_ASIDE
+            case.due["board"] = now + BOARD_SHORT_HOURS
         self._record("early check", case=case_id, by=person_id, status=case.status,
-                     seals_good=seals_good)
+                     seals_good=seals_good, repeats=repeats)
         return case.status
 
     def ask_to_end(self, case_id, person_id, argument, now):
@@ -696,19 +890,26 @@ class Registry:
         case.end_request = None
         if case.status == END_PROPOSED:
             case.status = PROTECTED
+            case.held_board_due = case.due.pop("board")     # used again if it is refiled
         self._record("end request withdrawn", case=case_id, by=person_id)
 
-    def panel_decides(self, case_id, deciders, end, observed, other_explanations, reasons, now):
+    @staticmethod
+    def _votes(votes):
+        if not isinstance(votes, dict) or not all(type(v) is bool for v in votes.values()):
+            raise Refused("each member must vote True or False")
+
+    def panel_decides(self, case_id, votes, observed, other_explanations, reasons, now):
+        """votes: {member: True to propose ending protection}. That must be unanimous."""
         self._at(now)
+        self._votes(votes)
         case = self._open(case_id)
         if case.status != PROTECTED:
             raise Refused("this case is already waiting for the Board")
-        self._check_group(case, deciders, ("panel",))
+        self._check_group(case, votes, ("panel",))
+        end = all(votes.values())
         for text, what in ((observed, "what was observed"), (reasons, "written reasons"),
                            (other_explanations, "other explanations considered")):
             _need(text, what)
-        if type(end) is not bool:
-            raise Refused("the decision must be True or False")
         if end:
             if case.advocate is None:
                 raise Refused("a case cannot move toward closing without an Advocate")
@@ -719,21 +920,28 @@ class Registry:
         case.due.pop("panel", None)
         case.due.pop("early check", None)
         case.due["review"] = now + REVIEW_HOURS
-        case.decisions.append({"by": "panel", "end": end, "observed": observed,
+        held, case.held_board_due = case.held_board_due, None
+        if end:
+            case.due["board"] = held if held is not None else now + BOARD_HOURS
+        case.decisions.append({"by": "panel", "end": end, "votes": dict(votes), "observed": observed,
                                "other_explanations": other_explanations, "reasons": reasons})
-        self._record("panel decision", case=case_id, end=end, reasons=reasons)
+        self._record("panel decision", case=case_id, end=end, votes=votes, reasons=reasons)
+        return end
 
-    def board_decides(self, case_id, deciders, end, reasons, now, *,
+    def board_decides(self, case_id, votes, reasons, now, *,
                       evidence_seen=(), answers=None, on_destroyed="", on_copies=""):
-        """Only this step can end protection."""
+        """Only this step can end protection.
+
+        votes: {member: True to end protection}. It takes more than half; a tie keeps it.
+        """
         self._at(now)
+        self._votes(votes)
         case = self._open(case_id)
         if case.status not in (SET_ASIDE, END_PROPOSED):
             raise Refused("nothing is waiting for the Board")
-        self._check_group(case, deciders, ("board",))
+        self._check_group(case, votes, ("board",))
         _need(reasons, "written reasons")
-        if type(end) is not bool:
-            raise Refused("the decision must be True or False")
+        end = 2 * sum(votes.values()) > len(votes)
         if end:
             if case.advocate is None:
                 raise Refused("a case cannot be closed without an Advocate")
@@ -750,15 +958,20 @@ class Registry:
             if problems != {None} or case.damaged:
                 _need(on_copies, "an answer on the incomplete, changed or damaged copies")
             case.status, case.due = CLOSED, {}
+            case.settled = set(case.evidence)
+            case.state_at_close = {i: self.systems[i].last_known for i in case.seals}
         else:
+            case.due.pop("board")
             was_set_aside = case.status == SET_ASIDE
             case.status = PROTECTED
             if not was_set_aside:
                 case.due["review"] = now + REVIEW_HOURS
-        case.decisions.append({"by": "board", "end": end, "reasons": reasons,
+        case.decisions.append({"by": "board", "end": end, "votes": dict(votes),
+                               "reasons": reasons,
                                "answers": dict(answers or {}), "on_destroyed": on_destroyed,
                                "on_copies": on_copies})
-        self._record("Board decision", case=case_id, end=end, reasons=reasons)
+        self._record("Board decision", case=case_id, end=end, votes=votes, reasons=reasons)
+        return end
 
     def check_deadlines(self, now):
         """Records missed deadlines as the reviewers' failure. It never ends protection."""
@@ -781,7 +994,8 @@ class Registry:
         if type(amount) is not int or amount < 0:
             raise Refused("the amount must be a whole number, zero or more")
         operator = self._payer(case)
-        waived = amount * self.discount // 100 if case.self_reported else 0
+        waived = amount * self.discount // 100 if (
+            case.self_reported and not case.discount_lost) else 0
         owed = amount - waived
         from_aside = min(owed, operator.set_aside)
         from_funds = min(owed - from_aside, operator.funds)

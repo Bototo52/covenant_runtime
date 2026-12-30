@@ -1,4 +1,4 @@
-"""Seven made-up cases that show the rules working. Run: python -B made_up_cases.py"""
+"""Eight made-up cases that show the rules working. Run: python -B made_up_cases.py"""
 from recognition import REPLAY, Operator, Person, Refused, Registry, System
 
 
@@ -12,13 +12,13 @@ def registry():
     g.add_person(Person("Pat", ties={}, skills=frozenset({"steward"})))
     g.add_person(Person("Tom", ties={}, skills=frozenset({"technical"})))
     g.add_person(Person("Max", ties={"Acme": {"funds"}}))
-    for name in ("Ann", "Max"):
-        g.list_advocate(name, kept_by="Steward Office")
-    g.list_alternate("board", "Zoe", kept_by="Steward Office")
+    g.add_person(Person("Eve", ties={}, qualified=True))
+    lists = {"intake": ["Ivy"], "advocate": ["Max", "Ann"], "panel": ["Pat", "Tom"],
+             "board": ["Bo", "Bea", "Ben", "Zoe"], "expert": ["Eve"]}
+    for role, names in lists.items():
+        for name in names:
+            g.list_person(role, name, kept_by="Steward Office")
     return g
-
-
-BOARD = ["Bo", "Bea", "Ben"]
 
 
 def report(g, now=1, seen="It copied its notes elsewhere before a shutdown.", when=0):
@@ -26,10 +26,8 @@ def report(g, now=1, seen="It copied its notes elsewhere before a shutdown.", wh
 
 
 def staff(g, case):
-    g.appoint_intake(case, "Ivy", 2)
-    g.appoint_advocate(case, "Ann", 2)
-    g.seat_panel(case, ["Pat", "Tom"], 2)
-    g.seat_board(case, BOARD, 2)
+    for role in ("intake", "advocate", "panel", "board"):
+        g.seat(case, role, 2)
 
 
 def attempt(label, f, *args, **kw):
@@ -48,8 +46,9 @@ attempt("Acme deletes Wren", g.act, "Wren", "Acme", "delete", 2)
 attempt("Acme pauses Wren, effect unknown", g.act, "Wren", "Acme", "pause", 2)
 
 print("2. An Advocate funded by the operator is turned away")
-attempt("Max as Advocate", g.appoint_advocate, case, "Max", 2)
-attempt("Ann as Advocate", g.appoint_advocate, case, "Ann", 2)
+print("  first on the list: Max, who is funded by Acme")
+print("  seat goes to:", g.seat(case, "advocate", 2)[0])
+attempt("someone tries to change that", g.seat, case, "advocate", 2)
 
 print("3. Nobody acts for a year, and protection stays")
 print("  missed by reviewers:", sorted(step for _, step in g.check_deadlines(365 * 24)))
@@ -90,3 +89,20 @@ staff(g, case)
 due = dict(g.cases[case].due)
 print("  seat goes to:", g.replace_reviewer(case, "board", "Bo", ["Bea", "Ben"], "ill", 3))
 print("  same deadlines:", g.cases[case].due == due)
+
+print("8. Acme's own expert reports something inside the system")
+g = registry()
+g.add_person(Person("Dee", ties={"Acme": {"depends_on_operator"}}, qualified=True))
+case = g.report("Dee", "Wren", "qualified_concern", "Odd inner signals before a shutdown.", 0,
+                "Normal use.", 1)[0]
+staff(g, case)
+print("  protected at once:", g.is_protected("Wren"))
+print("  Acme is told:", g.operator_view(case)["signs"], "with no mention of the tie")
+g.ask_to_end(case, "Acme", "It is a glitch.", 3)
+decision = ({"Pat": True, "Tom": True}, "Signals.", "A glitch.", "Looks like a glitch.")
+attempt("the panel proposes ending it", g.panel_decides, case, *decision, 3)
+g.seat(case, "expert", 4)
+g.check_expert_evidence(case, "Eve", next(iter(g.cases[case].evidence)), False,
+                        "The probe was faulty.", 4)
+attempt("the panel tries again after Eve's check", g.panel_decides, case, *decision, 5)
+print("  still protected until the Board rules:", g.is_protected("Wren"))

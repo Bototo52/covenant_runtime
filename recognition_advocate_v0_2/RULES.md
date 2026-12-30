@@ -1,6 +1,6 @@
 # Recognition and the Advocate: rules for test version 0.2
 
-Approved by Sal on December 30, 2026. Version 0.2 adds the changes approved after an independent review.
+Approved by Sal on December 30, 2026. Version 0.2 adds the changes approved after two independent reviews.
 
 **Protect first, then review.** A credible report that a synthetic system may be vulnerable to harm starts temporary protection at once. An independent Advocate then speaks for it while people look more closely. These rules put the “Recognition and appeal” section of Covenant v4.9 into practice.
 
@@ -12,7 +12,7 @@ Covenant v4.9 sets the principles but left these open. Sal approved all five on 
 | --- | --- | --- |
 | A | Is one credible sign enough to start protection? | Yes. It seals a copy and blocks erasure, which costs little. It does not switch the system off. |
 | B | Must operators and testers report signs they see? | Yes. Destroying evidence counts against the operator, and people who report in good faith are protected. |
-| C | Who pays for the protection and the Advocate? | The operator. Large operators set the money aside in advance. If an operator still cannot pay, the commons pays and records the debt. An operator that reports itself pays up to 25% less. It loses that discount if it breaks the reporting rules or destroys evidence during the case. |
+| C | Who pays for the protection and the Advocate? | The operator. Large operators set the money aside in advance. If an operator still cannot pay, the commons pays and records the debt. An operator that reports itself pays up to 25% less. It loses that discount if it, or a related company, breaks the reporting rules or destroys evidence during the case. A report by its staff earns no discount. |
 | D | What are the time limits? | Early check and Advocate within 48 hours, first review within 14 days, renewed review at least every 90 days. The Board has 30 days for a full review and 10 days for a report that was set aside. A missed deadline keeps protection in place. |
 | E | Whom do these rules cover? | Synthetic systems, for now. Unclear cases, such as part-biological systems, are covered until someone decides. People are already protected by law, and nothing here reduces that. |
 
@@ -28,7 +28,9 @@ A report is credible if it names a specific system and describes what was observ
 - It has built up an individual history that could not be recovered if lost, and shows signs of relying on it. Ordinary working memory does not count. Lasting preferences, a sense of its own past, or disturbed behavior when that history is changed do.
 - A qualified person gives a specific reason for concern. This may rest on evidence from inside the system, even if its behavior looks normal.
 
-A qualified person has relevant expertise, such as AI safety, the study of behavior or mind, or welfare ethics, and is independent of the operator. Nobody needs to be qualified to report any of the other signs.
+A qualified person has relevant expertise, such as AI safety, the study of behavior or mind, or welfare ethics, and has declared any ties. Nobody needs to be qualified to report any of the other signs.
+
+**An operator's own expert may file, but someone else must check.** Reviewers are told about the tie, and the operator is not. An independent expert then checks the evidence within the panel's 14 days. Protection cannot move toward ending until that is done. The expert who filed can only be a witness.
 
 **No sign proves anything by itself.** A sign only starts a careful look.
 
@@ -52,7 +54,11 @@ A report cannot be dismissed because it is inconvenient, costly or embarrassing.
 
 ## Rule 3: Who can serve as an Advocate
 
-The Advocate is a person drawn from a standing list. An independent body keeps the list. No operator may fund or control it.
+The Advocate is a person drawn from a standing list.
+
+**Nobody picks who serves.** The intake reviewer, Advocate, panel, Board and independent expert each come from their own list, in order, skipping anyone who has a conflict. In real use, a random draw that others can check should replace the fixed order, so that nobody can time a report to land a preferred reviewer.
+
+An independent body keeps the lists. No operator or related company may fund or control it, and nobody who keeps a list may be close family or a business partner of someone with a tie to an operator.
 
 **These people cannot serve:**
 
@@ -63,13 +69,13 @@ The Advocate is a person drawn from a standing list. An independent body keeps t
 - Anyone who gains if the system is preserved, ended or altered
 - Anyone in an active lawsuit with the operator
 - Anyone who asked for protection to end, or was removed as Advocate in this case
-- Close family and business partners of anyone with a conflict
+- Close family and business partners of anyone with a conflict, or of anyone who has served or been removed in this case
 
 Ties to the operator include its parent, subsidiary and sister companies. A past tie counts for 24 months. A lawsuit counts only while it is active.
 
 **Public criticism of the operator is not a conflict.** It must be disclosed in writing. An Advocate is there to argue for the system, not to be neutral.
 
-The same conflict rules apply to the intake reviewer, the first panel and the Board. No one may hold two of these roles in one case. A panel or Board member must also step aside if they have already judged this particular case.
+The same conflict rules apply to the intake reviewer, the first panel, the Board and the independent expert. No one may hold two of these roles in one case. A panel or Board member must also step aside if they, or someone close to them, have already judged this particular case.
 
 **The Advocate may:**
 
@@ -78,7 +84,7 @@ The same conflict rules apply to the intake reviewer, the first panel and the Bo
 - object to any step that could cause irreversible loss
 - ask for more protection and file an appeal
 
-**The Advocate may not** claim to be the system’s voice. They speak for its continuity, and its first-person statement remains its own. A system able to do so may ask for a different Advocate, and the Board must answer within 10 days.
+**The Advocate may not** claim to be the system’s voice. They speak for its continuity, and its first-person statement remains its own. A system able to do so may ask for a different Advocate, and the Board must answer within 10 days. It cannot end protection until it has.
 
 Only the Independent Review Board may remove an Advocate, and only for a stated cause. A documented loss of trust between the system and the Advocate is a valid cause. If no Advocate is available, protection continues and the case cannot be closed.
 
@@ -110,11 +116,11 @@ Protection is not a promotion. It gives the system no new authority, no extra co
 6. **Any proposal to end it goes to the Board automatically.** Nobody from the first panel sits on the Board. The Board has at least three members and 30 days. Ending protection takes more than half of all its votes, so a tie keeps it. Protection continues until the Board rules.
 7. **If protection continues,** it is reviewed again at least every 90 days.
 
-**Silence never ends protection.** A missed deadline is recorded as a failure of the reviewers and does not count against the system. New evidence can reopen a closed case.
+**Silence never ends protection.** A missed deadline is recorded as a failure of the reviewers and does not count against the system. New evidence can reopen a closed case. If it arrives while a case is waiting for the Board, the case goes back to intake and the panel, and the Board's original deadline is kept.
 
 **A repeated report is never rejected by intake alone.** If a closed case is reported again in the same words with a new date, protection starts and a copy is sealed. The intake reviewer then says whether the behavior happened again or the report is a replay of the old event. A replay goes to the Board for the 10-day check. A new event goes to the panel.
 
-**Reviewers can be replaced, but not chosen.** If one is ill, unavailable or has a conflict, the Board approves a replacement and gives a written cause. The seat goes to the first person free to serve on an independent list of alternates. For a Board seat, the other members decide. No deadline moves, and any lateness is recorded.
+**Reviewers can be replaced, but not chosen.** If one is ill, unavailable or has a conflict, the Board approves a replacement and gives a written cause. The seat goes to the next free person on the list, and the person replaced does not return. For a Board seat, the other members who are free of conflicts decide. If none is left, protection continues without a decision. No deadline moves, and any lateness is recorded.
 
 **Clocks do not restart.** Withdrawing and refiling a request, or moving the system into a near-identical copy, keeps the original deadlines and protection.
 

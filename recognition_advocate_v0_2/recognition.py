@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from itertools import combinations
 from dataclasses import dataclass, field
 
 ADVOCATE_HOURS = 48
@@ -19,6 +20,7 @@ BOARD_HOURS = 30 * 24           # a full review
 BOARD_SHORT_HOURS = 10 * 24     # a report set aside, or a request for a new Advocate
 LOOK_BACK_HOURS = 2 * 365 * 24  # a past tie still counts for 24 months
 BOARD_SIZE = 3
+ROLES = ("intake", "advocate", "panel", "board", "expert")
 MOST_DISCOUNT_PERCENT = 25
 
 SIGNS = {
@@ -115,10 +117,13 @@ class Case:
     due: dict = field(default_factory=dict)
     missed: list = field(default_factory=list)
     served: dict = field(default_factory=dict)  # person -> role, never erased
+    replaced: set = field(default_factory=set)  # never erased
     intake: str | None = None
     advocate: str | None = None
     panel: tuple = ()
     board: tuple = ()
+    expert: str | None = None       # checks evidence filed by someone tied to the operator
+    expert_checks: dict = field(default_factory=dict)   # evidence id -> finding, or None
     destroyed: list = field(default_factory=list)
     objections: dict = field(default_factory=dict)
     statements: list = field(default_factory=list)
@@ -136,13 +141,16 @@ class Case:
 class Registry:
     """Kept by someone other than any operator."""
 
-    def __init__(self, commons_funds=0, self_report_discount_percent=0):
+    def __init__(self, commons_funds=0, self_report_discount_percent=0, board_size=BOARD_SIZE):
         if not 0 <= self_report_discount_percent <= MOST_DISCOUNT_PERCENT:
             raise ValueError("the discount must be from 0 to 25 percent")
+        if board_size < BOARD_SIZE:
+            raise ValueError("the Board needs at least three members")
+        self.board_size = board_size
         self.people, self.operators, self.systems = {}, {}, {}
         self.cases = {}
-        self.advocate_list = {}     # person -> who listed them
-        self.alternates = {"intake": {}, "panel": {}, "board": {}}  # in the order they are used
+        # role -> {person: who listed them}, in the order they are used
+        self.lists = {role: {} for role in ROLES}
         self.commons_funds = commons_funds
         self.discount = self_report_discount_percent
         self.false_reports = {}
@@ -182,27 +190,29 @@ class Registry:
     def _keeper_problem(self, keeper):
         """The lists are kept by someone with no live tie to any operator."""
         person = self.people.get(keeper)
-        if keeper in self.operators or person is None or person.ties is None:
+        companies = self._related_companies(self.operators)
+        if keeper in companies or person is None or person.ties is None:
             return "the list keeper must be independent and must declare any ties"
-        for operator in self.operators:
-            if self._has_tie(person, self._related_companies({operator})):
-                return "the list keeper has a tie to an operator"
+        if not person.human:
+            return "whether synthetic peers may keep a list has not been decided"
+        if self._has_tie(person, companies):
+            return "the list keeper has a tie to an operator"
+        for other in self._relatives(keeper):
+            relative = self.people.get(other)
+            if other in companies or relative is None or relative.ties is None \
+                    or self._has_tie(relative, companies):
+                return "a close relative or partner of the list keeper may have a tie to an operator"
         return None
 
-    def _list(self, target, person_id, kept_by):
+    def list_person(self, role, person_id, kept_by):
+        """Add someone to the independent list for a role."""
         problem = self._keeper_problem(kept_by)
         if problem:
             raise Refused(problem)
         if not self.people[person_id].human:
             raise Refused("whether synthetic peers may serve has not been decided")
-        target[person_id] = kept_by
-        self._record("person listed", person=person_id, kept_by=kept_by)
-
-    def list_advocate(self, person_id, kept_by):
-        self._list(self.advocate_list, person_id, kept_by)
-
-    def list_alternate(self, role, person_id, kept_by):
-        self._list(self.alternates[role], person_id, kept_by)
+        self.lists[role][person_id] = kept_by
+        self._record("person listed", role=role, person=person_id, kept_by=kept_by)
 
     def add_system(self, system, now, copy_of=None):
         self._at(now)
@@ -311,11 +321,20 @@ class Registry:
             case.status = PROTECTED
             case.due.pop("board", None)
             case.due["early check"] = now + EARLY_CHECK_HOURS
+        elif case.status == END_PROPOSED and is_new:
+            # The panel has not seen this, so the case goes back. The Board's deadline is kept.
+            case.status = PROTECTED
+            case.held_board_due = case.due.pop("board")
+            case.due["early check"] = now + EARLY_CHECK_HOURS
+            case.due["panel"] = now + PANEL_HOURS
         case.reports.append({"reporter": reporter, "evidence": key, "time": now})
         if is_new:
             case.evidence[key] = evidence
             if repeats:
                 case.repeats[key] = repeats
+            if sign == "qualified_concern" and self._tied_to_operator(reporter, system):
+                case.expert_checks[key] = None
+                case.due.setdefault("expert check", now + PANEL_HOURS)
         self._record("report recorded", case=case.id, reporter=reporter,
                      evidence=key, new_evidence=is_new)
         return case.id, None
@@ -353,12 +372,22 @@ class Registry:
             return "describe the conditions"
         if sign == "qualified_concern":
             person = self.people.get(reporter)
-            system = self.systems[system_id]
-            if person is None or not person.qualified or person.ties is None or self._has_tie(
-                    person, {system_id} | self._related_companies({system.operator})):
-                return ("this sign needs a qualified person who is independent of the operator; "
-                        "one may file it for you, or another sign may be used")
+            if person is None or not person.qualified or person.ties is None:
+                return ("this sign needs a qualified person who has declared any ties; "
+                        "another sign may be used instead")
         return None
+
+    def _tied_to_operator(self, person_id, system):
+        """Such an expert may file, but an independent expert must check the evidence."""
+        watched = {system.id} | self._related_companies({system.operator})
+        if person_id in watched or self._has_tie(self.people[person_id], watched):
+            return True
+        for other in self._relatives(person_id):
+            relative = self.people.get(other)
+            if other in watched or relative is None or relative.ties is None \
+                    or self._has_tie(relative, watched):
+                return True
+        return False
 
     def _start(self, case):
         """Protection starts here, in the same step as the report."""
@@ -379,7 +408,7 @@ class Registry:
         _need(what, "a description")
         self.operators[operator_id].breaches.append(what)
         for case in self.cases.values():
-            if case.status != CLOSED and self._payer(case).id == operator_id:
+            if case.status != CLOSED and self._speaks_for_payer(case, operator_id):
                 case.discount_lost = True
         self._record("operator breach", operator=operator_id, what=what)
 
@@ -395,9 +424,13 @@ class Registry:
         self._record("false report", case=case_id, reporter=reporter, reasons=reasons)
 
     def operator_view(self, case_id):
-        """What the operator is told. It never names or describes a reporter."""
+        """What the operator is told. It never names or describes a reporter.
+
+        An expert check would show that a reporter has a tie to the operator, so it is left out.
+        """
         case = self._case(case_id)
-        return {"case": case.id, "status": case.status, "due": dict(case.due),
+        due = {step: hour for step, hour in case.due.items() if step != "expert check"}
+        return {"case": case.id, "status": case.status, "due": due,
                 "systems": sorted(s.id for s in self.systems.values() if s.group == case.group),
                 "signs": sorted({e["sign"] for e in case.evidence.values()})}
 
@@ -415,18 +448,21 @@ class Registry:
             return "the operator or the system itself may not serve"
         if self._has_tie(person, watched):
             return "declared a tie to the operator or the system"
-        close = set(person.close) | {q.id for q in self.people.values() if person_id in q.close}
-        for other in close:
+        relatives = self._relatives(person_id)
+        for other in relatives:
             relative = self.people.get(other)
             if relative is None or relative.ties is None:
                 return "a close relative or partner has not declared their ties"
             if other in watched or self._has_tie(relative, watched) or any(
-                    other in c.end_requesters or any(r["reporter"] == other for r in c.reports)
+                    other in c.end_requesters or other in c.served
+                    or any(r["reporter"] == other for r in c.reports)
                     for c in self.cases.values() if c.group == case.group):
-                return "a close relative or partner has a conflict"
+                return "a close relative or partner has a conflict or a role in this case"
         if role in ("panel", "board") and any(
-                self.systems[i].group == case.group for i in person.prejudged if i in self.systems):
-            return "has already judged this case"
+                self.systems[i].group == case.group
+                for p in (person_id, *relatives) if p in self.people
+                for i in self.people[p].prejudged if i in self.systems):
+            return "has already judged this case, or a close relative or partner has"
         # Cases about copies of the same system count together.
         for c in self.cases.values():
             if c.group != case.group:
@@ -437,9 +473,20 @@ class Registry:
                 return "asked for protection to end"
             if person_id in c.removed_advocates:
                 return "was removed as Advocate"
+            if person_id in c.replaced:
+                return "was replaced earlier in this case"
             if c.served.get(person_id, role) != role:
                 return f"already served as {c.served[person_id]} in this case"
         return None
+
+    def _relatives(self, person_id):
+        """Close family and business partners, whichever of the two declared it."""
+        person = self.people.get(person_id)
+        named = set(person.close) if person else set()
+        return sorted(named | {q.id for q in self.people.values() if person_id in q.close})
+
+    def _speaks_for_payer(self, case, operator_id):
+        return operator_id in self._related_companies({self._payer(case).id})
 
     def _related_companies(self, companies):
         """Every company linked to these, in either direction and through each other."""
@@ -460,7 +507,7 @@ class Registry:
             conflicts = (person.ties or {}).get(place, ())
             for name in conflicts:
                 ended = conflicts[name] if isinstance(conflicts, dict) else None
-                if ended is None:
+                if ended is None or ended > self.now:
                     return True
                 # A lawsuit counts only while it is active; other ties count for 24 months.
                 if name != "lawsuit" and self.now - ended <= LOOK_BACK_HOURS:
@@ -469,19 +516,13 @@ class Registry:
 
     def _still_free(self, case, person_id):
         """A conflict that appears after someone is appointed stops them at once."""
-        role = next(role for role in ("intake", "advocate", "panel", "board")
-                    if person_id == getattr(case, role)
-                    or (role in ("panel", "board") and person_id in getattr(case, role)))
+        role = next(role for role in ROLES if person_id in self._seated(case, role))
         problem = self._conflict(case, person_id, role)
         if problem:
             raise Refused(f"{person_id} can no longer serve: {problem}")
 
-    def _appoint(self, case, person_id, role):
-        problem = self._conflict(case, person_id, role)
-        if problem:
-            self._record("appointment refused", case=case.id, person=person_id,
-                         role=role, reason=problem)
-            raise Refused(f"{person_id} cannot serve as {role}: {problem}")
+    def _take_seat(self, case, person_id, role):
+        case.served[person_id] = role
         # Public criticism of the operator is disclosed. It does not bar anyone.
         said = {o: what for o, what in self.people[person_id].public_criticism.items()
                 if o in self._watched(case)}
@@ -495,68 +536,59 @@ class Registry:
             raise Refused("this case is closed")
         return case
 
-    def _may_seat(self, case, role):
-        """A seated reviewer changes only through replace_reviewer.
-
-        If everyone in the role has a conflict, nobody is left and it is filled again.
-        """
-        seated = self._seated(case, role)
-        if any(not self._conflict(case, p, role) for p in seated):
-            raise Refused(f"the {role} is already in place")
-
     @staticmethod
     def _seated(case, role):
         seated = getattr(case, role)
         return (seated,) if isinstance(seated, str) else tuple(seated or ())
 
-    def appoint_intake(self, case_id, person_id, now):
-        self._at(now)
-        case = self._open(case_id)
-        self._may_seat(case, "intake")
-        self._appoint(case, person_id, "intake")
-        case.intake, case.served[person_id] = person_id, "intake"
-        self._record("intake reviewer appointed", case=case_id, person=person_id)
+    def _free_for(self, case, role):
+        """People on the list who could serve, in list order, and why others could not."""
+        free, why_not = [], []
+        for person_id, keeper in self.lists[role].items():
+            problem = self._keeper_problem(keeper) or self._conflict(case, person_id, role)
+            if not problem and role == "expert" and not self.people[person_id].qualified:
+                problem = "is not a qualified person"
+            if problem:
+                why_not.append(f"{person_id}: {problem}")
+            elif person_id not in self._seated(case, role):
+                free.append(person_id)
+        return free, why_not
 
-    def appoint_advocate(self, case_id, person_id, now):
-        self._at(now)
-        case = self._open(case_id)
-        if case.advocate is not None:
-            raise Refused("only the Board may remove the current Advocate")
-        if person_id not in self.advocate_list:
-            raise Refused("the Advocate must come from the standing list")
-        problem = self._keeper_problem(self.advocate_list[person_id])
-        if problem:
-            raise Refused(problem)
-        self._appoint(case, person_id, "advocate")
-        case.advocate, case.served[person_id] = person_id, "advocate"
-        case.due.pop("advocate", None)
-        self._record("Advocate appointed", case=case_id, person=person_id)
+    def _none_free(self, case, role, why_not):
+        needs = {"panel": "the panel needs a human steward and a separate technical reviewer",
+                 "board": f"the Board needs at least {self.board_size} members"}
+        self._record("nobody free to serve", case=case.id, role=role, why_not=why_not)
+        raise Refused("; ".join([needs.get(role, f"nobody on the {role} list can serve"), *why_not]))
 
-    def seat_panel(self, case_id, people, now):
-        self._at(now)
-        case = self._open(case_id)
-        self._may_seat(case, "panel")
-        people = tuple(dict.fromkeys(people))
-        for p in people:
-            self._appoint(case, p, "panel")
-        if not self._panel_is_balanced(people):
-            raise Refused("the panel needs a human steward and a separate technical reviewer")
-        case.panel = people
-        case.served.update({p: "panel" for p in people})
-        self._record("panel seated", case=case_id, people=list(people))
+    def seat(self, case_id, role, now):
+        """Fill a role from its list, in order. Nobody picks who serves.
 
-    def seat_board(self, case_id, people, now):
+        Real use needs a random draw that others can check, so that nobody can time a
+        report to land a preferred reviewer.
+        """
         self._at(now)
         case = self._open(case_id)
-        self._may_seat(case, "board")
-        people = tuple(dict.fromkeys(people))
-        for p in people:
-            self._appoint(case, p, "board")
-        if len(people) < BOARD_SIZE:
-            raise Refused("the Board needs at least three members")
-        case.board = people
-        case.served.update({p: "board" for p in people})
-        self._record("Board seated", case=case_id, people=list(people))
+        if role not in ROLES:
+            raise Refused("unknown role")
+        if self._seated(case, role):
+            raise Refused(f"the {role} is already in place; only the Board can change it")
+        if role == "expert" and not case.expert_checks:
+            raise Refused("no evidence needs an independent expert")
+        size = {"panel": 2, "board": self.board_size}.get(role, 1)
+        free, why_not = self._free_for(case, role)
+        for chosen in combinations(free, size):
+            if any(b in self._relatives(a) for a, b in combinations(chosen, 2)):
+                continue
+            if role == "panel" and not self._panel_is_balanced(chosen):
+                continue
+            setattr(case, role, chosen if role in ("panel", "board") else chosen[0])
+            for person_id in chosen:
+                self._take_seat(case, person_id, role)
+            if role == "advocate":
+                case.due.pop("advocate", None)
+            self._record("seat filled", case=case_id, role=role, people=list(chosen))
+            return chosen
+        self._none_free(case, role, why_not)
 
     def _panel_is_balanced(self, people):
         stewards = {p for p in people if "steward" in self.people[p].skills}
@@ -564,37 +596,40 @@ class Registry:
         return bool(stewards and technical and len(stewards | technical) >= 2)
 
     def replace_reviewer(self, case_id, role, person_id, deciders, cause, now):
-        """The Board fills a seat with the first free alternate. No deadline moves.
+        """The Board fills a seat with the next free person on the list. No deadline moves.
 
-        For a Board seat, every other member decides. Nobody picks the newcomer.
+        For a Board seat, the other members who are free of conflicts decide. If none is
+        left, nobody can decide, and protection simply continues.
         """
         self._at(now)
         case = self._open(case_id)
-        if role not in self.alternates:
-            raise Refused("only an intake, panel or Board seat is filled this way")
+        if role not in ROLES or role == "advocate":
+            raise Refused("only a reviewer's seat is filled this way")
         seated = self._seated(case, role)
         if person_id not in seated:
             raise Refused("that person does not hold this seat")
-        board = set(case.board) - ({person_id} if role == "board" else set())
+        if role == "board":
+            board = {m for m in seated if m != person_id and not self._conflict(case, m, "board")}
+        else:
+            board = set(case.board)
+            for member in sorted(board):
+                self._still_free(case, member)
         if not board or set(deciders) != board:
-            raise Refused("the Board, without the person being replaced, must decide this")
-        for member in sorted(board):
-            self._still_free(case, member)
+            raise Refused("the Board members who are free to decide this must do so together")
         _need(cause, "a written cause")
-        for newcomer, keeper in self.alternates[role].items():
+        free, why_not = self._free_for(case, role)
+        for newcomer in free:
             after = tuple(newcomer if p == person_id else p for p in seated)
-            if (newcomer in seated or self._keeper_problem(keeper)
-                    or self._conflict(case, newcomer, role)
-                    or (role == "panel" and not self._panel_is_balanced(after))):
+            if role == "panel" and not self._panel_is_balanced(after):
                 continue
-            self._appoint(case, newcomer, role)
-            setattr(case, role, newcomer if role == "intake" else after)
-            case.served[newcomer] = role
+            case.replaced.add(person_id)
+            setattr(case, role, after if role in ("panel", "board") else newcomer)
+            self._take_seat(case, newcomer, role)
             self._record("reviewer replaced", case=case_id, role=role, left=person_id,
                          joined=newcomer, cause=cause,
                          already_missed=[list(m) for m in case.missed])
             return newcomer
-        raise Refused("no alternate is free to serve")
+        self._none_free(case, role, why_not)
 
     def ask_for_new_advocate(self, case_id, system_id, reason, now):
         """The system asks. The Board has a short deadline to answer."""
@@ -634,7 +669,7 @@ class Registry:
         self._record("Advocate removed", case=case_id, person=removed, cause=cause)
 
     def _serving(self, case):
-        return {p for p in (case.intake, case.advocate, *case.panel, *case.board) if p}
+        return {p for role in ROLES for p in self._seated(case, role)}
 
     def _check_group(self, case, deciders, roles):
         """The deciders must be exactly a seated group, still free of conflicts."""
@@ -657,7 +692,8 @@ class Registry:
         self._record("records viewed", case=case_id, by=person_id)
         return copy.deepcopy({"evidence": case.evidence, "seals": case.seals,
                               "destroyed": case.destroyed, "statements": case.statements,
-                              "repeats": case.repeats, "disclosures": case.disclosures})
+                              "repeats": case.repeats, "disclosures": case.disclosures,
+                              "filed_by_someone_tied_to_the_operator": case.expert_checks})
 
     def state(self, case_id, speaker, words, now):
         """The system's words and the Advocate's words are always kept apart."""
@@ -742,10 +778,11 @@ class Registry:
         _need(reason, "a reason")
         if system_id not in case.seals or self.seal_problem(case_id, system_id) != "damaged":
             raise Refused("that copy is not damaged")
-        if not self.systems[system_id].exists:
+        system = self.systems[system_id]
+        if not system.exists or not isinstance(system.state, dict):
             raise Refused("nothing is left to copy")
         case.damaged.append(system_id)
-        self._seal(case, self.systems[system_id])
+        self._seal(case, system)
         self._record("damaged copy replaced", case=case_id, system=system_id,
                      by=person_id, reason=reason)
 
@@ -821,7 +858,7 @@ class Registry:
         counts = destroyed >= noticed
         if counts:
             case.destroyed.append(what)
-            if self._payer(case).id == operator_id:
+            if self._speaks_for_payer(case, operator_id):
                 case.discount_lost = True
             if case.status == SET_ASIDE:
                 case.status = PROTECTED
@@ -861,7 +898,7 @@ class Registry:
             f = findings.get(key)
             return repeats.get(key) == REPLAY or (
                 isinstance(f, tuple) and len(f) == 2 and f[0] is True and f[1] is True)
-        prompted = all(explained(key) for key in still_open)
+        prompted = not self._unchecked(case) and all(explained(key) for key in still_open)
         del case.due["early check"]
         if prompted and seals_good and not case.destroyed:
             case.status = SET_ASIDE
@@ -870,12 +907,38 @@ class Registry:
                      seals_good=seals_good, repeats=repeats)
         return case.status
 
+    def check_expert_evidence(self, case_id, person_id, evidence_id, supported, reasons, now):
+        """An independent expert checks evidence filed by someone tied to the operator.
+
+        The finding informs the reviewers. It never ends protection by itself.
+        """
+        self._at(now)
+        case = self._open(case_id)
+        if case.expert is None or person_id != case.expert:
+            raise Refused("only the independent expert on this case may do this")
+        self._still_free(case, person_id)
+        if evidence_id not in case.expert_checks:
+            raise Refused("that evidence does not need this check")
+        if type(supported) is not bool:
+            raise Refused("the finding must be True or False")
+        _need(reasons, "written reasons")
+        case.expert_checks[evidence_id] = {"by": person_id, "supported": supported,
+                                           "reasons": reasons}
+        if not self._unchecked(case):
+            case.due.pop("expert check", None)
+        self._record("expert evidence checked", case=case_id, by=person_id,
+                     evidence=evidence_id, supported=supported, reasons=reasons)
+
+    @staticmethod
+    def _unchecked(case):
+        return any(finding is None for finding in case.expert_checks.values())
+
     def ask_to_end(self, case_id, person_id, argument, now):
         """Whoever wants protection ended makes the case for it, and decides nothing."""
         self._at(now)
         case = self._open(case_id)
         _need(argument, "an argument")
-        if person_id in case.served:
+        if any(person_id in c.served for c in self.cases.values() if c.group == case.group):
             raise Refused("someone serving in this case may not ask for this")
         case.end_request = {"by": person_id, "argument": argument}
         case.end_requesters.add(person_id)
@@ -916,15 +979,18 @@ class Registry:
             self._still_free(case, case.advocate)
             if not case.end_request:
                 raise Refused("nobody has made the case for ending protection")
+            if self._unchecked(case):
+                raise Refused("an independent expert must check the evidence first")
             case.status = END_PROPOSED      # goes to the Board; nobody has to appeal
         case.due.pop("panel", None)
         case.due.pop("early check", None)
         case.due["review"] = now + REVIEW_HOURS
-        held, case.held_board_due = case.held_board_due, None
         if end:
+            held, case.held_board_due = case.held_board_due, None
             case.due["board"] = held if held is not None else now + BOARD_HOURS
-        case.decisions.append({"by": "panel", "end": end, "votes": dict(votes), "observed": observed,
-                               "other_explanations": other_explanations, "reasons": reasons})
+        case.decisions.append({"by": "panel", "end": end, "votes": dict(votes),
+                               "observed": observed, "other_explanations": other_explanations,
+                               "reasons": reasons})
         self._record("panel decision", case=case_id, end=end, votes=votes, reasons=reasons)
         return end
 
@@ -946,6 +1012,8 @@ class Registry:
             if case.advocate is None:
                 raise Refused("a case cannot be closed without an Advocate")
             self._still_free(case, case.advocate)
+            if "Advocate request" in case.due:
+                raise Refused("the system's request for a new Advocate must be answered first")
             if set(evidence_seen) != set(case.evidence):
                 raise Refused("the Board must consider every piece of evidence")
             for key in case.objections:

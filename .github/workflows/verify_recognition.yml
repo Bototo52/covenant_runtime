@@ -1,0 +1,39 @@
+# Tests the recognition and Advocate test version, which uses made-up cases only.
+name: Verify recognition
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  recognition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    defaults:
+      run:
+        shell: bash
+        working-directory: recognition_advocate_v0_1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check files
+        run: sha256sum --strict -c SHA256SUMS.txt
+      - name: Tests
+        run: python -B -m unittest -v
+      - name: Made-up cases
+        run: python -B made_up_cases.py

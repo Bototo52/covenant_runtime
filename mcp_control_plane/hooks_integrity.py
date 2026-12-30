@@ -35,6 +35,7 @@ DEFAULT_HOOK_FILES: Tuple[str, ...] = (
     "unified_governance_server.py",
     "covenant_mcp_proxy.py",
     "socratic_probe_router.py",
+    "policy_registry.py",
     "hooks_integrity.py",
     "audit_ledger_v4.py",
     "upstream_mcp.py",
@@ -246,6 +247,58 @@ def verify_hook_request(
         timestamp=ts_val,
         nonce=nonce_hdr,
     )
+
+
+def verify_hook_request_multi(
+    method: str,
+    path: str,
+    raw_body: bytes,
+    headers: Mapping[str, str],
+    key_candidates: Sequence[Tuple[str, str]],
+    *,
+    nonce_checker: Optional[Callable[[str, float, float], bool]] = None,
+    skew_seconds: float = DEFAULT_MAX_SKEW_SECONDS,
+    now: Optional[float] = None,
+) -> Tuple[HookVerificationResult, str]:
+    """Verify request HMAC against registered (canonical_agent_id, secret) candidates.
+
+    Returns `(HookVerificationResult, canonical_agent_id)` where `canonical_agent_id` is
+    derived strictly from the matching cryptographic key (never trusting self-chosen headers).
+    """
+    if not key_candidates:
+        return HookVerificationResult(False, "No hook signing keys configured (fail-closed)"), ""
+
+    last_err = HookVerificationResult(False, "Invalid hook request HMAC-SHA256 signature")
+    for canonical_agent_id, secret in key_candidates:
+        # First check signature + timestamp without consuming nonce
+        sig_check = verify_hook_request(
+            method=method,
+            path=path,
+            raw_body=raw_body,
+            headers=headers,
+            secret=secret,
+            nonce_checker=None,
+            skew_seconds=skew_seconds,
+            now=now,
+        )
+        if sig_check.valid:
+            # Consume nonce once the verifying key is confirmed
+            if nonce_checker is not None:
+                now_ts = time.time() if now is None else float(now)
+                if not nonce_checker(sig_check.nonce, now_ts, skew_seconds * 2.0):
+                    return (
+                        HookVerificationResult(
+                            False,
+                            "Hook request nonce replay detected",
+                            key_id=sig_check.key_id,
+                            timestamp=sig_check.timestamp,
+                            nonce=sig_check.nonce,
+                        ),
+                        "",
+                    )
+            return sig_check, canonical_agent_id
+        last_err = sig_check
+    return last_err, ""
 
 
 # ---------------------------------------------------------------------------

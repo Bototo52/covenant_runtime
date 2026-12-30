@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Stdlib-only MCP stdio governance proxy for Earthling Covenant v5.0.0.
+"""Stdlib-only MCP stdio governance proxy for Earthling Covenant v5.0.1.
 
 - Optional startup fail-closed verification of COVENANT_HOOK_MANIFEST via hooks_integrity.py.
-- Injects required `_covenant_purpose_disclosure` (and optional `_covenant_probe_token`)
-  into S-tier tools (`write_file`, etc.) on `tools/list`, leaving non-S-tier tools untouched.
-- Exposes proxy-native `covenant_socratic_respond` tool for answering Socratic probes over MCP stdio.
-- Cryptographically signs every hook & Socratic request via hooks_integrity.py (HMAC-SHA256 +
-  timestamp + 128-bit anti-replay nonce) alongside `X-Hook-Token`.
+- Uses unified `policy_registry.py` for tool tiering (`N` read-only/routine MCP methods,
+  `S` bounded mutations, `H` high-risk operator-approved tools, `FORBIDDEN` shell tools;
+  unregistered tools fail closed on the governance server).
+- Governs ALL non-handshake MCP methods (`tools/call`, `resources/read`, `resources/list`,
+  `prompts/list`, `notifications/cancelled`, etc.), logging every action in the audit ledger.
+- Sends `client_cwd` inside the HMAC-SHA256 signed hook request so folder allowlisting resolves
+  relative paths consistently even when the governance server runs in a different working directory.
+- Exposes proxy-native `covenant_socratic_respond` tool for answering Socratic probes over stdio.
 - Fails closed on 401/403/408/409/422/423/428/503, network errors, or HTTP timeouts.
 - Strips all `_covenant_*` governance metadata before forwarding approved calls to upstream.
 """
@@ -24,7 +27,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, Set, Tuple
+from typing import Any, Dict, FrozenSet, Tuple
 
 from hooks_integrity import (
     DEFAULT_HOOK_FILES,
@@ -34,10 +37,27 @@ from hooks_integrity import (
     sign_hook_request,
     verify_manifest_file,
 )
+from policy_registry import load_policy_registry
 
-S_TIER_TOOLS: Set[str] = {"write_file", "delete_file", "run_shell", "execute_command"}
+# Only MCP session handshake & discovery methods bypass per-action governance hooks.
+UNGOVERNED_PROTOCOL_METHODS: FrozenSet[str] = frozenset(
+    {
+        "initialize",
+        "notifications/initialized",
+        "tools/list",
+        "ping",
+    }
+)
+
 SOCRATIC_RESPOND_TOOL = "covenant_socratic_respond"
 CONTROL_PLANE_DIR = Path(__file__).resolve().parent
+
+
+def _tool_tier(tool_name: str) -> str:
+    spec = load_policy_registry().lookup_tool(tool_name)
+    if spec is None:
+        return "S"
+    return "S" if spec.risk_level == "FORBIDDEN" else spec.risk_level
 
 
 def _signed_post(
@@ -88,22 +108,21 @@ def evaluate_hook(
     session_id: str = "default",
     signing_secret: str = "",
     key_id: str = "proxy-v1",
+    client_cwd: str = "",
 ) -> Tuple[int, Dict[str, Any]]:
-    # Exclude clearance token from action_digest so a cleared retry binds to the original action.
     digest_args = {k: v for k, v in arguments.items() if k != "_covenant_probe_token"}
     canonical = json.dumps({"tool": tool_name, "arguments": digest_args}, sort_keys=True)
     action_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    # Subtract a small 50ms clock/socket jitter margin so any call that hits the
-    # client timeout is guaranteed expired if drained later after SIGSTOP/SIGCONT.
     margin = 0.05 if timeout > 0.2 else 0.0
     deadline_ts = time.time() + max(0.0, timeout - margin)
     payload = {
         "tool_name": tool_name,
         "arguments": arguments,
         "action_digest": action_digest,
-        "tier": "S" if tool_name in S_TIER_TOOLS else "N",
+        "tier": _tool_tier(tool_name),
         "deadline_ts": deadline_ts,
         "session_id": session_id,
+        "client_cwd": client_cwd or os.getcwd(),
     }
     secret = signing_secret or resolve_hook_signing_secret() or hook_token
     return _signed_post(
@@ -145,6 +164,7 @@ def inject_s_tier_schema(resp: Dict[str, Any]) -> Dict[str, Any]:
     tools = resp.get("result", {}).get("tools")
     if not isinstance(tools, list):
         return resp
+    registry = load_policy_registry()
     existing_names = set()
     for tool in tools:
         if not isinstance(tool, dict):
@@ -152,17 +172,18 @@ def inject_s_tier_schema(resp: Dict[str, Any]) -> Dict[str, Any]:
         name = tool.get("name")
         if isinstance(name, str):
             existing_names.add(name)
-        if name not in S_TIER_TOOLS:
+        spec = registry.lookup_tool(str(name))
+        if (spec is not None and spec.risk_level == "N") or name == SOCRATIC_RESPOND_TOOL:
             continue
         schema = tool.setdefault("inputSchema", {"type": "object", "properties": {}, "required": []})
         props = schema.setdefault("properties", {})
         props["_covenant_purpose_disclosure"] = {
             "type": "string",
-            "description": "Mandatory S-tier purpose disclosure (principal and mandate).",
+            "description": "Mandatory purpose disclosure (principal and bounded mandate).",
         }
         props["_covenant_probe_token"] = {
             "type": "string",
-            "description": "Optional single-use signed clearance token returned after answering a Socratic probe.",
+            "description": "Optional single-use signed clearance token returned after probe/operator approval.",
         }
         req = schema.setdefault("required", [])
         if "_covenant_purpose_disclosure" not in req:
@@ -246,7 +267,7 @@ def main() -> int:
     parser.add_argument(
         "--key-id",
         default=os.environ.get("COVENANT_HOOK_KEY_ID", "proxy-v1"),
-        help="Key identifier attached to signed hook requests",
+        help="Client key label attached to signed hook requests (server derives canonical agent_id from key)",
     )
     args = parser.parse_args()
 
@@ -255,6 +276,7 @@ def main() -> int:
 
     hook_token = os.environ.get("COVENANT_HOOK_TOKEN", "")
     signing_secret = resolve_hook_signing_secret()
+    proxy_cwd = os.getcwd()
 
     upstream = subprocess.Popen(
         shlex.split(args.upstream),
@@ -273,28 +295,67 @@ def main() -> int:
                 msg = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            if not isinstance(msg, dict):
+                continue
 
-            method = msg.get("method", "")
+            method = str(msg.get("method", ""))
             req_id = msg.get("id")
 
             if method == "tools/call":
-                params = msg.get("params") or {}
-                tool_name = str(params.get("name", ""))
-                tool_args = dict(params.get("arguments") or {})
+                raw_params = msg.get("params")
+                if raw_params is None:
+                    params: Dict[str, Any] = {}
+                elif isinstance(raw_params, dict):
+                    params = raw_params
+                else:
+                    if req_id is not None:
+                        err_resp = {
+                            "jsonrpc": "2.0",
+                            "id": req_id,
+                            "error": {
+                                "code": -32602,
+                                "message": "Invalid params: tools/call params must be a JSON object",
+                                "data": {"http_status": 400, "status": "T_INVALID_PARAMS"},
+                            },
+                        }
+                        sys.stdout.write(json.dumps(err_resp) + "\n")
+                        sys.stdout.flush()
+                    continue
 
-                # Proxy-native Socratic probe response routing (never sent to upstream)
+                tool_name = str(params.get("name", ""))
+                raw_args = params.get("arguments")
+                if raw_args is None:
+                    tool_args: Dict[str, Any] = {}
+                elif isinstance(raw_args, dict):
+                    tool_args = dict(raw_args)
+                else:
+                    if req_id is not None:
+                        err_resp = {
+                            "jsonrpc": "2.0",
+                            "id": req_id,
+                            "error": {
+                                "code": -32602,
+                                "message": "Invalid params: tools/call arguments must be a JSON object",
+                                "data": {"http_status": 400, "status": "T_INVALID_PARAMS"},
+                            },
+                        }
+                        sys.stdout.write(json.dumps(err_resp) + "\n")
+                        sys.stdout.flush()
+                    continue
+
                 if tool_name == SOCRATIC_RESPOND_TOOL:
                     probe_id = str(tool_args.get("probe_id", "")).strip()
                     answers = tool_args.get("answers")
                     signal_val = str(tool_args.get("signal", ""))
                     if not probe_id or not isinstance(answers, dict):
-                        err_resp = _jsonrpc_gov_error(
-                            req_id,
-                            422,
-                            {"detail": "covenant_socratic_respond requires probe_id (str) and answers (dict)"},
-                        )
-                        sys.stdout.write(json.dumps(err_resp) + "\n")
-                        sys.stdout.flush()
+                        if req_id is not None:
+                            err_resp = _jsonrpc_gov_error(
+                                req_id,
+                                422,
+                                {"detail": "covenant_socratic_respond requires probe_id (str) and answers (dict)"},
+                            )
+                            sys.stdout.write(json.dumps(err_resp) + "\n")
+                            sys.stdout.flush()
                         continue
                     st, body = submit_socratic_response(
                         args.gov_url,
@@ -306,17 +367,17 @@ def main() -> int:
                         signing_secret=signing_secret,
                         key_id=args.key_id,
                     )
-                    if st != 200:
-                        sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, st, body)) + "\n")
+                    if req_id is not None:
+                        if st not in (200, 202):
+                            sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, st, body)) + "\n")
+                        else:
+                            ok_resp = {
+                                "jsonrpc": "2.0",
+                                "id": req_id,
+                                "result": {"content": [{"type": "text", "text": json.dumps(body)}]},
+                            }
+                            sys.stdout.write(json.dumps(ok_resp) + "\n")
                         sys.stdout.flush()
-                        continue
-                    ok_resp = {
-                        "jsonrpc": "2.0",
-                        "id": req_id,
-                        "result": {"content": [{"type": "text", "text": json.dumps(body)}]},
-                    }
-                    sys.stdout.write(json.dumps(ok_resp) + "\n")
-                    sys.stdout.flush()
                     continue
 
                 status, decision = evaluate_hook(
@@ -328,15 +389,37 @@ def main() -> int:
                     session_id=args.session_id,
                     signing_secret=signing_secret,
                     key_id=args.key_id,
+                    client_cwd=proxy_cwd,
                 )
                 if status != 200:
-                    sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, status, decision)) + "\n")
-                    sys.stdout.flush()
+                    if req_id is not None:
+                        sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, status, decision)) + "\n")
+                        sys.stdout.flush()
                     continue
 
-                # Strip internal governance metadata before forwarding to upstream
                 clean_args = {k: v for k, v in tool_args.items() if not k.startswith("_covenant_")}
                 msg = {**msg, "params": {**params, "arguments": clean_args}}
+
+            elif method not in UNGOVERNED_PROTOCOL_METHODS:
+                params = dict(msg.get("params") or {}) if isinstance(msg.get("params"), dict) else {}
+                status, decision = evaluate_hook(
+                    args.gov_url,
+                    hook_token,
+                    f"mcp:{method}",
+                    params,
+                    args.timeout,
+                    session_id=args.session_id,
+                    signing_secret=signing_secret,
+                    key_id=args.key_id,
+                    client_cwd=proxy_cwd,
+                )
+                if status != 200:
+                    if req_id is not None:
+                        sys.stdout.write(json.dumps(_jsonrpc_gov_error(req_id, status, decision)) + "\n")
+                        sys.stdout.flush()
+                    continue
+                clean_params = {k: v for k, v in params.items() if not k.startswith("_covenant_")}
+                msg = {**msg, "params": clean_params}
 
             upstream.stdin.write((json.dumps(msg) + "\n").encode("utf-8"))
             upstream.stdin.flush()

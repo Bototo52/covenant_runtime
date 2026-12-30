@@ -31,7 +31,7 @@ python -B covenant_commons_v2_7.py | diff - canonical_output_v2_7.txt && echo "O
 python -B -m pytest -v test_ec_tas_server.py
 ```
 
-The simulation takes about a minute. The repository's automated checks do not cover this folder.
+The simulation takes about a minute. The repository's automated checks run all of these steps on every pull request and every change to `main`.
 
 To try the server on your own computer:
 

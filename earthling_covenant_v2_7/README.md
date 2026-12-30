@@ -39,6 +39,8 @@ To try the server on your own computer:
 uvicorn ec_tas_server:app --host 127.0.0.1 --port 8000
 ```
 
+See [From promise to proof](../COVENANT_TO_CODE.md) for which Covenant promises have working code and which do not.
+
 ## Known issues in the server
 
 These are deferred to a later version:

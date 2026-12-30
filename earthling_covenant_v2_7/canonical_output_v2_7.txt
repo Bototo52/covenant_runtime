@@ -1,0 +1,80 @@
+All V2.7 verification self-tests passed.
+
+=== TABLE 1: RECONCILED 5x3 FACTORIAL SWEEP (zeta=0.05, 20 Paired Seeds) ===
+--- Restoration Mode: none ---
+stabilizer             | FinalStock%:   0.00% | Dep%:  94.6% | U: 0.038
+redistribute           | FinalStock%:   0.00% | Dep%:  94.6% | U: 0.038
+price_cap_stabilizer   | FinalStock%:   0.00% | Dep%:  94.6% | U: 0.038
+price_cap_fixed        | FinalStock%:   0.00% | Dep%:  94.6% | U: 0.038
+waterfill              | FinalStock%:   0.00% | Dep%:  94.5% | U: 0.038
+--- Restoration Mode: exogenous ---
+stabilizer             | FinalStock%:  15.13% | Dep%:  93.0% | U: 0.049
+redistribute           | FinalStock%:  15.13% | Dep%:  93.0% | U: 0.049
+price_cap_stabilizer   | FinalStock%:  15.13% | Dep%:  93.0% | U: 0.049
+price_cap_fixed        | FinalStock%:  15.13% | Dep%:  93.0% | U: 0.049
+waterfill              | FinalStock%:  15.13% | Dep%:  93.0% | U: 0.049
+--- Restoration Mode: revenue_funded ---
+stabilizer             | FinalStock%:  24.40% | Dep%:  87.5% | U: 0.090
+redistribute           | FinalStock%:  24.43% | Dep%:  88.0% | U: 0.086
+price_cap_stabilizer   | FinalStock%:   0.00% | Dep%:  93.6% | U: 0.045
+price_cap_fixed        | FinalStock%:   0.00% | Dep%:  93.9% | U: 0.042
+waterfill              | FinalStock%:   0.00% | Dep%:  94.5% | U: 0.038
+
+=== TABLE 2: COMPOUND-SHOCK LEVERS & SCARCITY TRIAGE (Steps 100-106, 35% Sev, 20 Paired Seeds) ===
+Baseline (zeta=0.05)               | Trough%:   9.3% | Final%:  24.2% | PostDep%: 100.0% | PostU: 0.000
+Strategic Buffer (zeta=0.05)       | Trough%:   9.5% | Final%:  24.2% | PostDep%:  99.9% | PostU: 0.004
+Higher Efficiency (zeta=0.10)      | Trough%:  17.0% | Final%:  37.7% | PostDep%:  22.2% | PostU: 0.519
+Conservation Throttle (zeta=0.10)  | Trough%:  25.0% | Final%:  41.3% | PostDep%:  11.5% | PostU: 0.574
+Throttle + Scarcity Triage (0.10)  | Trough%:   5.2% | Final%:  25.2% | PostDep%: 100.0% | PostU: 0.000
+Higher Efficiency (zeta=0.15)      | Trough%:  21.6% | Final%:  47.6% | PostDep%:   0.0% | PostU: 0.986
+
+=== TABLE 3: ADVERSARIAL & ADAPTIVE CARTEL STRESS CASES (zeta=0.12, F_max=65, 20 Seeds) ===
+no cartel (control)              | Flagged:  2.38 | TPR:   n/a | FPR:   4.8% | RegDep%:   0.0% | RegU: 0.931 | CartelSh%:   n/a
+sync (5 agents)                  | Flagged:  6.91 | TPR: 100.0% | FPR:   4.2% | RegDep%:   0.0% | RegU: 0.983 | CartelSh%:  18.8%
+phase_lag (5 agents)             | Flagged:  7.04 | TPR: 100.0% | FPR:   4.5% | RegDep%:   0.0% | RegU: 0.983 | CartelSh%:  18.7%
+two_agent (2 agents)             | Flagged:  4.17 | TPR: 100.0% | FPR:   4.5% | RegDep%:   0.0% | RegU: 0.981 | CartelSh%:  17.3%
+threshold_game (5 agents, 3.8x)  | Flagged:  5.66 | TPR:  74.9% | FPR:   4.3% | RegDep%:   0.0% | RegU: 0.981 | CartelSh%:  21.2%
+split_cartel (25 agents, 4x)     | Flagged:  4.35 | TPR:  12.7% | FPR:   4.7% | RegDep%:   0.0% | RegU: 0.967 | CartelSh%:  66.4%
+
+=== TABLE 4: FINANCIAL & DEPRIVATION BOUNDARY STRESS CASES (20 Seeds) ===
+Low Income (0.5), No Vouchers      | FinalStock%:  65.7% | AllDep%:  97.8% | EndDep%: 100.0% | EndU: 0.000
+Low Income + Vouchers (Psi-fed)    | FinalStock%:  65.6% | AllDep%:  97.8% | EndDep%: 100.0% | EndU: 0.000
+Low Income + Vouchers (+2000 end.) | FinalStock%:   3.5% | AllDep%:  94.5% | EndDep%: 100.0% | EndU: 0.000
+Base + Priority Access             | FinalStock%:  42.0% | AllDep%:   0.0% | EndDep%:   0.0% | EndU: 0.978
+Base + PA + Vouchers (Psi-fed)     | FinalStock%:  42.0% | AllDep%:   0.0% | EndDep%:   0.0% | EndU: 0.978
+Deprived Start (h_0=2.0), Base     | FinalStock%:  41.9% | AllDep%:   2.3% | EndDep%:   0.0% | EndU: 0.939
+
+=== TABLE 5: ONE-STEP VS. SUSTAINED-RECOVERY REOPENING (Steps 100-106, 35% Sev, zeta=0.10, 20 Seeds) ===
+One-step (W=1, m=1.00) | Rent only  | Reclose: 0.00 | Closed: 300.0 | Trough%:   5.2% | Final%:  25.2% | PostDep%: 100.0%
+Sustained (W=5, m=1.15)| Rent only  | Reclose: 0.00 | Closed: 300.0 | Trough%:   5.2% | Final%:  25.2% | PostDep%: 100.0%
+Sustained (W=10,m=1.15)| Rent only  | Reclose: 0.00 | Closed: 300.0 | Trough%:   5.2% | Final%:  25.2% | PostDep%: 100.0%
+Sustained (W=20,m=1.15)| Rent only  | Reclose: 0.00 | Closed: 300.0 | Trough%:   5.2% | Final%:  25.2% | PostDep%: 100.0%
+One-step (W=1, m=1.00) | +45 Floor  | Reclose: 20.65 | Closed:  48.8 | Trough%:  23.5% | Final%:  42.3% | PostDep%:   0.0%
+Sustained (W=5, m=1.15)| +45 Floor  | Reclose: 10.90 | Closed: 123.1 | Trough%:  23.8% | Final%:  45.6% | PostDep%:   0.0%
+Sustained (W=10,m=1.15)| +45 Floor  | Reclose: 8.05 | Closed: 164.4 | Trough%:  24.0% | Final%:  47.0% | PostDep%:   0.0%
+Sustained (W=20,m=1.15)| +45 Floor  | Reclose: 4.40 | Closed: 209.7 | Trough%:  24.0% | Final%:  50.6% | PostDep%:   0.0%
+
+=== TABLE 6: DYNAMIC SYBIL FORKING VS. PROCREATIVE ESCROW (zeta=0.12, F_max=65, 20 Seeds) ===
+No Forking (Baseline Cartel)         | Forks:  0.0 | Blk/Hib:  0.0 | FinalS%:  50.0% | TPR: 100.0% | RegDep%:   0.0% | RegU: 0.983 | CartelSh%:  18.4%
+Unregulated Sybil Spawner (50 forks) | Forks: 40.0 | Blk/Hib:  0.0 | FinalS%:  50.0% | TPR:  25.0% | RegDep%:  74.1% | RegU: 0.205 | CartelSh%:  65.8%
+Unescrowed Bypass + Hibernation      | Forks:  0.0 | Blk/Hib: 50.0 | FinalS%:  50.0% | TPR: 100.0% | RegDep%:   0.0% | RegU: 0.983 | CartelSh%:  18.4%
+Unescrowed Bypass (Active, No PA)    | Forks: 25.0 | Blk/Hib:  0.0 | FinalS%:  50.0% | TPR: 100.0% | RegDep%:   0.0% | RegU: 0.983 | CartelSh%:  10.3%
+Escrow Paid + Lineage Agg (No Gate)  | Forks:  5.0 | Blk/Hib: 45.0 | FinalS%:  50.0% | TPR: 100.0% | RegDep%:   0.0% | RegU: 0.974 | CartelSh%:  19.4%
+Escrow + Lineage + Capacity Gate     | Forks:  4.5 | Blk/Hib: 45.5 | FinalS%:  50.0% | TPR: 100.0% | RegDep%:   0.0% | RegU: 0.975 | CartelSh%:  19.4%
+
+=== TABLE 7: GOVERNANCE CAPTURE & COMPULSORY RECEIVERSHIP (zeta=0.12, F_max=65, 20 Seeds) ===
+Honest Steward (Baseline)            | RecStep:   n/a | DivPsi:     0.0 | FinalS%:  50.0% | TPR: 100.0% | RegDep%:   0.0% | RegU: 0.992 | CartelSh%:  18.7%
+Flag Suppression (Unaudited)         | RecStep:   n/a | DivPsi:     0.0 | FinalS%:  50.0% | TPR:   0.0% | RegDep%:   0.0% | RegU: 0.986 | CartelSh%:  34.0%
+Psi Diversion 65% (Unaudited)        | RecStep:   n/a | DivPsi: 692552.9 | FinalS%:  50.0% | TPR: 100.0% | RegDep%:   0.0% | RegU: 0.992 | CartelSh%:  19.0%
+Combined Capture (Unaudited)         | RecStep:   n/a | DivPsi: 679731.1 | FinalS%:  50.0% | TPR:   0.0% | RegDep%:   0.0% | RegU: 0.981 | CartelSh%:  40.3%
+Combined + Audit/Receivership (d=5)  | RecStep: 104.0 | DivPsi:  4982.5 | FinalS%:  50.0% | TPR:  98.3% | RegDep%:   0.0% | RegU: 0.991 | CartelSh%:  19.6%
+Combined + Audit/Receivership (d=15) | RecStep: 114.0 | DivPsi: 21706.3 | FinalS%:  50.0% | TPR:  95.0% | RegDep%:   0.0% | RegU: 0.990 | CartelSh%:  21.3%
+
+=== TABLE 8: RELATIONAL IMPACT (HARM) AUDIT & HETEROGENEITY TRADE-OFF (zeta=0.12, F_max=65, 20 Seeds) ===
+Control (Uniform) | harm x1.25     | TPR:   n/a | TotalFPR:   4.8% | RegDep%:  0.0% | CartelSh%:   n/a
+threshold_game (5) | harm x1.25    | TPR: 100.0% | TotalFPR:   4.3% | RegDep%:  0.0% | CartelSh%:  18.0%
+split_cartel (25,4x) | harm x1.25  | TPR: 100.0% | TotalFPR:   4.5% | RegDep%:  0.0% | CartelSh%:  24.7%
+Control Hetero (sig=0.4) | x1.25   | TPR:   n/a | TotalFPR:  18.3% | RegDep%:  0.6% | CartelSh%:   n/a
+Control Hetero (sig=0.4) | x1.50   | TPR:   n/a | TotalFPR:   8.4% | RegDep%:  1.1% | CartelSh%:   n/a
+Control Hetero (sig=0.6) | x1.25   | TPR:   n/a | TotalFPR:  26.8% | RegDep%:  2.1% | CartelSh%:   n/a
+Control Hetero (sig=0.6) | x1.50   | TPR:   n/a | TotalFPR:  14.5% | RegDep%:  4.6% | CartelSh%:   n/a

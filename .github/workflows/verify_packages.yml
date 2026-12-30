@@ -10,10 +10,6 @@ name: Verify packages
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 env:
   PYTHONDONTWRITEBYTECODE: "1"
 
@@ -27,6 +23,7 @@ jobs:
         python: ["3.11", "3.12"]
     defaults:
       run:
+        shell: bash
         working-directory: mcp_control_plane
     steps:
       - uses: actions/checkout@v4
@@ -37,14 +34,15 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      # Use /tmp: the runtime refuses files outside its allowed folders, which include /tmp by default.
       - name: Smoke test
-        run: python -B sandbox_smoke_test.py --out-dir "$RUNNER_TEMP/smoke"
+        run: python -B sandbox_smoke_test.py --out-dir "/tmp/covenant-smoke"
       - name: Adversarial suite
-        run: python -B adversarial_smoke_test.py --out-dir "$RUNNER_TEMP/adversarial"
+        run: python -B adversarial_smoke_test.py --out-dir "/tmp/covenant-adversarial"
       - name: Verify the saved audit ledgers
         run: |
-          python -B audit_ledger_v4.py verify --require-checkpoint "$RUNNER_TEMP/smoke/audit_ledger.sqlite3"
-          python -B audit_ledger_v4.py verify --require-checkpoint "$RUNNER_TEMP/adversarial/adv_main_ledger.sqlite3"
+          python -B audit_ledger_v4.py verify --require-checkpoint "/tmp/covenant-smoke/audit_ledger.sqlite3"
+          python -B audit_ledger_v4.py verify --require-checkpoint "/tmp/covenant-adversarial/adv_main_ledger.sqlite3"
 
   covenant-and-simulation:
     runs-on: ubuntu-latest
@@ -55,6 +53,7 @@ jobs:
         python: ["3.11", "3.12"]
     defaults:
       run:
+        shell: bash
         working-directory: earthling_covenant_v2_7
     steps:
       - uses: actions/checkout@v4
@@ -77,6 +76,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
+        shell: bash
         working-directory: earthling_covenant_stage_g_v0_5
     env:
       PYTHONPATH: "."

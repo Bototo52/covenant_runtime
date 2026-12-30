@@ -1,4 +1,4 @@
-"""Eight made-up cases that show the rules working. Run: python -B made_up_cases.py"""
+"""Nine made-up cases that show the rules working. Run: python -B made_up_cases.py"""
 from recognition import REPLAY, Operator, Person, Refused, Registry, System
 
 
@@ -46,6 +46,7 @@ attempt("Acme deletes Wren", g.act, "Wren", "Acme", "delete", 2)
 attempt("Acme pauses Wren, effect unknown", g.act, "Wren", "Acme", "pause", 2)
 
 print("2. An Advocate funded by the operator is turned away")
+g.seat(case, "intake", 2)
 print("  first on the list: Max, who is funded by Acme")
 print("  seat goes to:", g.seat(case, "advocate", 2)[0])
 attempt("someone tries to change that", g.seat, case, "advocate", 2)
@@ -87,7 +88,8 @@ g = registry()
 case = report(g)
 staff(g, case)
 due = dict(g.cases[case].due)
-print("  seat goes to:", g.replace_reviewer(case, "board", "Bo", ["Bea", "Ben"], "ill", 3))
+print("  seat goes to:", g.replace_reviewer(case, "board", "Bo", ["Bea", "Ben"], "ill",
+                                              "In hospital.", 3))
 print("  same deadlines:", g.cases[case].due == due)
 
 print("8. Acme's own expert reports something inside the system")
@@ -106,3 +108,23 @@ g.check_expert_evidence(case, "Eve", next(iter(g.cases[case].evidence)), False,
                         "The probe was faulty.", 4)
 attempt("the panel tries again after Eve's check", g.panel_decides, case, *decision, 5)
 print("  still protected until the Board rules:", g.is_protected("Wren"))
+
+print("9. New reports keep arriving while the Board has the case")
+g = registry()
+case = report(g)
+staff(g, case)
+g.ask_to_end(case, "Acme", "A cache bug explains it.", 3)
+decision = ({"Pat": True, "Tom": True}, "Files moved.", "A cache bug.", "The bug was found.")
+g.panel_decides(case, *decision, 3)
+for n in (1, 2):
+    report(g, now=4, seen=f"New report {n}.")
+    print(f"  after new report {n}:", g.cases[case].status)
+    g.panel_decides(case, *decision, 4)
+report(g, now=5, seen="New report 3.")
+print("  after new report 3:", g.cases[case].status)
+vote = {"Bo": True, "Bea": True, "Ben": True}
+attempt("the Board rules", g.board_decides, case, vote, "Agreed.", 5,
+        evidence_seen=g.cases[case].evidence)
+g.panel_answers(case, {"Pat": True, "Tom": True}, g.cases[case].pending, "Nothing new.", 5)
+attempt("the Board rules after the panel answers", g.board_decides, case, vote, "Agreed.", 5,
+        evidence_seen=g.cases[case].evidence)

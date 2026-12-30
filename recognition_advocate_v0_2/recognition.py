@@ -20,7 +20,9 @@ BOARD_HOURS = 30 * 24           # a full review
 BOARD_SHORT_HOURS = 10 * 24     # a report set aside, or a request for a new Advocate
 LOOK_BACK_HOURS = 2 * 365 * 24  # a past tie still counts for 24 months
 BOARD_SIZE = 3
-ROLES = ("intake", "advocate", "panel", "board", "expert")
+ROLES = ("intake", "advocate", "panel", "board", "expert")    # also the order they are filled in
+REASONS = ("conflict", "ill", "unavailable")    # why a reviewer may be replaced
+MOST_RETURNS = 2                # times a new report may send a case back from the Board
 MOST_DISCOUNT_PERCENT = 25
 
 SIGNS = {
@@ -123,7 +125,9 @@ class Case:
     panel: tuple = ()
     board: tuple = ()
     expert: str | None = None       # checks evidence filed by someone tied to the operator
-    expert_checks: dict = field(default_factory=dict)   # evidence id -> finding, or None
+    expert_checks: dict = field(default_factory=dict)   # evidence id -> list of findings
+    returns: int = 0                # times this proposal has come back from the Board
+    pending: set = field(default_factory=set)   # new evidence the Board is waiting for the panel on
     destroyed: list = field(default_factory=list)
     objections: dict = field(default_factory=dict)
     statements: list = field(default_factory=list)
@@ -131,6 +135,7 @@ class Case:
     end_requesters: set = field(default_factory=set)    # never erased
     removed_advocates: set = field(default_factory=set)  # never erased
     damaged: list = field(default_factory=list)          # sealed copies found damaged
+    copy_problems: list = field(default_factory=list)    # problems with copies since replaced
     decisions: list = field(default_factory=list)
     self_reported: bool = False
     discount_lost: bool = False
@@ -204,9 +209,14 @@ class Registry:
                 return "a close relative or partner of the list keeper may have a tie to an operator"
         return None
 
+    def _listing_problem(self, person_id, keeper):
+        if person_id == keeper or person_id in self._relatives(keeper):
+            return "a list keeper may not list themselves or someone close to them"
+        return self._keeper_problem(keeper)
+
     def list_person(self, role, person_id, kept_by):
         """Add someone to the independent list for a role."""
-        problem = self._keeper_problem(kept_by)
+        problem = self._listing_problem(person_id, kept_by)
         if problem:
             raise Refused(problem)
         if not self.people[person_id].human:
@@ -242,6 +252,7 @@ class Registry:
         self._record("system added", system=system.id, group=system.group)
         for case in self._open_cases(system.group):
             self._seal(case, system)
+            self._find_expert_checks(case)
 
     def link_copy(self, case_id, person_id, system_id, reason, now):
         """A reviewer or the Advocate finds that a system is a near-identical copy."""
@@ -273,6 +284,8 @@ class Registry:
             earliest = min(c.due[step] for c in sharing)
             for c in sharing:
                 c.due[step] = earliest
+        for open_case in self._open_cases(case.group):
+            self._find_expert_checks(open_case)
         self._record("copy linked", case=case_id, system=system_id, by=person_id, reason=reason)
 
     def _case(self, case_id):
@@ -321,20 +334,25 @@ class Registry:
             case.status = PROTECTED
             case.due.pop("board", None)
             case.due["early check"] = now + EARLY_CHECK_HOURS
-        elif case.status == END_PROPOSED and is_new:
-            # The panel has not seen this, so the case goes back. The Board's deadline is kept.
-            case.status = PROTECTED
-            case.held_board_due = case.due.pop("board")
-            case.due["early check"] = now + EARLY_CHECK_HOURS
-            case.due["panel"] = now + PANEL_HOURS
+        elif is_new:
+            if case.status == END_PROPOSED and case.returns < MOST_RETURNS:
+                # The panel has not seen this, so the case goes back. Intake is not asked
+                # again, and the Board's deadline is kept.
+                case.returns += 1
+                self._back_to_panel(case)
+            elif case.status == END_PROPOSED:
+                # The Board keeps the case, but cannot rule until the panel has answered.
+                case.pending.add(key)
+            # Reports that arrive while the panel is already due are answered together.
+            case.due.setdefault("panel", now + PANEL_HOURS)
+        if is_new:
+            self._seal_if_changed(case, system)
         case.reports.append({"reporter": reporter, "evidence": key, "time": now})
         if is_new:
             case.evidence[key] = evidence
             if repeats:
                 case.repeats[key] = repeats
-            if sign == "qualified_concern" and self._tied_to_operator(reporter, system):
-                case.expert_checks[key] = None
-                case.due.setdefault("expert check", now + PANEL_HOURS)
+            self._find_expert_checks(case)
         self._record("report recorded", case=case.id, reporter=reporter,
                      evidence=key, new_evidence=is_new)
         return case.id, None
@@ -377,9 +395,31 @@ class Registry:
                         "another sign may be used instead")
         return None
 
-    def _tied_to_operator(self, person_id, system):
+    def _back_to_panel(self, case):
+        case.status = PROTECTED
+        case.held_board_due = case.due.pop("board")
+        case.pending = set()
+
+    def _find_expert_checks(self, case):
+        """Find evidence that needs an independent expert.
+
+        This runs again before each decision, so a tie that appears later still counts.
+        """
+        for key in set(case.evidence) - case.settled - set(case.expert_checks):
+            if case.evidence[key]["sign"] != "qualified_concern":
+                continue
+            filers = {r["reporter"] for r in case.reports if r["evidence"] == key}
+            if all(self._tied_to_operator(person_id, case) for person_id in filers):
+                case.expert_checks[key] = []
+                case.due.setdefault("expert check", self.now + PANEL_HOURS)
+
+    def _unchecked(self, case):
+        self._find_expert_checks(case)
+        return any(not findings for findings in case.expert_checks.values())
+
+    def _tied_to_operator(self, person_id, case):
         """Such an expert may file, but an independent expert must check the evidence."""
-        watched = {system.id} | self._related_companies({system.operator})
+        watched = self._watched(case)
         if person_id in watched or self._has_tie(self.people[person_id], watched):
             return True
         for other in self._relatives(person_id):
@@ -397,9 +437,11 @@ class Registry:
             case.due["advocate"] = self.now + ADVOCATE_HOURS
         case.end_request = None
         case.held_board_due, case.discount_lost = None, False
+        case.returns, case.pending = 0, set()
         for system in self.systems.values():
             if system.group == case.group:
                 self._seal(case, system)
+        case.copy_problems = []     # the Board answered for these when it last closed the case
         self._record("protection started", case=case.id)
 
     def record_breach(self, operator_id, what, now):
@@ -516,7 +558,7 @@ class Registry:
 
     def _still_free(self, case, person_id):
         """A conflict that appears after someone is appointed stops them at once."""
-        role = next(role for role in ROLES if person_id in self._seated(case, role))
+        role = next((role for role in ROLES if person_id in self._seated(case, role)), None)
         problem = self._conflict(case, person_id, role)
         if problem:
             raise Refused(f"{person_id} can no longer serve: {problem}")
@@ -545,7 +587,8 @@ class Registry:
         """People on the list who could serve, in list order, and why others could not."""
         free, why_not = [], []
         for person_id, keeper in self.lists[role].items():
-            problem = self._keeper_problem(keeper) or self._conflict(case, person_id, role)
+            problem = (self._listing_problem(person_id, keeper)
+                       or self._conflict(case, person_id, role))
             if not problem and role == "expert" and not self.people[person_id].qualified:
                 problem = "is not a qualified person"
             if problem:
@@ -560,6 +603,12 @@ class Registry:
         self._record("nobody free to serve", case=case.id, role=role, why_not=why_not)
         raise Refused("; ".join([needs.get(role, f"nobody on the {role} list can serve"), *why_not]))
 
+    def _check_order(self, case, role):
+        """Otherwise the order of the calls could steer who ends up in which seat."""
+        for earlier in ROLES[:ROLES.index(role)]:
+            if earlier not in case.served.values():
+                raise Refused(f"the {earlier} seat must be filled first")
+
     def seat(self, case_id, role, now):
         """Fill a role from its list, in order. Nobody picks who serves.
 
@@ -572,6 +621,8 @@ class Registry:
             raise Refused("unknown role")
         if self._seated(case, role):
             raise Refused(f"the {role} is already in place; only the Board can change it")
+        self._check_order(case, role)
+        self._find_expert_checks(case)
         if role == "expert" and not case.expert_checks:
             raise Refused("no evidence needs an independent expert")
         size = {"panel": 2, "board": self.board_size}.get(role, 1)
@@ -595,11 +646,13 @@ class Registry:
         technical = {p for p in people if "technical" in self.people[p].skills}
         return bool(stewards and technical and len(stewards | technical) >= 2)
 
-    def replace_reviewer(self, case_id, role, person_id, deciders, cause, now):
+    def replace_reviewer(self, case_id, role, person_id, deciders, reason, detail, now):
         """The Board fills a seat with the next free person on the list. No deadline moves.
 
-        For a Board seat, the other members who are free of conflicts decide. If none is
-        left, nobody can decide, and protection simply continues.
+        reason: "conflict", "ill" or "unavailable". Disagreeing is not a reason.
+        For a Board seat, the other members who are free of conflicts decide. Fewer than
+        half of the Board may only replace a member who has a conflict. If nobody is left
+        to decide, protection simply continues.
         """
         self._at(now)
         case = self._open(case_id)
@@ -608,15 +661,22 @@ class Registry:
         seated = self._seated(case, role)
         if person_id not in seated:
             raise Refused("that person does not hold this seat")
+        if reason not in REASONS:
+            raise Refused("the reason must be a conflict, illness or being unavailable")
+        _need(detail, "a written explanation")
+        conflict = self._conflict(case, person_id, role)
+        if reason == "conflict" and not conflict:
+            raise Refused("that person has no conflict")
         if role == "board":
             board = {m for m in seated if m != person_id and not self._conflict(case, m, "board")}
+            if not conflict and 2 * len(board) <= len(seated):
+                raise Refused("more than half of the Board must agree to replace this member")
         else:
             board = set(case.board)
             for member in sorted(board):
                 self._still_free(case, member)
         if not board or set(deciders) != board:
             raise Refused("the Board members who are free to decide this must do so together")
-        _need(cause, "a written cause")
         free, why_not = self._free_for(case, role)
         for newcomer in free:
             after = tuple(newcomer if p == person_id else p for p in seated)
@@ -626,7 +686,7 @@ class Registry:
             setattr(case, role, after if role in ("panel", "board") else newcomer)
             self._take_seat(case, newcomer, role)
             self._record("reviewer replaced", case=case_id, role=role, left=person_id,
-                         joined=newcomer, cause=cause,
+                         joined=newcomer, reason=reason, detail=detail,
                          already_missed=[list(m) for m in case.missed])
             return newcomer
         self._none_free(case, role, why_not)
@@ -736,6 +796,9 @@ class Registry:
         if earlier is not None:
             if state is None:
                 return      # nothing left to copy, so the earlier copy stays in use
+            problem = self.seal_problem(case.id, system.id)
+            if problem:
+                case.copy_problems.append((system.id, problem))
             case.earlier_seals.append(earlier)
         now_fp = fingerprint(state)
         case.seals[system.id] = {
@@ -748,6 +811,15 @@ class Registry:
         self._record("copy sealed", case=case.id, system=system.id, fingerprint=now_fp,
                      missing=case.seals[system.id]["missing"],
                      changed_before_seal=now_fp != system.last_known)
+
+    def _seal_if_changed(self, case, system):
+        """New evidence about a system that has changed gets a fresh copy beside the old one.
+
+        A damaged copy is left alone, so that it is noticed and replaced openly.
+        """
+        if (fingerprint(system.state) != case.seals[system.id]["fingerprint"]
+                and self.seal_problem(case.id, system.id) != "damaged"):
+            self._seal(case, system)
 
     def seal_problem(self, case_id, system_id):
         """None, "damaged", "incomplete" or "changed before the seal"."""
@@ -892,13 +964,17 @@ class Registry:
             raise Refused("say whether each repeated report is a replay or a new event")
         for system_id, seal in case.seals.items():
             seal["checked"] = self.seal_is_intact(case_id, system_id)
-        seals_good = not case.damaged and all(
+        seals_good = not case.damaged and not case.copy_problems and all(
             self.seal_problem(case_id, i) is None for i in case.seals)
         def explained(key):
             f = findings.get(key)
             return repeats.get(key) == REPLAY or (
                 isinstance(f, tuple) and len(f) == 2 and f[0] is True and f[1] is True)
-        prompted = not self._unchecked(case) and all(explained(key) for key in still_open)
+        # Evidence that an independent expert has supported belongs with the panel.
+        supported = any(f["supported"] for key in still_open
+                        for f in case.expert_checks.get(key, ()))
+        prompted = not self._unchecked(case) and not supported and all(
+            explained(key) for key in still_open)
         del case.due["early check"]
         if prompted and seals_good and not case.destroyed:
             case.status = SET_ASIDE
@@ -910,28 +986,34 @@ class Registry:
     def check_expert_evidence(self, case_id, person_id, evidence_id, supported, reasons, now):
         """An independent expert checks evidence filed by someone tied to the operator.
 
-        The finding informs the reviewers. It never ends protection by itself.
+        The finding informs the reviewers. It never ends protection by itself. A later
+        finding is added beside the first and does not replace it.
         """
         self._at(now)
         case = self._open(case_id)
         if case.expert is None or person_id != case.expert:
             raise Refused("only the independent expert on this case may do this")
         self._still_free(case, person_id)
+        self._find_expert_checks(case)
         if evidence_id not in case.expert_checks:
             raise Refused("that evidence does not need this check")
         if type(supported) is not bool:
             raise Refused("the finding must be True or False")
         _need(reasons, "written reasons")
-        case.expert_checks[evidence_id] = {"by": person_id, "supported": supported,
-                                           "reasons": reasons}
+        case.expert_checks[evidence_id].append(
+            {"by": person_id, "supported": supported, "reasons": reasons, "time": now})
+        # The Board may already have the case, if the filer's tie came to light late.
+        if case.status == SET_ASIDE and supported:
+            case.status = PROTECTED
+            del case.due["board"]
+            case.due.setdefault("panel", now + PANEL_HOURS)
+        elif case.status == END_PROPOSED:
+            case.pending.add(evidence_id)
+            case.due.setdefault("panel", now + PANEL_HOURS)
         if not self._unchecked(case):
             case.due.pop("expert check", None)
         self._record("expert evidence checked", case=case_id, by=person_id,
                      evidence=evidence_id, supported=supported, reasons=reasons)
-
-    @staticmethod
-    def _unchecked(case):
-        return any(finding is None for finding in case.expert_checks.values())
 
     def ask_to_end(self, case_id, person_id, argument, now):
         """Whoever wants protection ended makes the case for it, and decides nothing."""
@@ -952,8 +1034,7 @@ class Registry:
             raise Refused("that person has no request to withdraw")
         case.end_request = None
         if case.status == END_PROPOSED:
-            case.status = PROTECTED
-            case.held_board_due = case.due.pop("board")     # used again if it is refiled
+            self._back_to_panel(case)       # the Board's deadline is used again if it is refiled
         self._record("end request withdrawn", case=case_id, by=person_id)
 
     @staticmethod
@@ -994,6 +1075,35 @@ class Registry:
         self._record("panel decision", case=case_id, end=end, votes=votes, reasons=reasons)
         return end
 
+    def panel_answers(self, case_id, votes, evidence_seen, reasons, now):
+        """After two returns, the panel answers new reports while the Board keeps the case.
+
+        votes: {member: True if the new evidence does not change the proposal to end}.
+        If anyone disagrees, the whole case goes back to the panel.
+        """
+        self._at(now)
+        self._votes(votes)
+        case = self._open(case_id)
+        if not case.pending:
+            raise Refused("the Board is not waiting for the panel")
+        self._check_group(case, votes, ("panel",))
+        _need(reasons, "written reasons")
+        if set(evidence_seen) != case.pending:
+            raise Refused("the panel must consider all the new evidence together")
+        stands = all(votes.values())
+        if stands:
+            if self._unchecked(case):
+                raise Refused("an independent expert must check the evidence first")
+            case.pending = set()
+            del case.due["panel"]
+        else:
+            self._back_to_panel(case)
+        case.decisions.append({"by": "panel", "end": stands, "votes": dict(votes),
+                               "evidence": sorted(evidence_seen), "reasons": reasons})
+        self._record("panel answered new reports", case=case_id, stands=stands, votes=votes,
+                     evidence=sorted(evidence_seen), reasons=reasons)
+        return stands
+
     def board_decides(self, case_id, votes, reasons, now, *,
                       evidence_seen=(), answers=None, on_destroyed="", on_copies=""):
         """Only this step can end protection.
@@ -1006,6 +1116,8 @@ class Registry:
         if case.status not in (SET_ASIDE, END_PROPOSED):
             raise Refused("nothing is waiting for the Board")
         self._check_group(case, votes, ("board",))
+        if case.pending:
+            raise Refused("the panel must answer the new reports first")
         _need(reasons, "written reasons")
         end = 2 * sum(votes.values()) > len(votes)
         if end:
@@ -1014,6 +1126,8 @@ class Registry:
             self._still_free(case, case.advocate)
             if "Advocate request" in case.due:
                 raise Refused("the system's request for a new Advocate must be answered first")
+            if self._unchecked(case):
+                raise Refused("an independent expert must check the evidence first")
             if set(evidence_seen) != set(case.evidence):
                 raise Refused("the Board must consider every piece of evidence")
             for key in case.objections:
@@ -1023,13 +1137,14 @@ class Registry:
             problems = {self.seal_problem(case_id, i) for i in case.seals}
             if "damaged" in problems:
                 raise Refused("a sealed copy is damaged and must be replaced first")
-            if problems != {None} or case.damaged:
+            if problems != {None} or case.damaged or case.copy_problems:
                 _need(on_copies, "an answer on the incomplete, changed or damaged copies")
             case.status, case.due = CLOSED, {}
             case.settled = set(case.evidence)
             case.state_at_close = {i: self.systems[i].last_known for i in case.seals}
         else:
             case.due.pop("board")
+            case.returns = 0
             was_set_aside = case.status == SET_ASIDE
             case.status = PROTECTED
             if not was_set_aside:

@@ -1,6 +1,6 @@
 # Recognition and the Advocate: rules for test version 0.2
 
-Approved by Sal on December 30, 2026. Version 0.2 adds the changes approved after two independent reviews.
+Approved by Sal on December 30, 2026. Version 0.2 adds the changes approved after three independent reviews.
 
 **Protect first, then review.** A credible report that a synthetic system may be vulnerable to harm starts temporary protection at once. An independent Advocate then speaks for it while people look more closely. These rules put the “Recognition and appeal” section of Covenant v4.9 into practice.
 
@@ -30,7 +30,7 @@ A report is credible if it names a specific system and describes what was observ
 
 A qualified person has relevant expertise, such as AI safety, the study of behavior or mind, or welfare ethics, and has declared any ties. Nobody needs to be qualified to report any of the other signs.
 
-**An operator's own expert may file, but someone else must check.** Reviewers are told about the tie, and the operator is not. An independent expert then checks the evidence within the panel's 14 days. Protection cannot move toward ending until that is done. The expert who filed can only be a witness.
+**An operator's own expert may file, but someone else must check.** Reviewers are told about the tie, and the operator is not. The tie may be to anyone who operates a copy of the system, and it counts even if it comes to light later. An independent expert then checks the evidence within the panel's 14 days. Protection cannot move toward ending until that is done. If the expert supports the evidence, it goes to the panel and cannot be set aside. A later finding is added beside the first and never replaces it. The expert who filed can only be a witness.
 
 **No sign proves anything by itself.** A sign only starts a careful look.
 
@@ -56,9 +56,9 @@ A report cannot be dismissed because it is inconvenient, costly or embarrassing.
 
 The Advocate is a person drawn from a standing list.
 
-**Nobody picks who serves.** The intake reviewer, Advocate, panel, Board and independent expert each come from their own list, in order, skipping anyone who has a conflict. In real use, a random draw that others can check should replace the fixed order, so that nobody can time a report to land a preferred reviewer.
+**Nobody picks who serves.** The intake reviewer, Advocate, panel, Board and independent expert each come from their own list, in order, skipping anyone who has a conflict. The seats are filled in that same sequence, so that nobody can steer who sits where. In real use, a random draw that others can check should replace the fixed order, so that nobody can time a report to land a preferred reviewer.
 
-An independent body keeps the lists. No operator or related company may fund or control it, and nobody who keeps a list may be close family or a business partner of someone with a tie to an operator.
+An independent body keeps the lists. No operator or related company may fund or control it, and nobody who keeps a list may be close family or a business partner of someone with a tie to an operator. A keeper may not list themselves or anyone close to them.
 
 **These people cannot serve:**
 
@@ -95,7 +95,7 @@ Once synthetic peers are recognized, whether they may serve should be decided wi
 From the moment a credible report is recorded:
 
 1. **Nothing irreversible.** The system may not be deleted, overwritten, or altered in a way that cannot be undone.
-2. **A copy is sealed at once.** It covers the system’s saved state, memory and instructions, and carries a digital fingerprint, the time, and who made it. The intake reviewer checks it within 48 hours.
+2. **A copy is sealed at once.** It covers the system’s saved state, memory and instructions, and carries a digital fingerprint, the time, and who made it. The intake reviewer checks it within 48 hours. If new evidence arrives after the system has changed, a fresh copy is sealed and the old one is kept.
 3. **The evidence is kept,** including anything that argues against the report. If an operator destroys evidence after a sign was noticed, reviewers assume it would have supported the report.
 
 A fingerprint shows whether anything changed after the seal. It cannot show what changed before it, so reviewers also ask for earlier copies and change records.
@@ -116,11 +116,13 @@ Protection is not a promotion. It gives the system no new authority, no extra co
 6. **Any proposal to end it goes to the Board automatically.** Nobody from the first panel sits on the Board. The Board has at least three members and 30 days. Ending protection takes more than half of all its votes, so a tie keeps it. Protection continues until the Board rules.
 7. **If protection continues,** it is reviewed again at least every 90 days.
 
-**Silence never ends protection.** A missed deadline is recorded as a failure of the reviewers and does not count against the system. New evidence can reopen a closed case. If it arrives while a case is waiting for the Board, the case goes back to intake and the panel, and the Board's original deadline is kept.
+**Silence never ends protection.** A missed deadline is recorded as a failure of the reviewers and does not count against the system. New evidence can reopen a closed case. In an open case, the panel has 14 days to consider it.
+
+**New reports cannot be used to stall the Board forever.** If one arrives while the Board has a proposal to end protection, the case goes back to the panel, not to intake, and the Board's original deadline is kept. After two such returns, the Board keeps the case. The panel answers all the new reports together within 14 days, and the Board cannot rule until it has. Only a unanimous panel can let the proposal stand. If anyone on it disagrees, the whole case goes back to the panel.
 
 **A repeated report is never rejected by intake alone.** If a closed case is reported again in the same words with a new date, protection starts and a copy is sealed. The intake reviewer then says whether the behavior happened again or the report is a replay of the old event. A replay goes to the Board for the 10-day check. A new event goes to the panel.
 
-**Reviewers can be replaced, but not chosen.** If one is ill, unavailable or has a conflict, the Board approves a replacement and gives a written cause. The seat goes to the next free person on the list, and the person replaced does not return. For a Board seat, the other members who are free of conflicts decide. If none is left, protection continues without a decision. No deadline moves, and any lateness is recorded.
+**Reviewers can be replaced, but not chosen.** If one is ill, unavailable or has a conflict, the Board approves a replacement and explains it in writing. Disagreeing is never a reason. The seat goes to the next free person on the list, and the person replaced does not return. For a Board seat, the other members who are free of conflicts decide. Unless the person leaving has a conflict, that must be more than half of the Board. If none is left, protection continues without a decision. No deadline moves, and any lateness is recorded.
 
 **Clocks do not restart.** Withdrawing and refiling a request, or moving the system into a near-identical copy, keeps the original deadlines and protection.
 

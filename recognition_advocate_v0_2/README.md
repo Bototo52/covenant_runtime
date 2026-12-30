@@ -18,8 +18,8 @@ python -B made_up_cases.py
 | --- | --- |
 | `RULES.md` | The approved rules |
 | `recognition.py` | The program |
-| `made_up_cases.py` | Eight short cases to read through |
-| `test_recognition.py` | 145 tests |
+| `made_up_cases.py` | Nine short cases to read through |
+| `test_recognition.py` | 172 tests |
 | `SHA256SUMS.txt` | Checksums for every other file here |
 
 ## What it shows
@@ -41,13 +41,15 @@ python -B made_up_cases.py
 - The Board has 30 days, or 10 for a report that was set aside or a request for a new Advocate.
 - A repeated report protects the system again. Intake says whether it is a replay or a new event, and the Board confirms a replay.
 - Replacements come from the same lists, and no deadline moves.
-- New evidence takes a case back from the Board to intake and the panel. The Board must answer a request for a new Advocate before it can end protection.
+- New evidence takes a case back from the Board to the panel, but only twice. After that the Board keeps the case and waits for the panel's answer.
+- The Board must answer a request for a new Advocate before it can end protection.
 - The self-report discount is at most 25 percent. A breach or destroyed evidence loses it.
 
 ## What it cannot do
 
 - **It believes who you say you are.** There is no login, and anyone running the code can bypass it.
 - It keeps everything in memory, so all records are lost when it stops.
+- It cannot check that a reviewer who is replaced is really ill or unavailable. The reason is only recorded.
 - It cannot judge whether a sign is sincere, spot a conflict nobody declared, or find a slightly changed copy on its own.
 - It spots a repeated report only when the words are the same. Reworded repeats count as new evidence and go through a normal review.
 - It cannot tell ordinary working memory, error handling or trained habits from something more. People decide that.
@@ -56,7 +58,7 @@ python -B made_up_cases.py
 
 ## Questions the rules leave open
 
-1. **New reports can keep a case from ever closing.** Each one sends the case back to the panel. Protection stays, which is safe for the system, but someone could use this to stall forever.
+1. **New reports can still slow the Board.** After two returns, each new batch can delay a ruling by up to 14 days. The Board should vote as soon as the panel has answered. The system stays protected throughout.
 2. If every Board member has a conflict or is unavailable, nobody can approve replacements. Protection continues without a decision.
 3. Nothing says who chooses the independent body that keeps the lists.
 4. If an operator loses its discount partway through, nothing says whether it repays what it already saved. The program does not ask it to.

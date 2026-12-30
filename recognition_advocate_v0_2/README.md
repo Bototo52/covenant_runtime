@@ -1,6 +1,6 @@
 # Recognition and the Advocate: test version 0.2
 
-This is a small program that tests one part of Covenant v4.9: what happens when someone reports that a synthetic system may be vulnerable to harm. It follows the approved rules in [RULES.md](RULES.md).
+This is a small program that tests one part of Covenant v4.9: what happens when someone reports that a synthetic system may be vulnerable to harm. It follows the approved rules in [RULES.md](RULES.md). See [From promise to proof](../COVENANT_TO_CODE.md) for how it fits with the rest.
 
 > **For made-up cases only.** It protects nothing real and is not connected to the Pilot, the Gateway or Stage G.
 

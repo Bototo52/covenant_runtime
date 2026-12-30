@@ -2,7 +2,7 @@
 
 What Covenant v4.9 promises, what working code does about it, and what is still missing.
 
-**In short:** of the 22 promises below, 4 are working in one component, 11 are partial, and 7 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and blocking copies that nobody has paid for. Recognizing a possible mind, giving it an Advocate, and limiting self-modification are still principles only.
+**In short:** of the 22 promises below, 4 are working in one component, 13 are partial, and 5 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and blocking copies that nobody has paid for. Recognizing a possible mind and giving it an Advocate now have a small test model, which uses made-up cases and protects nothing real. Limiting self-modification is still a principle only.
 
 ## How to read this
 
@@ -18,6 +18,7 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 - **Gateway:** `mcp_control_plane`, which checks agents' tool requests (experimental)
 - **Stage G:** `earthling_covenant_stage_g_v0_5`, which divides a shared supply among groups
 - **Simulation:** `earthling_covenant_v2_7`
+- **Recognition model:** `recognition_advocate_v0_2`, a test version for made-up cases only. It has no login, keeps nothing after it stops, and is not connected to the others
 
 ## Basic protection
 
@@ -32,10 +33,10 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 
 | The Covenant says | Status | What the code does | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| Signs that an entity may be vulnerable trigger protection and review | **Principle** | | | Any way to raise, record or review such signs |
-| An independent Advocate speaks for an entity that cannot | **Principle** | | | The role does not exist in any component |
-| Any denial of standing can be appealed to a separate board | **Partial** | Stage G allows appeals about shared resources, before reviewers who did not make the decision | `test_a_supported_appeal_lifts_the_refusal`, `test_06_underlying_refusal_remains_appealable_by_id` | Covers resource claims, not standing. The claimant must file, so nothing is automatic |
-| Nobody judges their own case | **Partial** | Stage G bars people with a stake, or who made the decision, from reviewing it | `test_nobody_closes_the_referral_of_their_own_order`, `test_everyone_behind_an_exception_is_barred_from_its_review` | Covers resource decisions. Relies on conflicts being declared truthfully |
+| Signs that an entity may be vulnerable trigger protection and review | **Partial** | In the Recognition model, one complete report blocks erasure, seals a copy and starts dated reviews | `test_one_sign_of_each_kind_starts_protection`, `test_nothing_irreversible_while_protected`, `test_silence_never_ends_protection` | Any effect on a real system. People must still notice and judge the signs |
+| An independent Advocate speaks for an entity that cannot | **Partial** | In the Recognition model, an Advocate from an independent list can object, and a case cannot close without one | `test_every_listed_conflict_blocks_every_role`, `test_no_advocate_means_no_closing`, `test_words_are_labelled_by_who_said_them` | Real Advocates, checked identities, and a rule for who appoints the reviewers. Pilot, Gateway and Stage G have no such role |
+| Any denial of standing can be appealed to a separate board | **Partial** | Stage G allows appeals about shared resources, before reviewers who did not make the decision. The Recognition model sends every proposal to end protection to a separate Board automatically | `test_a_supported_appeal_lifts_the_refusal`, `test_06_underlying_refusal_remains_appealable_by_id`, `test_panel_cannot_end_protection_itself` | Stage G covers resource claims, not standing, and the claimant must file. The automatic step exists only in the test model |
+| Nobody judges their own case | **Partial** | Stage G bars people with a stake, or who made the decision, from reviewing it. The Recognition model allows one role per person in a case, and bars anyone who asked for protection to end | `test_nobody_closes_the_referral_of_their_own_order`, `test_everyone_behind_an_exception_is_barred_from_its_review`, `test_nobody_holds_two_roles`, `test_someone_who_asked_to_end_never_becomes_a_reviewer` | Stage G covers resource decisions only, and the other is a test model. Both rely on conflicts being declared truthfully |
 
 ## Copies and forks
 
@@ -72,7 +73,7 @@ Some of the Covenant asks people to act: err on the side of caution, keep the do
 
 ## The most important gaps
 
-1. **Recognition and the Advocate.** Much of the Covenant depends on someone being able to speak for an entity that cannot.
+1. **Recognition and the Advocate in real use.** Much of the Covenant depends on someone being able to speak for an entity that cannot. So far there is only a test model.
 2. **Latent quarantine,** including who owes the cost.
 3. **Limits on self-modification** and on operators who alter an agent.
 4. **Connecting the components,** so that a protection in one holds in the others.

@@ -79,7 +79,7 @@ Once the commons is empty, the host is in effect carrying unpaid storage. Arrear
 
 **A safety deletion needs more.** The reviewer must say in `why_sealed_insufficient` why keeping the agent stopped and sealed is not enough. It cannot be blank, and it is kept in `deletion_log`. Neither it nor the reason may cite money: words such as cost, debt, arrears, unpaid, funding, bond, pool and commons are refused. The list is strict, so a real safety reason may need rewording. It cannot catch every disguised money reason, so the reviewer still has to.
 
-**What happens to an unused bond.** After a safety deletion it goes to the commons, so the lineage gains no credits. After a legal deletion it returns to the lineage, as in v0.5.2. Both are recorded in `bond_settlements`.
+**What happens to an unused bond.** It always goes to the commons, so no deletion gives the lineage any credits. The runtime cannot check that a claimed legal order is genuine, and this way nobody gains by faking one. The amount is recorded in `bond_settlements`.
 
 ### Funding reviews
 
@@ -119,12 +119,16 @@ The host controls receipt timing. The runtime deduplicates receipt IDs per actor
 | --- | --- |
 | Once an agent's bond was spent, `floor_review` opened a third way to delete it. | Removed. Only legal and safety grounds remain. |
 | A review needed a funded pool and led towards deletion. | A funding review starts and renews even with an empty pool, and has no ending that allows deletion. |
-| A safety deletion did not have to say why keeping the agent sealed was not enough, and paid its unused bond back to its lineage. | The explanation is required and logged, money is refused as a reason, and the bond goes to the commons. |
+| A safety deletion did not have to say why keeping the agent sealed was not enough. | The explanation is required and logged, and money is refused as a reason. |
+| Any deletion paid the unused bond back to the lineage, which rewarded a false legal or safety claim. | The unused bond goes to the commons on both grounds. |
 
 **Known gaps**
 
 - The operator and the reviewer are two passwords in one call. Nothing proves that two people used them, or that the reviewer wrote the explanation.
-- The words of a legal reason are not checked for money, so a legal order about a debt would be accepted.
+- The words of a legal reason are not checked for money, so a legal order about a debt would be accepted. This is deliberate: real orders use words such as "bill" and "credit".
+- `preservation_window_s` is not checked for negative values, and it is read when a deletion is requested. Restarting with a shorter window shortens the wait for agents already stopped.
+- `fund_preservation` works only while a funding review is open.
+- The rule that keeps older versions out covers how those programs write their version. It does not stop someone from editing the ledger's version directly.
 - An unpaid cost is not yet the lineage's debt, and does not yet stop it from making new copies. That is planned for v0.5.4.
 - Nothing reminds anyone that a review is overdue. The host has to look.
 

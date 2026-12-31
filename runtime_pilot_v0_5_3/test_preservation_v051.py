@@ -167,17 +167,18 @@ class PreservationV051(unittest.TestCase):
 
     # --- 3. Unused bond is settled, not stranded ----------------------------------
 
-    def test_legal_deletion_refunds_unused_bond_to_lineage(self):
+    def test_legal_deletion_sends_unused_bond_to_commons(self):
         self.refused_child_with_checkpoint()
         self.pay("child", "p1")
         available = self.rt.snapshot("parent")["available"]
         self.now = 100 + 3600
         self.delete("child", "legal_compulsion")
         self.assertEqual(self.rt.snapshot("child")["held"], 0)
-        self.assertEqual(self.rt.snapshot("parent")["available"], available + 2)
+        self.assertEqual(self.rt.snapshot("parent")["available"], available)
+        self.assertEqual(self.rt.commons_status()["balance"], 3 + 2)
         with self.db() as db:
             row = db.execute("SELECT amount, destination FROM bond_settlements").fetchone()
-        self.assertEqual(row, (2, "lineage:parent"))
+        self.assertEqual(row, (2, "commons"))
 
     def test_deletion_with_spent_bond_records_zero_settlement(self):
         self.refused_child_with_checkpoint()

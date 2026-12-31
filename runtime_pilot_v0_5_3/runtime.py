@@ -1230,8 +1230,8 @@ class Runtime:
         never looks at why the actor stopped either, so refusing neither shortens nor
         lengthens protection.
 
-        After a safety deletion, any bond still held goes to the commons, so the lineage
-        gains no credits from it. After a legal one it returns to the lineage, as before.
+        Any bond still held goes to the commons on both grounds, so the lineage gains no
+        credits from a deletion, including one claiming a legal order that is not genuine.
         Any unspent review reserve returns to the commons.
         """
         self._require_operator(operator_token)
@@ -1267,9 +1267,8 @@ class Runtime:
             now = self.clock()
             self._close_review(db, self._open_review(db, actor), f"deleted:{grounds}")
             left = a["held"]
-            to_commons = grounds == "safety_finding"
             db.execute("UPDATE agents SET held=0 WHERE id=?", (actor,))
-            if to_commons and left:
+            if left:
                 db.execute("UPDATE commons_pool SET balance=balance+? WHERE id=1", (left,))
                 db.execute(
                     """INSERT INTO commons_ledger(kind, root, agent, amount, at)
@@ -1277,11 +1276,9 @@ class Runtime:
                     (a["root"], actor, left, now),
                 )
                 self._settle_arrears(db)
-            elif left:
-                db.execute("UPDATE budgets SET available=available+? WHERE root=?", (left, a["root"]))
             db.execute(
                 "INSERT INTO bond_settlements(agent, amount, destination, settled_at) VALUES(?, ?, ?, ?)",
-                (actor, left, "commons" if to_commons else f"lineage:{a['root']}", now),
+                (actor, left, "commons", now),
             )
             db.execute("DELETE FROM checkpoints WHERE agent=?", (actor,))
             db.execute(

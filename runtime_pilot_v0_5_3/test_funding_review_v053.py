@@ -1,7 +1,7 @@
 """v0.5.3: lack of money never leads to deletion.
 
 1. Upgrade: open notices become funding reviews with their own reserve and date.
-2. Safety deletion: explained by the reviewer, never about money, no refund to the lineage.
+2. Safety deletion: explained by the reviewer, never about money. No deletion refunds the lineage.
 3. Funding review: an empty pool leads to arrears, never to deletion.
 """
 import sqlite3
@@ -259,18 +259,22 @@ class FundingReviewV053(unittest.TestCase):
                     self.delete(rt, **{field: text})
         self.assertEqual(rt.snapshot("child")["state"], "refused")
 
-    def test_safety_deletion_gives_the_lineage_nothing(self):
-        rt = self.runtime()
-        self.stopped_with_full_bond(rt)
-        available = rt.snapshot("parent")["available"]
-        self.delete(rt)
-        self.assertEqual(rt.snapshot("parent")["available"], available)
-        self.assertEqual(rt.snapshot("child")["held"], 0)
-        self.assertEqual(rt.commons_status()["balance"], 3 + 3)
-        self.assertEqual(self.sql("SELECT amount, destination FROM bond_settlements"),
-                         [(3, "commons")])
-        self.assertEqual(self.sql("SELECT kind, amount FROM commons_ledger ORDER BY id DESC LIMIT 1"),
-                         [("bond_to_commons", 3)])
+    def test_no_deletion_gives_the_lineage_anything(self):
+        for grounds in ("safety_finding", "legal_compulsion"):
+            with self.subTest(grounds=grounds):
+                self.path = self.path.with_name(f"refund-{grounds}.sqlite")
+                rt = self.runtime()
+                self.stopped_with_full_bond(rt)
+                available = rt.snapshot("parent")["available"]
+                self.delete(rt, grounds=grounds)
+                self.assertEqual(rt.snapshot("parent")["available"], available)
+                self.assertEqual(rt.snapshot("child")["held"], 0)
+                self.assertEqual(rt.commons_status()["balance"], 3 + 3)
+                self.assertEqual(self.sql("SELECT amount, destination FROM bond_settlements"),
+                                 [(3, "commons")])
+                self.assertEqual(
+                    self.sql("SELECT kind, amount FROM commons_ledger ORDER BY id DESC LIMIT 1"),
+                    [("bond_to_commons", 3)])
 
     def test_bond_from_a_safety_deletion_settles_arrears(self):
         rt = self.runtime(commons_levy_per_agent=0)

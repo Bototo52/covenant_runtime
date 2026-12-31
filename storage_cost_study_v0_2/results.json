@@ -1,0 +1,1643 @@
+{
+ "agents": {
+  "A. Memories only": {
+   "low": {
+    "copies kept with": [
+     "Amazon S3 Glacier Deep Archive",
+     "Google Cloud Storage Archive (Iowa)"
+    ],
+    "a year": {
+     "storage": 0.000263,
+     "restore tests": 0.000608,
+     "moves": 0.000106,
+     "keys": 0.024,
+     "running the model": 0.0,
+     "technical work": 0.05,
+     "Advocate and Board": 100
+    },
+    "storage only, a year": 0.074977,
+    "complete, a year": 100.074977,
+    "to begin": 0.001,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 0.750766,
+       "usual": 0.771551,
+       "safe": 0.791208
+      },
+      "complete": {
+       "flat prices": 1000.750766,
+       "usual": 1043.564407,
+       "safe": 1082.658519
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 0.674484,
+       "usual": 0.692609,
+       "safe": 0.709726
+      },
+      "complete": {
+       "flat prices": 898.932984,
+       "usual": 936.232038,
+       "safe": 970.261891
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 0.609127,
+       "usual": 0.624982,
+       "safe": 0.640002
+      },
+      "complete": {
+       "flat prices": 811.698705,
+       "usual": 844.356744,
+       "safe": 874.127022
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 3.74983,
+       "usual": 4.286063,
+       "safe": 4.897597
+      },
+      "complete": {
+       "flat prices": 5003.74983,
+       "usual": 6106.065086,
+       "safe": 7329.350786
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 2.357035,
+       "usual": 2.636918,
+       "safe": 2.950375
+      },
+      "complete": {
+       "flat prices": 3144.717624,
+       "usual": 3720.555354,
+       "safe": 4346.910986
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 1.611661,
+       "usual": 1.768403,
+       "safe": 1.94043
+      },
+      "complete": {
+       "flat prices": 2149.830123,
+       "usual": 2472.868545,
+       "safe": 2816.720624
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 7.498659,
+       "usual": 9.960425,
+       "safe": 13.573283
+      },
+      "complete": {
+       "flat prices": 10007.498659,
+       "usual": 15023.305551,
+       "safe": 22203.741732
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 3.232368,
+       "usual": 3.927175,
+       "safe": 4.873772
+      },
+      "complete": {
+       "flat prices": 4313.067532,
+       "usual": 5739.234453,
+       "safe": 7624.416192
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 1.838301,
+       "usual": 2.095957,
+       "safe": 2.415938
+      },
+      "complete": {
+       "flat prices": 2452.338201,
+       "usual": 2981.029475,
+       "safe": 3621.071685
+      }
+     }
+    }
+   },
+   "mid": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 0.000953,
+     "restore tests": 0.00023,
+     "moves": 5e-06,
+     "keys": 0.24,
+     "running the model": 0.0,
+     "technical work": 1.0,
+     "Advocate and Board": 600
+    },
+    "storage only, a year": 1.241189,
+    "complete, a year": 601.241189,
+    "to begin": 0.00095,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 12.412835,
+       "usual": 12.838854,
+       "safe": 13.230515
+      },
+      "complete": {
+       "flat prices": 6012.412835,
+       "usual": 6269.593188,
+       "safe": 6504.437804
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 11.150031,
+       "usual": 11.521176,
+       "safe": 11.862168
+      },
+      "complete": {
+       "flat prices": 5400.701035,
+       "usual": 5624.755405,
+       "safe": 5829.178156
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 10.068101,
+       "usual": 10.39306,
+       "safe": 10.691377
+      },
+      "complete": {
+       "flat prices": 4876.605568,
+       "usual": 5072.78145,
+       "safe": 5251.616249
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 62.060376,
+       "usual": 73.056153,
+       "safe": 85.2834
+      },
+      "complete": {
+       "flat prices": 30062.060376,
+       "usual": 36683.691447,
+       "safe": 44032.017252
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 39.003569,
+       "usual": 44.749307,
+       "safe": 51.008308
+      },
+      "complete": {
+       "flat prices": 18893.167105,
+       "usual": 22352.23676,
+       "safe": 26114.779935
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 26.664391,
+       "usual": 29.885962,
+       "safe": 33.323599
+      },
+      "complete": {
+       "flat prices": 12915.975161,
+       "usual": 14856.473544,
+       "safe": 16922.007412
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 124.119802,
+       "usual": 174.220623,
+       "safe": 245.988147
+      },
+      "complete": {
+       "flat prices": 60124.119802,
+       "usual": 90254.181966,
+       "safe": 133387.20233
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 53.494129,
+       "usual": 67.739489,
+       "safe": 86.569877
+      },
+      "complete": {
+       "flat prices": 25912.505113,
+       "usual": 34479.521265,
+       "safe": 45803.85509
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 30.416273,
+       "usual": 35.694094,
+       "safe": 42.088779
+      },
+      "complete": {
+       "flat prices": 14733.415672,
+       "usual": 17909.275254,
+       "safe": 21754.029289
+      }
+     }
+    }
+   },
+   "high": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 0.000953,
+     "restore tests": 0.00383,
+     "moves": 5e-06,
+     "keys": 24.0,
+     "running the model": 0.0,
+     "technical work": 15.0,
+     "Advocate and Board": 3000
+    },
+    "storage only, a year": 39.004789,
+    "complete, a year": 3039.004789,
+    "to begin": 0.00095,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 390.048835,
+       "usual": 396.46019,
+       "safe": 402.323517
+      },
+      "complete": {
+       "flat prices": 30390.048835,
+       "usual": 31680.225043,
+       "safe": 32858.361804
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 350.364779,
+       "usual": 355.950369,
+       "safe": 361.054175
+      },
+      "complete": {
+       "flat prices": 27298.119797,
+       "usual": 28422.115306,
+       "safe": 29447.635965
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 316.364725,
+       "usual": 321.25536,
+       "safe": 325.720226
+      },
+      "complete": {
+       "flat prices": 24649.052063,
+       "usual": 25633.191615,
+       "safe": 26530.34625
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 1950.240376,
+       "usual": 2115.410974,
+       "safe": 2298.82673
+      },
+      "complete": {
+       "flat prices": 151950.240376,
+       "usual": 185168.579442,
+       "safe": 222032.490056
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 1225.672052,
+       "usual": 1311.966769,
+       "safe": 1405.869743
+      },
+      "complete": {
+       "flat prices": 95496.489733,
+       "usual": 112849.396865,
+       "safe": 131724.724246
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 837.909018,
+       "usual": 886.328617,
+       "safe": 937.869436
+      },
+      "complete": {
+       "flat prices": 65284.462868,
+       "usual": 75019.244547,
+       "safe": 85381.286093
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 3900.479802,
+       "usual": 4652.159144,
+       "safe": 5728.71119
+      },
+      "complete": {
+       "flat prices": 303900.479802,
+       "usual": 455052.154816,
+       "safe": 671434.985654
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 1681.043041,
+       "usual": 1894.767666,
+       "safe": 2177.407642
+      },
+      "complete": {
+       "flat prices": 130976.097962,
+       "usual": 173953.733889,
+       "safe": 230763.841353
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 955.813254,
+       "usual": 1035.050999,
+       "safe": 1131.000269
+      },
+      "complete": {
+       "flat prices": 74470.810245,
+       "usual": 90402.954328,
+       "safe": 109690.702818
+      }
+     }
+    }
+   }
+  },
+  "B. Memories and a small add-on": {
+   "low": {
+    "copies kept with": [
+     "Amazon S3 Glacier Deep Archive",
+     "Google Cloud Storage Archive (Iowa)"
+    ],
+    "a year": {
+     "storage": 0.02628,
+     "restore tests": 0.053331,
+     "moves": 0.009338,
+     "keys": 0.024,
+     "running the model": 0.0,
+     "technical work": 0.05,
+     "Advocate and Board": 100
+    },
+    "storage only, a year": 0.16295,
+    "complete, a year": 100.16295,
+    "to begin": 0.0901,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 1.719598,
+       "usual": 1.648693,
+       "safe": 2.126029
+      },
+      "complete": {
+       "flat prices": 1001.719598,
+       "usual": 1044.380638,
+       "safe": 1083.550234
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 1.55381,
+       "usual": 1.492541,
+       "safe": 1.912044
+      },
+      "complete": {
+       "flat prices": 899.812311,
+       "usual": 936.976548,
+       "safe": 971.06835
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 1.411768,
+       "usual": 1.359597,
+       "safe": 1.729371
+      },
+      "complete": {
+       "flat prices": 812.501346,
+       "usual": 845.039717,
+       "safe": 874.868536
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 8.237588,
+       "usual": 6.716195,
+       "safe": 12.344076
+      },
+      "complete": {
+       "flat prices": 5008.237588,
+       "usual": 6108.815892,
+       "safe": 7332.332748
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 5.210569,
+       "usual": 4.37889,
+       "safe": 7.449759
+      },
+      "complete": {
+       "flat prices": 3147.571158,
+       "usual": 3722.630972,
+       "safe": 4348.97749
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 3.590617,
+       "usual": 3.104893,
+       "safe": 4.908559
+      },
+      "complete": {
+       "flat prices": 2151.809078,
+       "usual": 2474.24007,
+       "safe": 2818.210304
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 16.385076,
+       "usual": 13.840269,
+       "safe": 31.573124
+      },
+      "complete": {
+       "flat prices": 10016.385076,
+       "usual": 15029.79023,
+       "safe": 22207.116922
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 7.112966,
+       "usual": 5.964647,
+       "safe": 11.719035
+      },
+      "complete": {
+       "flat prices": 4316.94813,
+       "usual": 5742.429728,
+       "safe": 7627.162514
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 4.083184,
+       "usual": 3.4946,
+       "safe": 5.959857
+      },
+      "complete": {
+       "flat prices": 2454.583083,
+       "usual": 2982.790904,
+       "safe": 3622.645769
+      }
+     }
+    }
+   },
+   "mid": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 0.09528,
+     "restore tests": 0.013125,
+     "moves": 5e-06,
+     "keys": 0.24,
+     "running the model": 0.0,
+     "technical work": 1.0,
+     "Advocate and Board": 600
+    },
+    "storage only, a year": 1.34841,
+    "complete, a year": 601.34841,
+    "to begin": 0.09005,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 13.574151,
+       "usual": 13.916872,
+       "safe": 14.591977
+      },
+      "complete": {
+       "flat prices": 6013.574151,
+       "usual": 6270.741711,
+       "safe": 6505.476659
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 12.202259,
+       "usual": 12.502359,
+       "safe": 13.094451
+      },
+      "complete": {
+       "flat prices": 5401.753262,
+       "usual": 5625.786498,
+       "safe": 5830.124306
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 11.026864,
+       "usual": 11.289715,
+       "safe": 11.810184
+      },
+      "complete": {
+       "flat prices": 4877.564332,
+       "usual": 5073.712787,
+       "safe": 5252.483336
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 67.510557,
+       "usual": 76.907203,
+       "safe": 89.606851
+      },
+      "complete": {
+       "flat prices": 30067.510557,
+       "usual": 36686.970023,
+       "safe": 44035.632171
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 42.461959,
+       "usual": 47.342721,
+       "safe": 53.942777
+      },
+      "complete": {
+       "flat prices": 18896.625495,
+       "usual": 22354.817931,
+       "safe": 26117.286838
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 29.056845,
+       "usual": 31.803821,
+       "safe": 35.492409
+      },
+      "complete": {
+       "flat prices": 12918.367615,
+       "usual": 14858.583442,
+       "safe": 16923.864806
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 134.931063,
+       "usual": 181.75327,
+       "safe": 254.002775
+      },
+      "complete": {
+       "flat prices": 60134.931063,
+       "usual": 90258.595812,
+       "safe": 133391.296513
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 58.204304,
+       "usual": 71.098004,
+       "safe": 90.034223
+      },
+      "complete": {
+       "flat prices": 25917.215288,
+       "usual": 34482.055997,
+       "safe": 45806.498688
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 33.132839,
+       "usual": 37.756929,
+       "safe": 44.282873
+      },
+      "complete": {
+       "flat prices": 14736.132237,
+       "usual": 17911.375309,
+       "safe": 21755.928287
+      }
+     }
+    }
+   },
+   "high": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 0.09528,
+     "restore tests": 0.373125,
+     "moves": 5e-06,
+     "keys": 24.0,
+     "running the model": 0.0,
+     "technical work": 15.0,
+     "Advocate and Board": 3000
+    },
+    "storage only, a year": 39.46841,
+    "complete, a year": 3039.46841,
+    "to begin": 0.09005,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 394.774151,
+       "usual": 400.883995,
+       "safe": 407.020229
+      },
+      "complete": {
+       "flat prices": 30394.774151,
+       "usual": 31685.218738,
+       "safe": 32862.553694
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 354.618399,
+       "usual": 359.959318,
+       "safe": 365.303736
+      },
+      "complete": {
+       "flat prices": 27302.373418,
+       "usual": 28426.620425,
+       "safe": 29451.430911
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 320.214211,
+       "usual": 324.895945,
+       "safe": 329.588716
+      },
+      "complete": {
+       "flat prices": 24652.901549,
+       "usual": 25637.251117,
+       "safe": 26533.799329
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 1973.510557,
+       "usual": 2132.937139,
+       "safe": 2315.012215
+      },
+      "complete": {
+       "flat prices": 151973.510557,
+       "usual": 185182.41701,
+       "safe": 222047.824641
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 1240.329815,
+       "usual": 1323.209518,
+       "safe": 1416.582077
+      },
+      "complete": {
+       "flat prices": 95511.147496,
+       "usual": 112860.238682,
+       "safe": 131735.267821
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 847.957723,
+       "usual": 894.414407,
+       "safe": 945.604561
+      },
+      "complete": {
+       "flat prices": 65294.511573,
+       "usual": 75028.058155,
+       "safe": 85389.021217
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 3946.931063,
+       "usual": 4683.048244,
+       "safe": 5756.462417
+      },
+      "complete": {
+       "flat prices": 303946.931063,
+       "usual": 455072.247649,
+       "safe": 671452.392561
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 1701.113469,
+       "usual": 1909.072424,
+       "safe": 2191.340809
+      },
+      "complete": {
+       "flat prices": 130996.168389,
+       "usual": 173964.334972,
+       "safe": 230774.975991
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 967.263401,
+       "usual": 1044.078382,
+       "safe": 1139.560147
+      },
+      "complete": {
+       "flat prices": 74482.260392,
+       "usual": 90411.715926,
+       "safe": 109698.617835
+      }
+     }
+    }
+   }
+  },
+  "C. B, plus a model 1,000 agents need": {
+   "low": {
+    "copies kept with": [
+     "Amazon S3 Glacier Deep Archive",
+     "Google Cloud Storage Archive (Iowa)"
+    ],
+    "a year": {
+     "storage": 0.02996,
+     "restore tests": 0.060789,
+     "moves": 0.010644,
+     "keys": 0.024,
+     "running the model": 0.0023,
+     "technical work": 0.05,
+     "Advocate and Board": 100
+    },
+    "storage only, a year": 0.177693,
+    "complete, a year": 100.177693,
+    "to begin": 0.102703,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 1.879631,
+       "usual": 1.795243,
+       "safe": 2.337108
+      },
+      "complete": {
+       "flat prices": 1001.879631,
+       "usual": 1044.514431,
+       "safe": 1083.709646
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 1.698844,
+       "usual": 1.62613,
+       "safe": 2.099137
+      },
+      "complete": {
+       "flat prices": 899.957345,
+       "usual": 937.098554,
+       "safe": 971.217935
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 1.543951,
+       "usual": 1.480812,
+       "safe": 1.902865
+      },
+      "complete": {
+       "flat prices": 812.633529,
+       "usual": 845.151597,
+       "safe": 874.998523
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 8.987346,
+       "usual": 7.128889,
+       "safe": 13.617238
+      },
+      "complete": {
+       "flat prices": 5008.987346,
+       "usual": 6109.323738,
+       "safe": 7332.852405
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 5.686453,
+       "usual": 4.676444,
+       "safe": 8.174996
+      },
+      "complete": {
+       "flat prices": 3148.047043,
+       "usual": 3722.753287,
+       "safe": 4349.239581
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 3.919934,
+       "usual": 3.331591,
+       "safe": 5.393823
+      },
+      "complete": {
+       "flat prices": 2152.138395,
+       "usual": 2474.478933,
+       "safe": 2818.459895
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 17.87199,
+       "usual": 14.413709,
+       "safe": 34.935989
+      },
+      "complete": {
+       "flat prices": 10017.87199,
+       "usual": 15030.727591,
+       "safe": 22209.064226
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 7.760973,
+       "usual": 6.292763,
+       "safe": 12.825234
+      },
+      "complete": {
+       "flat prices": 4317.596137,
+       "usual": 5742.898051,
+       "safe": 7627.353603
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 4.457066,
+       "usual": 3.730638,
+       "safe": 6.553474
+      },
+      "complete": {
+       "flat prices": 2454.956966,
+       "usual": 2983.072938,
+       "safe": 3622.924236
+      }
+     }
+    }
+   },
+   "mid": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 0.10862,
+     "restore tests": 0.014951,
+     "moves": 5e-06,
+     "keys": 0.24,
+     "running the model": 0.009,
+     "technical work": 1.0,
+     "Advocate and Board": 600
+    },
+    "storage only, a year": 1.372576,
+    "complete, a year": 601.372576,
+    "to begin": 0.102651,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 13.828409,
+       "usual": 14.147797,
+       "safe": 14.89391
+      },
+      "complete": {
+       "flat prices": 6013.828409,
+       "usual": 6270.907747,
+       "safe": 6505.715367
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 12.43193,
+       "usual": 12.711479,
+       "safe": 13.363619
+      },
+      "complete": {
+       "flat prices": 5401.982933,
+       "usual": 5625.938591,
+       "safe": 5830.341381
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 11.23547,
+       "usual": 11.480492,
+       "safe": 12.060556
+      },
+      "complete": {
+       "flat prices": 4877.772938,
+       "usual": 5073.852824,
+       "safe": 5252.68106
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 68.731438,
+       "usual": 77.764368,
+       "safe": 90.810491
+      },
+      "complete": {
+       "flat prices": 30068.731438,
+       "usual": 36687.663076,
+       "safe": 44036.594606
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 43.23393,
+       "usual": 47.930905,
+       "safe": 54.781745
+      },
+      "complete": {
+       "flat prices": 18897.397467,
+       "usual": 22355.347842,
+       "safe": 26117.918897
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 29.588577,
+       "usual": 32.209887,
+       "safe": 36.028557
+      },
+      "complete": {
+       "flat prices": 12918.899347,
+       "usual": 14859.008256,
+       "safe": 16924.314844
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 137.360225,
+       "usual": 183.214721,
+       "safe": 255.455577
+      },
+      "complete": {
+       "flat prices": 60137.360225,
+       "usual": 90259.138213,
+       "safe": 133392.856765
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 59.258403,
+       "usual": 71.875064,
+       "safe": 90.815965
+      },
+      "complete": {
+       "flat prices": 25918.269387,
+       "usual": 34482.591197,
+       "safe": 45807.271018
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 33.737618,
+       "usual": 38.203451,
+       "safe": 44.828025
+      },
+      "complete": {
+       "flat prices": 14736.737017,
+       "usual": 17911.801761,
+       "safe": 21756.415326
+      }
+     }
+    }
+   },
+   "high": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 0.10862,
+     "restore tests": 0.425351,
+     "moves": 5e-06,
+     "keys": 24.0,
+     "running the model": 0.19664,
+     "technical work": 15.0,
+     "Advocate and Board": 3000
+    },
+    "storage only, a year": 39.730616,
+    "complete, a year": 3039.730616,
+    "to begin": 0.102651,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 397.408809,
+       "usual": 403.357193,
+       "safe": 409.646057
+      },
+      "complete": {
+       "flat prices": 30397.408809,
+       "usual": 31686.949766,
+       "safe": 32865.17102
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 356.986285,
+       "usual": 362.153674,
+       "safe": 367.685633
+      },
+      "complete": {
+       "flat prices": 27304.741303,
+       "usual": 28428.189637,
+       "safe": 29453.7632
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 322.353535,
+       "usual": 326.891279,
+       "safe": 331.737481
+      },
+      "complete": {
+       "flat prices": 24655.040873,
+       "usual": 25638.709405,
+       "safe": 26535.889702
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 1986.633438,
+       "usual": 2142.159324,
+       "safe": 2323.838717
+      },
+      "complete": {
+       "flat prices": 151986.633438,
+       "usual": 185189.180359,
+       "safe": 222059.850087
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 1248.581862,
+       "usual": 1329.402226,
+       "safe": 1422.712401
+      },
+      "complete": {
+       "flat prices": 95519.399543,
+       "usual": 112865.27473,
+       "safe": 131742.82152
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 853.603074,
+       "usual": 898.775453,
+       "safe": 949.931692
+      },
+      "complete": {
+       "flat prices": 65300.156924,
+       "usual": 75031.017342,
+       "safe": 85394.208004
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 3973.164225,
+       "usual": 4700.167058,
+       "safe": 5771.439134
+      },
+      "complete": {
+       "flat prices": 303973.164225,
+       "usual": 455077.574464,
+       "safe": 671476.291621
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 1712.426699,
+       "usual": 1917.664259,
+       "safe": 2198.873057
+      },
+      "complete": {
+       "flat prices": 131007.48162,
+       "usual": 173969.430403,
+       "safe": 230785.255601
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 973.70135,
+       "usual": 1048.999428,
+       "safe": 1144.259439
+      },
+      "complete": {
+       "flat prices": 74488.698342,
+       "usual": 90415.69323,
+       "safe": 109704.509924
+      }
+     }
+    }
+   }
+  },
+  "D. The last agent that needs the model": {
+   "low": {
+    "copies kept with": [
+     "Amazon S3 Glacier Deep Archive",
+     "Google Cloud Storage Archive (Iowa)"
+    ],
+    "a year": {
+     "storage": 3.705494,
+     "restore tests": 7.511294,
+     "moves": 1.315274,
+     "keys": 0.024,
+     "running the model": 2.3,
+     "technical work": 0.05,
+     "Advocate and Board": 100
+    },
+    "storage only, a year": 14.906062,
+    "complete, a year": 114.906062,
+    "to begin": 12.6929,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 161.753524,
+       "usual": 146.99805,
+       "safe": 214.669582
+      },
+      "complete": {
+       "flat prices": 1161.753524,
+       "usual": 1192.572152,
+       "safe": 1268.97281
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 146.587872,
+       "usual": 133.916067,
+       "safe": 193.431646
+      },
+      "complete": {
+       "flat prices": 1044.846373,
+       "usual": 1071.601597,
+       "safe": 1139.209858
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 133.594418,
+       "usual": 122.61302,
+       "safe": 175.64769
+      },
+      "complete": {
+       "flat prices": 944.683996,
+       "usual": 968.257029,
+       "safe": 1027.806722
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 757.996019,
+       "usual": 429.347509,
+       "safe": 1229.319504
+      },
+      "complete": {
+       "flat prices": 5757.996019,
+       "usual": 6638.21466,
+       "safe": 7946.513758
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 481.09513,
+       "usual": 303.853239,
+       "safe": 739.942452
+      },
+      "complete": {
+       "flat prices": 3623.455719,
+       "usual": 4081.462795,
+       "safe": 4770.115072
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 332.907684,
+       "usual": 230.195079,
+       "safe": 491.915677
+      },
+      "complete": {
+       "flat prices": 2481.126146,
+       "usual": 2735.636485,
+       "safe": 3122.795758
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 1503.299138,
+       "usual": 585.151756,
+       "safe": 3175.159902
+      },
+      "complete": {
+       "flat prices": 11503.299138,
+       "usual": 16053.925386,
+       "safe": 23246.064288
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 655.119618,
+       "usual": 343.471423,
+       "safe": 1170.708841
+      },
+      "complete": {
+       "flat prices": 4964.954782,
+       "usual": 6202.931266,
+       "safe": 8111.007211
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 377.965944,
+       "usual": 242.443931,
+       "safe": 591.800083
+      },
+      "complete": {
+       "flat prices": 2828.465843,
+       "usual": 3266.197439,
+       "safe": 3935.257824
+      }
+     }
+    }
+   },
+   "mid": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 13.434494,
+     "restore tests": 1.839377,
+     "moves": 0.000145,
+     "keys": 0.24,
+     "running the model": 9.0,
+     "technical work": 1.0,
+     "Advocate and Board": 600
+    },
+    "storage only, a year": 25.514015,
+    "complete, a year": 625.514015,
+    "to begin": 12.69145,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 267.831605,
+       "usual": 246.796676,
+       "safe": 337.076896
+      },
+      "complete": {
+       "flat prices": 6267.831605,
+       "usual": 6508.479082,
+       "safe": 6753.917882
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 241.873263,
+       "usual": 223.756518,
+       "safe": 303.665441
+      },
+      "complete": {
+       "flat prices": 5631.424267,
+       "usual": 5841.506262,
+       "safe": 6055.793335
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 219.632971,
+       "usual": 204.100778,
+       "safe": 274.969657
+      },
+      "complete": {
+       "flat prices": 5086.170438,
+       "usual": 5270.305664,
+       "safe": 5458.29106
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 1288.392225,
+       "usual": 810.24426,
+       "safe": 1893.87446
+      },
+      "complete": {
+       "flat prices": 31288.392225,
+       "usual": 37577.561134,
+       "safe": 44878.005839
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 814.433818,
+       "usual": 557.635098,
+       "safe": 1149.910695
+      },
+      "complete": {
+       "flat prices": 19668.597354,
+       "usual": 22940.885572,
+       "safe": 26684.60017
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 560.788241,
+       "usual": 414.916098,
+       "safe": 754.812984
+      },
+      "complete": {
+       "flat prices": 13450.099011,
+       "usual": 15278.27322,
+       "safe": 17335.720624
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 2564.092999,
+       "usual": 1203.940767,
+       "safe": 5148.617547
+      },
+      "complete": {
+       "flat prices": 62564.092999,
+       "usual": 91760.100567,
+       "safe": 134951.548693
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 1112.303461,
+       "usual": 660.685911,
+       "safe": 1853.149359
+      },
+      "complete": {
+       "flat prices": 26971.314446,
+       "usual": 35219.301192,
+       "safe": 46537.708809
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 637.912374,
+       "usual": 441.462055,
+       "safe": 930.359791
+      },
+      "complete": {
+       "flat prices": 15340.911772,
+       "usual": 18381.695408,
+       "safe": 22204.39091
+      }
+     }
+    }
+   },
+   "high": {
+    "copies kept with": [
+     "Backblaze B2",
+     "Amazon S3 Glacier Deep Archive"
+    ],
+    "a year": {
+     "storage": 13.434494,
+     "restore tests": 52.599377,
+     "moves": 0.000145,
+     "keys": 24.0,
+     "running the model": 196.64,
+     "technical work": 15.0,
+     "Advocate and Board": 3000
+    },
+    "storage only, a year": 301.674015,
+    "complete, a year": 3301.674015,
+    "to begin": 12.69145,
+    "lump sum": {
+     "10 years at 0%": {
+      "storage only": {
+       "flat prices": 3029.431605,
+       "usual": 2795.188977,
+       "safe": 3816.097074
+      },
+      "complete": {
+       "flat prices": 33029.431605,
+       "usual": 34146.216073,
+       "safe": 35629.799911
+      }
+     },
+     "10 years at 2%": {
+      "storage only": {
+       "flat prices": 2722.503938,
+       "usual": 2521.497115,
+       "safe": 3415.4552
+      },
+      "complete": {
+       "flat prices": 29670.258957,
+       "usual": 30645.124849,
+       "safe": 31951.516799
+      }
+     },
+     "10 years at 4%": {
+      "storage only": {
+       "flat prices": 2459.537949,
+       "usual": 2286.584045,
+       "safe": 3085.527259
+      },
+      "complete": {
+       "flat prices": 26792.225287,
+       "usual": 27648.985833,
+       "safe": 28804.232324
+      }
+     },
+     "50 years at 0%": {
+      "storage only": {
+       "flat prices": 15096.392225,
+       "usual": 9727.635214,
+       "safe": 22349.977891
+      },
+      "complete": {
+       "flat prices": 165096.392225,
+       "usual": 194599.528454,
+       "safe": 231301.989193
+      }
+     },
+     "50 years at 2%": {
+      "storage only": {
+       "flat prices": 9492.376821,
+       "usual": 6567.733261,
+       "safe": 13456.661387
+      },
+      "complete": {
+       "flat prices": 103763.194502,
+       "usual": 119114.47549,
+       "safe": 137920.507119
+      }
+     },
+     "50 years at 4%": {
+      "storage only": {
+       "flat prices": 6493.308345,
+       "usual": 4796.964121,
+       "safe": 8851.380853
+      },
+      "complete": {
+       "flat prices": 70939.862195,
+       "usual": 79517.779224,
+       "safe": 89894.245293
+      }
+     },
+     "100 years at 0%": {
+      "storage only": {
+       "flat prices": 30180.092999,
+       "usual": 15239.72979,
+       "safe": 61738.443529
+      },
+      "complete": {
+       "flat prices": 330180.092999,
+       "usual": 474846.274357,
+       "safe": 688750.585236
+      }
+     },
+     "100 years at 2%": {
+      "storage only": {
+       "flat prices": 13014.34425,
+       "usual": 7952.195056,
+       "safe": 22364.593542
+      },
+      "complete": {
+       "flat prices": 142309.399171,
+       "usual": 182299.100254,
+       "safe": 238885.282335
+      }
+     },
+     "100 years at 4%": {
+      "storage only": {
+       "flat prices": 7405.212897,
+       "usual": 5180.15377,
+       "safe": 11194.804175
+      },
+      "complete": {
+       "flat prices": 80920.209889,
+       "usual": 95452.8609,
+       "safe": 114513.544785
+      }
+     }
+    }
+   }
+  }
+ },
+ "reviews": {
+  "Every agent, every year": {
+   "a year": 601.34841,
+   "one payment, 100 years at 2%, safe": 45806.498688,
+   "never reviewed in 100 years": 0.0
+  },
+  "Every agent once in 10 years, plus 1 in 100 at random": {
+   "a year": 67.34841,
+   "one payment, 100 years at 2%, safe": 5118.113488,
+   "never reviewed in 100 years": 0.0
+  },
+  "Every agent once in 10 years": {
+   "a year": 61.34841,
+   "one payment, 100 years at 2%, safe": 4660.94062,
+   "never reviewed in 100 years": 0.0
+  },
+  "Every agent once in 25 years": {
+   "a year": 25.34841,
+   "one payment, 100 years at 2%, safe": 1917.966291,
+   "never reviewed in 100 years": 0.0
+  },
+  "1 in 10 at random, no longest gap": {
+   "a year": 61.34841,
+   "one payment, 100 years at 2%, safe": 4660.94062,
+   "never reviewed in 100 years": 2.7e-05
+  },
+  "1 in 100 at random, no longest gap": {
+   "a year": 7.34841,
+   "one payment, 100 years at 2%, safe": 547.429715,
+   "never reviewed in 100 years": 0.366032
+  }
+ },
+ "possible limits": {
+  "A. Memories only": {
+   "storage only": {
+    "low": 4.873772,
+    "mid": 86.569877,
+    "high": 2177.407642
+   },
+   "with routine reviews": {
+    "low": 843.018658,
+    "mid": 5115.46989,
+    "high": 27321.91535
+   }
+  },
+  "B. Memories and a small add-on": {
+   "storage only": {
+    "low": 11.719035,
+    "mid": 90.034223,
+    "high": 2191.340809
+   },
+   "with routine reviews": {
+    "low": 846.296046,
+    "mid": 5118.113488,
+    "high": 27333.049988
+   }
+  },
+  "C. B, plus a model 1,000 agents need": {
+   "storage only": {
+    "low": 12.825234,
+    "mid": 90.815965,
+    "high": 2198.873057
+   },
+   "with routine reviews": {
+    "low": 846.691645,
+    "mid": 5118.885817,
+    "high": 27342.331225
+   }
+  },
+  "D. The last agent that needs the model": {
+   "storage only": {
+    "low": 1170.708841,
+    "mid": 1853.149359,
+    "high": 22364.593542
+   },
+   "with routine reviews": {
+    "low": 1832.464796,
+    "mid": 6091.0674,
+    "high": 42495.630776
+   }
+  }
+ },
+ "own tape": {
+  "cloud with tests, per TB a year": 108.325753,
+  "tapes, per TB a year": 1.188778,
+  "a year, any size": {
+   "drives": 1622.217143,
+   "server": 200.0,
+   "rack space": 1068,
+   "vault and trips": 4200
+  },
+  "break-even TB, equipment and fees": 66.178993,
+  "break-even TB, with 100 hours of work a year": 159.517451
+ },
+ "minutes to check a 140 GB copy here": 2.891367
+}

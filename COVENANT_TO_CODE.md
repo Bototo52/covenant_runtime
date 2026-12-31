@@ -2,7 +2,7 @@
 
 What Covenant v4.9 promises, what working code does about it, and what is still missing.
 
-**In short:** of the 22 promises below, 4 are working in one component, 11 are partial, 4 exist only as a test model, and 3 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and blocking copies that nobody has paid for. Recognizing a possible mind, giving it an Advocate, and safely pausing an unfunded copy have only the test models, which use made-up cases and protect nothing real. Limiting self-modification is still a principle only.
+**In short:** of the 22 promises below, 5 are working in one component, 10 are partial, 4 exist only as a test model, and 3 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and blocking copies that nobody has paid for. Recognizing a possible mind, giving it an Advocate, and safely pausing an unfunded copy have only the test models, which use made-up cases and protect nothing real. Limiting self-modification is still a principle only.
 
 ## How to read this
 
@@ -15,7 +15,7 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 
 **The components are separate programs.** "Working" means working inside that component, not across a whole system. None of them has been used to govern real AI agents.
 
-- **Pilot:** `runtime_pilot`, a local runtime with a simple counter tool
+- **Pilot:** `runtime_pilot_v0_5_3`, a local runtime with a simple counter tool. The earlier v0.5.2 is still in `runtime_pilot`
 - **Gateway:** `mcp_control_plane`, which checks agents' tool requests (experimental)
 - **Stage G:** `earthling_covenant_stage_g_v0_5`, which divides a shared supply among groups
 - **Simulation:** `earthling_covenant_v2_7`
@@ -28,7 +28,7 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 | Continuity must be material, not a label | **Partial** | Pilot pays for preservation only when a saved state exists and matches its fingerprint | `test_no_checkpoint_means_nothing_is_paid`, `test_mismatched_or_stale_digest_is_refused` | Covers saved software state only. Nothing here provides what a human being needs to live |
 | Protection does not depend on being productive | **Partial** | Pilot protects a stopped agent the same way whether it finished, paused, refused, left or was halted | `test_how_an_actor_stopped_never_changes_its_protection` | Covers agents already admitted, not everyone who may be vulnerable |
 | Shared resources should not leave anyone below the floor | **Partial** | Stage G puts preservation first and will not authorize a harvest below the stock floor. The simulation tests the idea under stress | `test_random_orders_never_deliver_less_than_the_automatic_division`, `test_no_authorized_harvest_ever_crosses_the_floor`, simulation Tables 1-5 | It does not always succeed. With low incomes and no support, everyone in the simulation ends below the floor |
-| An unpaid debt is never grounds for deletion | **Partial** | Pilot records a shortfall and keeps the agent. The debt itself never allows deletion | `test_arrears_never_make_deletion_easier` | Once the prepaid bond runs out, deletion after a funded notice and review becomes possible. It was not before |
+| An unpaid debt is never grounds for deletion | **Working** | Pilot v0.5.3 has no way to delete an agent for lack of money: not with a spent bond, unpaid storage, an empty shared pool or an overdue review. Only a legal order or an explained safety finding can, and a safety finding may not cite money | `test_empty_pool_starts_and_renews_reviews_without_ever_allowing_deletion`, `test_arrears_never_make_deletion_easier`, `test_overdue_notice_does_not_become_deletable`, `test_money_is_never_a_safety_reason` | The word check cannot catch every disguised money reason, and does not read legal orders. The second reviewer is only a separate password. Pilot v0.5.2, still in this repository, has the old route |
 
 ## Recognition and appeal
 
@@ -46,7 +46,7 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 | A new copy's continuity can be paid for in advance | **Working** | Pilot sets aside a continuity bond from the family's shared account | `test_lineage_and_pre_activation` | |
 | An unfunded copy is not activated | **Working** | Pilot refuses it before any record of it exists | `test_lineage_and_pre_activation` | |
 | Biological offspring and unintended minds are exempt | **Principle** | | | No component can tell these cases apart |
-| An unfunded copy that is already active may be placed in latent quarantine | **Test model** | The Quarantine model pauses a copy only after an Advocate, the copy and two independent reviewers are heard, then reviews it on fixed dates | `test_every_step_is_needed_before_a_pause`, `test_only_the_board_overrules_an_objection`, `test_debt_is_never_a_reason_to_delete` | Any effect on a real copy. Pilot v0.5.2 can still allow deletion after the prepaid money runs out. Existing "quarantine" features are different: the Gateway's refuses one request, and Stage G's holds back suspicious claims |
+| An unfunded copy that is already active may be placed in latent quarantine | **Test model** | The Quarantine model pauses a copy only after an Advocate, the copy and two independent reviewers are heard, then reviews it on fixed dates | `test_every_step_is_needed_before_a_pause`, `test_only_the_board_overrules_an_objection`, `test_debt_is_never_a_reason_to_delete` | Any effect on a real copy. The Pilot can stop and preserve an agent, but has no quarantine. Existing "quarantine" features are different: the Gateway's refuses one request, and Stage G's holds back suspicious claims |
 | If the creator cannot pay, the commons pays and records the debt | **Partial** | Pilot pays from a shared pool once the bond runs out, and records any shortfall. The Quarantine model also records it as the maker's debt | `test_bond_then_commons_then_arrears`, `test_commons_covers_the_advocate_and_reviews_and_the_maker_owes_it` | In the Pilot, the creator does not owe the cost as a debt |
 | A family in debt may not activate more copies | **Test model** | The Quarantine model bans the maker, its family of copies and its related companies as soon as an unfunded copy is found | `test_the_ban_starts_at_once_and_covers_related_companies_and_family`, `test_ban_lifts_only_when_the_case_is_over_and_the_debt_is_paid` | The Pilot checks only whether the next bond can be paid. Companies that hide their links are not caught |
 
@@ -55,7 +55,7 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 | The Covenant says | Status | What the code does | Proof | What is missing |
 | --- | --- | --- | --- | --- |
 | A paused agent keeps enough of itself to resume | **Partial** | Pilot saves state and resumes from it after a restart | `test_fresh_runtime_restores_from_checkpoint_and_runs_once` | A review, with the agent's Advocate, of whether enough was saved |
-| Protections continue through the pause | **Partial** | Pilot allows deletion only with a reason, a second reviewer and a waiting period. A later, shorter policy cannot cut a promised notice | `test_deletion_needs_independent_reviewer_and_grounds`, `test_announced_deadline_survives_shorter_policy_on_restart` | Reviewer independence means a separate password, which does not prove a separate person |
+| Protections continue through the pause | **Partial** | Pilot allows deletion only on legal or safety grounds, with a reason, a second reviewer and a waiting period. For safety, the reviewer must say why keeping the agent sealed is not enough. A later, shorter policy cannot cut a promised review | `test_deletion_needs_independent_reviewer_and_grounds`, `test_the_other_deletion_rules_hold_for_both_grounds`, `test_safety_deletion_needs_the_reviewers_explanation`, `test_announced_deadline_survives_shorter_policy_on_restart` | Reviewer independence means a separate password, which does not prove a separate person |
 
 ## Agency, accountability and alignment
 
@@ -75,7 +75,7 @@ Some of the Covenant asks people to act: err on the side of caution, keep the do
 ## The most important gaps
 
 1. **Recognition and the Advocate in real use.** Much of the Covenant depends on someone being able to speak for an entity that cannot. So far there is only a test model.
-2. **Latent quarantine in real use,** starting with the Pilot, which can still allow deletion once prepaid money runs out.
+2. **Latent quarantine in real use,** starting with the Pilot. Its next version should record unpaid costs as the family's debt and stop a family in debt from making new copies.
 3. **Limits on self-modification** and on operators who alter an agent.
 4. **Connecting the components,** so that a protection in one holds in the others.
 
@@ -83,4 +83,4 @@ Some of the Covenant asks people to act: err on the side of caution, keep the do
 
 Every test named here runs automatically on each pull request and each change to `main` (see `.github/workflows`). A passing test shows the code does what the test checks. It does not prove the Covenant right, or that the code would hold in real use.
 
-*Prepared on December 30, 2026 by an AI reviewer (Claude) for Covenant v4.9. Update it whenever the Covenant or the code changes.*
+*Prepared on December 30, 2026, and updated on December 31, 2026, by an AI reviewer (Claude) for Covenant v4.9. Update it whenever the Covenant or the code changes.*

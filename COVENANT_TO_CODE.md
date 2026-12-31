@@ -17,7 +17,7 @@ What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does a
 
 **The components are separate programs.** "Working" means working inside that component, not across a whole system. None of them has been used to govern real AI agents.
 
-- **Pilot:** `runtime_pilot_v0_5_6`, a local runtime with a simple counter tool. Four earlier versions are still here. v0.5.5 in `runtime_pilot_v0_5_5` can wipe what a stopped agent remembers, and the others can also delete it: v0.5.4 in `runtime_pilot_v0_5_4`, v0.5.3 in `runtime_pilot_v0_5_3` and v0.5.2 in `runtime_pilot`
+- **Pilot:** `runtime_pilot_v0_5_7`, a local runtime with a simple counter tool. Five earlier versions are still here. v0.5.6 in `runtime_pilot_v0_5_6` cannot add memories gained after the last save. v0.5.5 in `runtime_pilot_v0_5_5` can wipe what a stopped agent remembers, and the others can also delete it: v0.5.4 in `runtime_pilot_v0_5_4`, v0.5.3 in `runtime_pilot_v0_5_3` and v0.5.2 in `runtime_pilot`
 - **Gateway:** `mcp_control_plane`, which checks agents' tool requests (experimental)
 - **Stage G:** `earthling_covenant_stage_g_v0_5`, which divides a shared supply among groups
 - **Simulation:** `earthling_covenant_v2_7`
@@ -27,7 +27,7 @@ What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does a
 
 | The Covenant says | Status | What the code does | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| Continuity must be material, not a label | **Partial** | Pilot pays for preservation only when a saved state exists and matches its fingerprint | `test_no_checkpoint_means_nothing_is_paid`, `test_mismatched_or_stale_digest_is_refused` | Covers saved software state only. Nothing here provides what a human being needs to live |
+| Continuity must be material, not a label | **Partial** | Pilot pays for preservation only when a saved state exists and matches its fingerprint, which covers every save it has | `test_no_checkpoint_means_nothing_is_paid`, `test_storage_is_paid_only_when_every_save_is_held`, `test_mismatched_or_stale_digest_is_refused` | Covers saved software state only. Nothing here provides what a human being needs to live |
 | Protection does not depend on being productive | **Partial** | Pilot protects a stopped agent the same way whether it finished, paused, refused, left or was halted | `test_how_an_actor_stopped_never_changes_its_protection` | Covers agents already admitted, not everyone who may be vulnerable |
 | Shared resources should not leave anyone below the floor | **Partial** | Stage G puts preservation first and will not authorize a harvest below the stock floor. The simulation tests the idea under stress | `test_random_orders_never_deliver_less_than_the_automatic_division`, `test_no_authorized_harvest_ever_crosses_the_floor`, simulation Tables 1-5 | It does not always succeed. With low incomes and no support, everyone in the simulation ends below the floor |
 | An unpaid debt is never grounds for deletion | **Working** | Pilot cannot delete an agent at all: not with a spent bond, unpaid storage, an empty shared pool, an overdue review or any other reason | `test_empty_pool_starts_and_renews_reviews_without_ever_allowing_deletion`, `test_arrears_never_make_deletion_easier`, `test_overdue_notice_does_not_become_deletable`, `test_nothing_deletes_an_agent` | The Pilot cannot make a host keep storing an agent. Pilot v0.5.2, still in this repository, can delete for lack of money |
@@ -70,7 +70,7 @@ What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does a
 
 | The Covenant says | Status | What the code does | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| A paused agent keeps enough of itself to resume | **Partial** | Pilot saves state and resumes from it after a restart. Once an agent stops, nothing can replace what it saved | `test_fresh_runtime_restores_from_checkpoint_and_runs_once`, `test_a_stopped_agents_memories_cannot_be_saved_over`, `test_the_ledger_refuses_every_way_to_wipe_a_stopped_agent` | Memories gained after the last save are lost if the agent stops before saving again. A review, with the agent's Advocate, of whether enough was saved |
+| A paused agent keeps enough of itself to resume | **Partial** | Pilot saves state and resumes from it after a restart. Once an agent stops, nothing can replace what it saved, and what it learned later can be added beside it once | `test_fresh_runtime_restores_from_checkpoint_and_runs_once`, `test_a_stopped_agents_memories_cannot_be_saved_over`, `test_the_ledger_refuses_every_way_to_wipe_a_stopped_agent`, `test_a_final_save_is_kept_beside_the_earlier_one` | Any check that the last save is complete and really the agent's. A review, with the agent's Advocate, of whether enough was saved |
 | Protections continue through the pause | **Partial** | Pilot never deletes a stopped agent, and erasing personal data leaves the rest of it intact. A later, shorter policy cannot cut a promised wait or review | `test_nothing_deletes_an_agent`, `test_personal_data_can_still_be_erased`, `test_announced_deadline_survives_shorter_policy_on_restart`, `test_a_shorter_setting_does_not_shorten_a_promised_wait` | An Advocate, and reviews of whether the pause should end |
 
 ## Agency, accountability and alignment

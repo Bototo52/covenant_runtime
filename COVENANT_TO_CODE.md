@@ -17,7 +17,7 @@ What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does a
 
 **The components are separate programs.** "Working" means working inside that component, not across a whole system. None of them has been used to govern real AI agents.
 
-- **Pilot:** `runtime_pilot_v0_5_5`, a local runtime with a simple counter tool. Three earlier versions are still here, and all of them can delete an agent: v0.5.4 in `runtime_pilot_v0_5_4`, v0.5.3 in `runtime_pilot_v0_5_3` and v0.5.2 in `runtime_pilot`
+- **Pilot:** `runtime_pilot_v0_5_6`, a local runtime with a simple counter tool. Four earlier versions are still here. v0.5.5 in `runtime_pilot_v0_5_5` can wipe what a stopped agent remembers, and the others can also delete it: v0.5.4 in `runtime_pilot_v0_5_4`, v0.5.3 in `runtime_pilot_v0_5_3` and v0.5.2 in `runtime_pilot`
 - **Gateway:** `mcp_control_plane`, which checks agents' tool requests (experimental)
 - **Stage G:** `earthling_covenant_stage_g_v0_5`, which divides a shared supply among groups
 - **Simulation:** `earthling_covenant_v2_7`
@@ -70,7 +70,7 @@ What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does a
 
 | The Covenant says | Status | What the code does | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| A paused agent keeps enough of itself to resume | **Partial** | Pilot saves state and resumes from it after a restart | `test_fresh_runtime_restores_from_checkpoint_and_runs_once` | A review, with the agent's Advocate, of whether enough was saved |
+| A paused agent keeps enough of itself to resume | **Partial** | Pilot saves state and resumes from it after a restart. Once an agent stops, nothing can replace what it saved | `test_fresh_runtime_restores_from_checkpoint_and_runs_once`, `test_a_stopped_agents_memories_cannot_be_saved_over`, `test_the_ledger_refuses_every_way_to_wipe_a_stopped_agent` | Memories gained after the last save are lost if the agent stops before saving again. A review, with the agent's Advocate, of whether enough was saved |
 | Protections continue through the pause | **Partial** | Pilot never deletes a stopped agent, and erasing personal data leaves the rest of it intact. A later, shorter policy cannot cut a promised wait or review | `test_nothing_deletes_an_agent`, `test_personal_data_can_still_be_erased`, `test_announced_deadline_survives_shorter_policy_on_restart`, `test_a_shorter_setting_does_not_shorten_a_promised_wait` | An Advocate, and reviews of whether the pause should end |
 
 ## Agency, accountability and alignment

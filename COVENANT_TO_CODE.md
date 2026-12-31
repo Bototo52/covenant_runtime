@@ -2,7 +2,7 @@
 
 What Covenant v4.9 promises, what working code does about it, and what is still missing.
 
-**In short:** of the 22 promises below, 4 are working in one component, 11 are partial, 2 exist only as a test model, and 5 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and blocking copies that nobody has paid for. Recognizing a possible mind and giving it an Advocate have only the test model, which uses made-up cases and protects nothing real. Limiting self-modification is still a principle only.
+**In short:** of the 22 promises below, 4 are working in one component, 11 are partial, 4 exist only as a test model, and 3 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and blocking copies that nobody has paid for. Recognizing a possible mind, giving it an Advocate, and safely pausing an unfunded copy have only the test models, which use made-up cases and protect nothing real. Limiting self-modification is still a principle only.
 
 ## How to read this
 
@@ -19,7 +19,7 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 - **Gateway:** `mcp_control_plane`, which checks agents' tool requests (experimental)
 - **Stage G:** `earthling_covenant_stage_g_v0_5`, which divides a shared supply among groups
 - **Simulation:** `earthling_covenant_v2_7`
-- **Recognition model:** `recognition_advocate_v0_2`, a test version for made-up cases only. It has no login, keeps nothing after it stops, and is not connected to the others
+- **Recognition model** and **Quarantine model:** `recognition_advocate_v0_3`, test versions for made-up cases only. They have no login, keep nothing after they stop, and are not connected to the others
 
 ## Basic protection
 
@@ -46,9 +46,9 @@ What Covenant v4.9 promises, what working code does about it, and what is still 
 | A new copy's continuity can be paid for in advance | **Working** | Pilot sets aside a continuity bond from the family's shared account | `test_lineage_and_pre_activation` | |
 | An unfunded copy is not activated | **Working** | Pilot refuses it before any record of it exists | `test_lineage_and_pre_activation` | |
 | Biological offspring and unintended minds are exempt | **Principle** | | | No component can tell these cases apart |
-| An unfunded copy that is already active may be placed in latent quarantine | **Principle** | | | The paused state, the appointed Advocate and the dated reviews. Existing "quarantine" features are different: the Gateway's refuses one request, and Stage G's holds back suspicious claims |
-| If the creator cannot pay, the commons pays and records the debt | **Partial** | Pilot pays from a shared pool once the bond runs out, and records any shortfall | `test_bond_then_commons_then_arrears` | The creator does not owe the cost as a debt |
-| A family in debt may not activate more copies | **Principle** | | | The Pilot checks only whether the next bond can be paid |
+| An unfunded copy that is already active may be placed in latent quarantine | **Test model** | The Quarantine model pauses a copy only after an Advocate, the copy and two independent reviewers are heard, then reviews it on fixed dates | `test_every_step_is_needed_before_a_pause`, `test_only_the_board_overrules_an_objection`, `test_debt_is_never_a_reason_to_delete` | Any effect on a real copy. Pilot v0.5.2 can still allow deletion after the prepaid money runs out. Existing "quarantine" features are different: the Gateway's refuses one request, and Stage G's holds back suspicious claims |
+| If the creator cannot pay, the commons pays and records the debt | **Partial** | Pilot pays from a shared pool once the bond runs out, and records any shortfall. The Quarantine model also records it as the maker's debt | `test_bond_then_commons_then_arrears`, `test_commons_covers_the_advocate_and_reviews_and_the_maker_owes_it` | In the Pilot, the creator does not owe the cost as a debt |
+| A family in debt may not activate more copies | **Test model** | The Quarantine model bans the maker, its family of copies and its related companies as soon as an unfunded copy is found | `test_the_ban_starts_at_once_and_covers_related_companies_and_family`, `test_ban_lifts_only_when_the_case_is_over_and_the_debt_is_paid` | The Pilot checks only whether the next bond can be paid. Companies that hide their links are not caught |
 
 ## Pausing and stopping
 
@@ -75,7 +75,7 @@ Some of the Covenant asks people to act: err on the side of caution, keep the do
 ## The most important gaps
 
 1. **Recognition and the Advocate in real use.** Much of the Covenant depends on someone being able to speak for an entity that cannot. So far there is only a test model.
-2. **Latent quarantine,** including who owes the cost.
+2. **Latent quarantine in real use,** starting with the Pilot, which can still allow deletion once prepaid money runs out.
 3. **Limits on self-modification** and on operators who alter an agent.
 4. **Connecting the components,** so that a protection in one holds in the others.
 

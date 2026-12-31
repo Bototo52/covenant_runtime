@@ -1,4 +1,4 @@
-# Tests the recognition and Advocate test version, which uses made-up cases only.
+# Tests the recognition and latent quarantine models, which use made-up cases only.
 name: Verify recognition
 "on":
   push:
@@ -20,10 +20,11 @@ jobs:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12"]
+        folder: [recognition_advocate_v0_2, recognition_advocate_v0_3]
     defaults:
       run:
         shell: bash
-        working-directory: recognition_advocate_v0_2
+        working-directory: ${{ matrix.folder }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,4 +37,4 @@ jobs:
       - name: Tests
         run: python -B -m unittest -v
       - name: Made-up cases
-        run: python -B made_up_cases.py
+        run: for f in made_up_*.py; do python -B "$f" || exit 1; done

@@ -1,0 +1,22 @@
+# Checks that the published Covenant v5.1 files are intact.
+name: Verify Covenant v5.1
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  covenant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check files
+        working-directory: earthling_covenant_v5_1
+        run: sha256sum --strict -c SHA256SUMS.txt

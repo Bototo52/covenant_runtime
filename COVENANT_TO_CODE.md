@@ -1,8 +1,10 @@
 # From promise to proof
 
-What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does about it, and what is still missing.
+What [Covenant v5.1](earthling_covenant_v5_1) promises, what working code does about it, and what is still missing.
 
-**In short:** of the 31 promises below, 7 are working in one component, 13 are partial, 5 exist only as a test model, and 6 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and never deleting it for lack of money. Recognizing a possible mind, giving it an Advocate, and safely pausing an unfunded copy have only the test models, which use made-up cases and protect nothing real.
+**In short:** of the 37 promises below, 6 are working in one component, 16 are partial, 5 exist only as a test model, and 10 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and never deleting it for lack of money. Recognizing a possible mind, giving it an Advocate, and safely pausing an unfunded copy have only the test models, which use made-up cases and protect nothing real.
+
+**What changed with v5.1:** six promises were added, about reviews and who pays. The ban on new copies is now Partial instead of Working, because v5.1 extends it to debts the Pilot does not know about.
 
 **What changed with v5.0:** nine promises were added. One that was marked Working for v4.9 is now Partial, because v5.0 asks for more. Pilot v0.5.5 then turned deletion off, because v5.0 requires a Board and an Advocate that the Pilot does not have.
 
@@ -50,8 +52,8 @@ What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does a
 | An unfunded copy is not activated | **Working** | Pilot refuses it before any record of it exists | `test_lineage_and_pre_activation` | |
 | Biological offspring and unintended minds are exempt | **Principle** | | | No component can tell these cases apart |
 | An unfunded copy that is already active may be placed in latent quarantine | **Test model** | The Quarantine model pauses a copy only after an Advocate, the copy and two independent reviewers are heard, then reviews it on fixed dates | `test_every_step_is_needed_before_a_pause`, `test_only_the_board_overrules_an_objection`, `test_debt_is_never_a_reason_to_delete` | Any effect on a real copy. The Pilot can stop and preserve an agent, but has no quarantine. Existing "quarantine" features are different: the Gateway's refuses one request, and Stage G's holds back suspicious claims |
-| The creator pays first. If it cannot, the commons pays and records the debt | **Partial** | Pilot uses the agent's bond, then the family's own credits. Only then does the shared pool pay, and everything it pays, or that goes unpaid, is the family's debt. Only repayment lowers it | `test_the_family_pays_before_the_commons`, `test_review_money_is_debt_only_when_spent`, `test_released_reserves_never_lower_a_debt`, `test_gifts_never_lower_a_debt` | Covers storage only. v5.0 also counts the Advocate, the reviews, storage tests and minimum computing, which the Pilot does not have. It cannot check that a repayment really arrived |
-| No new copies while a debt remains, for the family, its responsible party or its related companies | **Working** | Pilot refuses new copies from a family in debt, and new families or copies under the same responsible party or a related company, until the debt is repaid. Parents, subsidiaries and sister companies are covered once the operator declares the link | `test_the_family_cannot_spawn_whatever_party_the_copy_is_given`, `test_same_party_cannot_start_fresh_under_a_respelled_name`, `test_an_older_second_family_of_the_same_party_is_blocked_too`, `test_a_debt_reaches_owners_and_everyone_they_control`, `test_a_shared_subsidiary_does_not_join_its_owners` | Undeclared links and parties that use a different name are not caught |
+| The creator pays first. If it cannot, the commons pays and records the debt | **Partial** | Pilot uses the agent's bond, then the family's own credits. Only then does the shared pool pay, and everything it pays, or that goes unpaid, is the family's debt. Only repayment lowers it | `test_the_family_pays_before_the_commons`, `test_review_money_is_debt_only_when_spent`, `test_released_reserves_never_lower_a_debt`, `test_gifts_never_lower_a_debt` | Covers storage charges only. The family's part under v5.1 also includes storage tests and moves, and minimum computing is not covered either. It cannot check that a repayment really arrived |
+| No new copies while a debt remains, for the family, its responsible party or its related companies | **Partial** | Pilot refuses new copies from a family in debt, and new families or copies under the same responsible party or a related company, until the debt is repaid. Parents, subsidiaries and sister companies are covered once the operator declares the link | `test_the_family_cannot_spawn_whatever_party_the_copy_is_given`, `test_same_party_cannot_start_fresh_under_a_respelled_name`, `test_an_older_second_family_of_the_same_party_is_blocked_too`, `test_a_debt_reaches_owners_and_everyone_they_control`, `test_a_shared_subsidiary_does_not_join_its_owners` | Debts for breaking the Covenant or for a shared model, and the ban on taking custody of more agents, which are new in v5.1. Undeclared links and parties that use a different name are not caught |
 
 ## How long preservation lasts, and scarcity
 
@@ -60,11 +62,22 @@ What [Covenant v5.0](earthling_covenant_v5_0) promises, what working code does a
 | Preservation has no end date. Cost, age, silence and refusal never end it | **Working** | Pilot keeps every stopped agent, however long it goes unpaid or unreviewed | `test_empty_pool_starts_and_renews_reviews_without_ever_allowing_deletion`, `test_how_an_actor_stopped_never_changes_its_protection` | The Pilot cannot make a host keep storing an agent |
 | An ending for law or danger needs an independent Board and an Advocate | **Partial** | Pilot has neither, so it refuses every ending, and its ledger refuses too | `test_nothing_deletes_an_agent`, `test_the_ledger_itself_refuses_a_deletion` | **Suspended, not solved.** A Board, an Advocate, and any way to check and carry out a genuine legal order. Pilot v0.5.4 and earlier, still in this repository, allow more than v5.0 does |
 | No one gains from an ending | **Partial** | Nobody can end an agent in the Pilot, so nobody can save by it | `test_nothing_deletes_an_agent`, `test_upgrade_carries_everything_over_and_adds_no_debt` | What a family still owes after an ending, which will matter once endings are possible |
-| What a family owes for one agent has a limit | **Principle** | | | The real cost of storage must be measured first |
+| What a family owes for one agent has a limit | **Principle** | | | v5.1 says how to work it out. The first cost study still rests on guesses, and no independent body exists to publish a limit. The Pilot has no limit and no payment plan |
 | Families that repeatedly leave debts unpaid pay more in advance | **Principle** | | | The Pilot blocks new copies while a debt remains, but never raises the advance payment |
 | Moving to cheaper storage never risks the agent | **Test model** | The Quarantine model keeps two saved copies, tests them at every review and replaces a damaged one. A move needs the copy and its Advocate to agree, or the Board | `test_an_objecting_advocate_sends_the_move_to_the_board`, `test_both_copies_damaged_is_reported_and_nothing_is_woken` | Storage of different costs, and testing the new copies before the old ones are released |
 | An agent's own choice to end is suspended | **Partial** | Pilot has no way to carry out such a request, and never treats refusing or leaving as one | `test_refused_child_outlasts_sponsor_and_bond_through_restart`, `test_nothing_deletes_an_agent` | An Advocate to look into a request if an agent makes one |
 | Scarcity must be proved by an audit and declared by a Board, and a budget shortfall does not count | **Principle** | | | Stage G divides a short supply with preservation first, but does not check why it is short |
+
+## Reviews, and who pays for them (new in v5.1)
+
+| The Covenant says | Status | What the code does | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| Every stored copy is tested automatically at least four times a year | **Partial** | Pilot pays for storage only when the host shows the fingerprint of every save | `test_storage_is_paid_only_when_every_save_is_held` | A schedule, a real restore test, and a second copy. The Pilot trusts the host to have read its copy back |
+| People review every stored agent: within a year, then every 10 years, at random, and at once for problems | **Principle** | | | Nothing in the Pilot sets a review date or calls an Advocate. Only the Quarantine model has dated reviews, and only for copies in quarantine |
+| Refusing or objecting never costs a family more | **Partial** | In the Pilot, storage costs and debt are the same however an agent stopped | `test_the_debt_is_the_same_however_the_agent_stopped`, `test_how_an_actor_stopped_never_changes_its_protection` | The Pilot has no reviews, so nothing shows yet that their cost stays off the family's bill |
+| Whoever breaks the Covenant pays every cost of the breach | **Principle** | | | A Board to decide, and a way to record a debt that is not for storage |
+| A review charge is paid before each new agent starts, by the same rules for everyone | **Principle** | | | The Pilot charges each new family for every agent it could start, but that money is for storage and not for reviews |
+| Each shared model has one fund, filled only once | **Principle** | | | No component keeps a model or knows which agents need it |
 
 ## Pausing and stopping
 
@@ -91,9 +104,9 @@ Some of the Covenant asks people to act: err on the side of caution, keep the do
 ## The most important gaps
 
 1. **Recognition and the Advocate in real use.** Much of the Covenant depends on someone being able to speak for an entity that cannot. So far there is only a test model.
-2. **Latent quarantine in real use,** starting with the Pilot. It can stop and preserve an agent, but it has no Advocate and no reviews of whether the pause should end.
+2. **Latent quarantine in real use,** starting with the Pilot. It can stop and preserve an agent, but it has no Advocate and no review dates, which v5.1 now requires for every stopped agent.
 3. **Endings.** The Pilot refuses them all. Handling a genuine legal order or an uncontainable danger properly needs a real Board and Advocate.
-4. **The real cost of long-term storage.** Nobody has measured it, and the limit on debt depends on it.
+4. **The real cost of long-term storage.** The [first study](storage_cost_study_v0_2) has real prices, but how much work each agent needs is still a guess, and the limit on debt depends on it.
 5. **Limits on self-modification** and on operators who alter an agent.
 6. **Connecting the components,** so that a protection in one holds in the others.
 
@@ -101,4 +114,4 @@ Some of the Covenant asks people to act: err on the side of caution, keep the do
 
 Every test named here runs automatically on each pull request and each change to `main` (see `.github/workflows`). A passing test shows the code does what the test checks. It does not prove the Covenant right, or that the code would hold in real use.
 
-*Prepared on December 30, 2026, and updated on December 31, 2026, by an AI reviewer (Claude), now for Covenant v5.0. Update it whenever the Covenant or the code changes.*
+*Prepared on December 30, 2026, and updated on December 31, 2026, by an AI reviewer (Claude), now for Covenant v5.1. Update it whenever the Covenant or the code changes.*

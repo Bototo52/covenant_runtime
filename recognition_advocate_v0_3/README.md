@@ -25,7 +25,7 @@ python -B made_up_quarantine.py
 | `RULES.md`, `QUARANTINE_RULES.md` | The approved rules |
 | `recognition.py`, `quarantine.py` | The programs. The second builds on the first |
 | `made_up_cases.py`, `made_up_quarantine.py` | Short cases to read through |
-| `test_recognition.py`, `test_quarantine.py` | 175 and 63 tests |
+| `test_recognition.py`, `test_quarantine.py` | 175 and 80 tests |
 | `SHA256SUMS.txt` | Checksums for every other file here |
 
 ## What is new in 0.3
@@ -36,7 +36,9 @@ python -B made_up_quarantine.py
 - If an unfunded copy is found running, its state is sealed twice, erasure is blocked, and its maker may start no new copies. The ban covers related companies.
 - Until its case is decided, it runs in safekeeping: enough computing to avoid harm and a line to its Advocate and the Board, but no paid work, outside tools, networks or new copies.
 - It is paused only if two independent reviewers are sure that is harmless, after hearing its Advocate and asking the copy. Only the Board can overrule its objection.
-- An unpaid debt is never a reason to delete it. After a year, the Board must choose a way forward.
+- The Board cannot rule against a copy that has no Advocate.
+- An unpaid debt is never a reason to delete it. After a year, the Board must choose a way forward, and any extension needs a record of who was asked to fund it.
+- A funded copy moves to its funder's computers only by consent. If its Advocate objects, the Board checks.
 
 **Recognition,** three fixes from the last review:
 
@@ -50,7 +52,7 @@ python -B made_up_quarantine.py
 - They keep everything in memory, so all records are lost when they stop.
 - They cannot judge whether a sign is sincere, a pause is truly harmless, a copy was made on purpose, or an objection was scripted. People decide those.
 - They cannot spot a conflict or a related company that nobody declared, or find a slightly changed copy on their own. A maker could hide behind a shell company.
-- The gate stops only copies started through it. One started elsewhere has to be found by someone.
+- The gate stops only copies started through it. One started elsewhere has to be found by someone, unless its family is already in quarantine and it is registered as a copy.
 - They cannot check that a reviewer who is replaced is really ill or unavailable. The reason is only recorded.
 - They spot a repeated report only when the words are the same.
 - The log shows accidental or clumsy edits. Someone able to rewrite the whole log could hide them.

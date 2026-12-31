@@ -77,9 +77,12 @@ g.confirm_enough_kept(case, "Ann", "Tom", 30)
 print("  counts as:", g.fund(case, "The Library", 30))
 print("  Finch is running:", g.systems["Finch"].running)
 print("  Finch is told:", g.cases[case].statements[-1]["words"])
-attempt("The Library moves Finch without asking it", g.move_host, case, False, True, 31)
+print("  Finch says no to moving, and moves:", g.move_host(case, False, True, 31))
+print("  Finch says yes but Ann objects, and it moves:",
+      g.move_host(case, True, False, 32, "It was pressed to agree."))
+print("  the Board has until hour", g.cases[case].due["move"], "to check")
 print("  Acme still owes", g.cases[case].owed)
-attempt("Acme Labs starts another copy", g.start_copy, system("Robin", "Acme Labs"), "Wren", 31)
+attempt("Acme Labs starts another copy", g.start_copy, system("Robin", "Acme Labs"), "Wren", 32)
 
 print("6. Nobody ever pays")
 g = registry()
@@ -90,6 +93,8 @@ print("  missed by the Board:", sorted(step for _, step in g.check_deadlines(YEA
 print("  Finch is still preserved:", g.systems["Finch"].exists)
 everyone = {"Bo": True, "Bea": True, "Ben": True}
 attempt("the Board chooses deletion", g.decide_after_a_year, case, "delete", everyone, "x", YEAR + 3)
+attempt("the Board extends without looking for a funder", g.decide_after_a_year, case,
+        "keep paused", everyone, "x", YEAR + 3, YEAR + 1000)
 g.confirm_enough_kept(case, "Ann", "Pat", YEAR + 4)
 g.decide_after_a_year(case, "resume", everyone, "A year is long enough.", YEAR + 4)
 print("  the Board resumes it:", g.systems["Finch"].running, "-", g.cases[case].outcome)

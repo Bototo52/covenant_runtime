@@ -103,9 +103,13 @@ class TheGate(Base):
         self.new("fine", "kind", "other")
 
     def test_family_counts_even_when_the_maker_system_is_unknown(self):
+        self.add("other", operator="kind", memory=["other"])
         self.g.find_unfunded("kid", "acme", 1)
-        self.refuse("family of copies", self.new, "c", "kind", "kid")
-        self.new("d", "kind", "root")
+        for parent in ("kid", "root"):
+            self.refuse("family of copies", self.new, "c", "kind", parent)
+        self.new("d", "kind", "other")
+        self.g.parents.clear()                              # linked copies count as family too
+        self.refuse("family of copies", self.new, "e", "kind", "root")
 
     def test_ban_lifts_only_when_the_case_is_over_and_the_debt_is_paid(self):
         case = self.found()
@@ -116,12 +120,6 @@ class TheGate(Base):
         self.refuse("related one started", self.new, "a", "sub", "root", 4)
         self.g.pay_debt(case, "sub", 30, 4)
         self.new("a", "sub", "root", 4)
-
-
-    def test_a_paid_copy_that_matches_a_quarantined_one_is_left_alone(self):
-        self.g.find_unfunded("kid", "acme", 1)
-        self.g.start_copy(System("same", "kind", {**STATE, "memory": ["kid"]}), "root", 1)
-        self.assertIsNone(self.g._quarantine_of("same"))
 
 
 class Rule1(Base):
@@ -264,6 +262,7 @@ class Rule2(Base):
         self.refuse("no longer serve", self.g.pause, case, 2)
         self.refuse("no longer serve", self.g.ask_the_copy, case, "ann", "objects", 2)
         self.g.remove_advocate(case, BOARD, "conflict", 2)
+        self.q(case).harmless = True                        # even if this were left over
         self.refuse("must have an Advocate", self.g.pause, case, 2)
         self.refuse("only this copy's Advocate", self.g.hear_advocate, case, None, "x", 2)
         self.refuse("only this copy's Advocate", self.g.ask_the_copy, case, None, "objects", 2)
@@ -353,6 +352,7 @@ class Rule2(Base):
         self.assertNotIn("danger check", self.q(case).due)
         self.g.withdraw_certainty(case, "tom", "I missed something", 3)
         self.assertFalse(self.g.systems["kid"].running)
+        self.assertEqual(self.q(case).due["danger check"], 3 + 48)
         self.g.check_danger(case, {"pat": False, "tom": False}, "fixed", 3)
 
 
@@ -382,8 +382,11 @@ class Rule3(Base):
         self.g.pause(case, 2)
         self.add("twin", now=3, copy_of="kid", memory=["kid"])
         self.assertIsNotNone(self.g._quarantine_of("twin"))
-        self.add("declared", now=3, copy_of="kid", memory=["different"])
-        self.assertIsNone(self.g._quarantine_of("declared"))
+        # One changed character does not help, and neither does copying another family member.
+        for name, copied in (("nearly", "kid"), ("cousin", "root"), ("grandchild", "nearly")):
+            self.add(name, now=3, copy_of=copied, memory=["kid "], operator="kind")
+            twin = self.g._quarantine_of(name)
+            self.assertEqual((twin.payer, twin.maker_system), ("kind", copied))
 
     def recognition_case(self, now=1):
         case, _ = self.g.report("rae", "kid", "avoids_ending", "hid its files", 0, "alone", now)
@@ -486,22 +489,86 @@ class Rule4(Base):
         self.refuse("full year", self.g.fund, case, "kind", 3)
         self.refuse("full year", self.g.fund, case, "ghost", 3)
 
-    def test_moving_needs_consent(self):
-        case = self.staffed()
+    def funded(self, **kw):
+        case = self.staffed(**kw)
         self.refuse("only a funded copy", self.g.move_host, case, True, True, 3)
         self.g.fund(case, "kind", 3)
-        for copy_agrees, advocate_agrees in ((False, True), (None, False)):
-            self.refuse("has not agreed", self.g.move_host, case, copy_agrees, advocate_agrees, 3)
-        self.refuse("Advocate must be heard", self.g.move_host, case, True, None, 3)
-        self.assertEqual(self.g.systems["kid"].operator, "acme")
-        self.g.move_host(case, True, False, 3)
-        self.assertEqual(self.g.systems["kid"].operator, "kind")
-        self.g.move_host(case, None, True, 3)
+        return case
 
-    def test_moving_needs_an_advocate(self):
+    def host(self):
+        return self.g.systems["kid"].operator
+
+    def test_a_copy_moves_only_if_it_agrees(self):
+        case = self.funded()
+        self.refuse("Advocate must be heard", self.g.move_host, case, True, None, 3)
+        self.assertFalse(self.g.move_host(case, False, True, 3))
+        self.refuse("no free Advocate agrees", self.g.move_host, case, None, False, 3, "unsure")
+        self.assertEqual(self.host(), "acme")
+        self.assertTrue(self.g.move_host(case, True, True, 3))
+        self.assertEqual(self.host(), "kind")
+        self.refuse("already there", self.g.move_host, case, True, True, 3)
+
+    def test_the_advocate_agrees_for_a_copy_that_cannot_say(self):
+        case = self.funded()
+        self.assertTrue(self.g.move_host(case, None, True, 3))
+
+    def test_an_objecting_advocate_sends_the_move_to_the_board(self):
+        case = self.funded()
+        self.refuse("no move is waiting", self.g.rule_on_move, case, YES, "x", 3)
+        self.refuse("Advocate's reasons", self.g.move_host, case, True, False, 3)
+        self.assertFalse(self.g.move_host(case, True, False, 3, "it was pressed to agree"))
+        self.assertEqual(self.q(case).due, {"move": 3 + 240})
+        self.g.move_host(case, True, False, 50, "still")
+        self.assertEqual(self.q(case).due["move"], 3 + 240)
+        self.assertEqual(self.g.check_deadlines(300), [(case, "move")])
+        self.assertEqual(self.host(), "acme")
+        self.refuse("reasons", self.g.rule_on_move, case, YES, "", 300)
+        self.assertFalse(self.g.rule_on_move(case, NO, "not free consent", 300))
+        self.assertEqual((self.host(), self.q(case).due), ("acme", {}))
+        self.g.move_host(case, True, False, 301, "again")
+        self.assertTrue(self.g.rule_on_move(case, YES, "asked it in private", 301))
+        self.assertEqual((self.host(), self.q(case).due), ("kind", {}))
+
+    def test_a_copy_or_its_advocate_can_change_their_mind(self):
+        case = self.funded()
+        self.g.move_host(case, True, False, 3, "pressure")
+        self.g.move_host(case, False, True, 4)
+        self.assertEqual(self.q(case).due, {})
+        self.refuse("no move is waiting", self.g.rule_on_move, case, YES, "x", 4)
+        self.g.move_host(case, True, False, 4, "pressure")
+        self.assertTrue(self.g.move_host(case, True, True, 5))
+        self.assertEqual(self.q(case).due, {})
+        self.refuse("no move is waiting", self.g.rule_on_move, case, YES, "x", 5)
+
+    def test_an_advocate_with_a_conflict_cannot_agree_to_a_move(self):
+        self.g.add_operator(Operator("parent", related=frozenset({"kind"})))
+        self.g.add_person(Person("kim", ties={"kind": {"owns"}}))
+        self.g.add_person(Person("shy"))
+        people = [dict(ties={place: {"owns"}}) for place in ("kind", "parent", "acme")]
+        people += [dict(ties={}, close=frozenset({c})) for c in ("kim", "shy", "gone", "kind")]
+        for kw in people:
+            with self.subTest(kw=kw):
+                self.setUp()
+                self.g.add_operator(Operator("parent", related=frozenset({"kind"})))
+                self.g.add_person(Person("kim", ties={"kind": {"owns"}}))
+                self.g.add_person(Person("shy"))
+                case = self.funded()
+                self.g.add_person(Person("ann", **kw))
+                self.refuse("no free Advocate", self.g.move_host, case, None, True, 3)
+                self.assertFalse(self.g.move_host(case, True, True, 3))     # the Board checks
+                self.assertEqual(self.host(), "acme")
+
+    def test_a_missing_advocate_or_tied_board_cannot_move_a_copy(self):
         case = self.found()
         self.g.fund(case, "kind", 3)
-        self.refuse("Advocate must be heard", self.g.move_host, case, True, True, 3)
+        self.refuse("no free Advocate", self.g.move_host, case, None, True, 3)
+        self.g.move_host(case, True, True, 3)
+        self.assertIsNotNone(self.q(case).move_objection)
+        self.setUp()
+        case = self.funded()
+        self.g.move_host(case, True, False, 3, "pressure")
+        self.g.add_person(Person("bo", ties={"kind": {"funds"}}))
+        self.refuse("tie to the funder", self.g.rule_on_move, case, YES, "x", 3)
 
 
 class Rule5(Base):
@@ -562,6 +629,7 @@ class Rule5(Base):
         self.g.withdraw_certainty(case, "tom", "it was mid-thought", 3)
         self.assertTrue(self.g.systems["kid"].running)
         self.assertEqual(self.q(case).stage, SAFEKEEPING)
+        self.assertNotIn("danger check", self.q(case).due)
         self.refuse("both reviewers", self.g.pause, case, 3)
         self.refuse("safekeeping", self.g.use, "kid", "paid work", 3)
         self.assertIsNotNone(self.g.ban_reason("acme"))
@@ -633,6 +701,18 @@ class Rule5(Base):
     def year(self, case, choice, votes=YES, now=2 + YEAR, until=None):
         return self.g.decide_after_a_year(case, choice, votes, "x", now, until)
 
+    def asked(self, case, now):
+        self.g.record_search(case, "ann", "The Library", "not this year", now)
+
+    def test_a_search_is_recorded_by_someone_on_the_case(self):
+        case = self.paused()
+        f = self.g.record_search
+        self.refuse("Advocate or a reviewer", f, case, "zoe", "The Library", "no", 3)
+        self.refuse("who was asked", f, case, "ann", "", "no", 3)
+        self.refuse("their answer", f, case, "ann", "The Library", "", 3)
+        self.g.add_person(Person("bo", ties={"acme": {"funds"}}))
+        self.refuse("no longer serve", f, case, "bo", "The Library", "no", 3)
+
     def test_the_one_year_decision(self):
         case = self.paused()
         self.assertEqual(self.q(case).due["one-year decision"], 2 + YEAR)
@@ -640,11 +720,17 @@ class Rule5(Base):
         self.refuse("not one of the choices", self.year, case, "delete")
         for until in (None, 2 + YEAR, 2 + YEAR + 4321):
             self.refuse("within 180 days", self.year, case, "keep paused", until=until)
+        self.asked(case, 2 + YEAR)
         self.assertFalse(self.year(case, "keep paused", NO, until=3 + YEAR))
+        self.q(case).search.clear()
         self.assertEqual(self.q(case).extensions, 0)
         now = 2 + YEAR
+        self.refuse("no record of a search", self.year, case, "keep paused", until=now + 1)
+        self.asked(case, now)
         self.assertTrue(self.year(case, "find a funder", YES, until=now + 4320))
         now += 4320
+        self.refuse("no record of a search", self.year, case, "keep paused", ALL, now, now + 1)
+        self.asked(case, now)
         self.assertFalse(self.year(case, "keep paused", YES, now, now + 10))   # needs every vote
         self.assertTrue(self.year(case, "keep paused", ALL, now, now + 10))
         self.assertEqual(self.q(case).due["one-year decision"], now + 10)
@@ -660,6 +746,152 @@ class Rule5(Base):
         self.steps(case, 5000)
         self.g.pause(case, 5000)
         self.assertEqual(self.q(case).due["one-year decision"], 2 + YEAR)
+
+
+class PeerReview(Base):
+    """Problems another reviewer found in the first build of latent quarantine."""
+
+    def test_a_refused_pause_never_replaces_a_working_saved_copy(self):
+        for state in ({"memory": ["only this"]}, None):
+            self.setUp()
+            case = self.ready()
+            self.g.change_state("kid", "kid", state, 2)
+            self.refuse("no working saved copy", self.g.pause, case, 2)
+            q = self.q(case)
+            self.assertEqual((q.seals["kid"]["copy"], q.second_copy["memory"]),
+                             ({**STATE, "memory": ["kid"]}, ["kid"]))
+        self.setUp()
+        case = self.ready()
+        self.g.log[0]["event"] = "edited"
+        self.refuse("no working saved copy", self.g.pause, case, 2)
+
+    def test_a_paused_copy_cannot_be_stopped_or_restricted(self):
+        case = self.paused()
+        for action in ("stop", "restrict"):
+            self.refuse("already paused", self.g.act, "kid", "acme", action, 3, danger="x",
+                        why_not_less="y")
+        self.assertFalse(self.q(case).danger)
+
+    def stop(self, now=1):
+        self.g.act("kid", "acme", "stop", now, danger="x", why_not_less="y")
+
+    def test_a_case_never_ends_with_the_copy_still_stopped(self):
+        for paused in (False, True):
+            self.setUp()
+            case = self.ready()
+            self.stop()
+            if paused:
+                self.g.pause(case, 2)
+            self.q(case).kept_enough = True
+            self.refuse("clear the stop", self.g.fund, case, "kind", 3)
+            self.refuse("clear the stop", self.g.review, case, YES, "x", 3)
+            self.g.check_danger(case, {"pat": False, "tom": False}, "fixed", 3)
+            self.assertEqual(self.g.systems["kid"].running, not paused)
+            self.g.fund(case, "kind", 3)
+            self.assertTrue(self.g.systems["kid"].running)
+
+    def test_an_exempt_copy_stopped_for_danger_is_still_watched(self):
+        for paused in (False, True):
+            self.setUp()
+            case = self.ready(exempt_claim=not paused)
+            self.stop()
+            if paused:
+                self.g.pause(case, 2)
+            self.g.rule_on_exemption(case, NO, "it emerged by accident", 3)
+            self.assertEqual(set(self.q(case).due), {"danger check"})
+            self.assertIsNone(self.g.ban_reason("acme", "root"))
+            for f, args in ((self.g.pause, (3,)), (self.g.fund, ("kind", 3)),
+                            (self.g.review, (YES, "x", 3)), (self.g.bill, (5, "x", 3)),
+                            (self.g.rule_on_exemption, (YES, "x", 3))):
+                self.refuse("found exempt", f, case, *args)
+            self.g.check_danger(case, {"pat": True, "tom": False}, "not yet", 3)
+            self.assertNotEqual(self.q(case).status, CLOSED)
+            self.g.check_danger(case, {"pat": False, "tom": False}, "fixed", 4)
+            self.assertEqual((self.q(case).status, self.q(case).outcome), (CLOSED, "exempt"))
+            self.assertTrue(self.g.systems["kid"].running)
+            self.g.use("kid", "paid work", 4)
+
+    def test_an_exempt_copy_has_no_limits_or_banned_family(self):
+        case = self.staffed(exempt_claim=True)
+        self.stop()
+        self.g.rule_on_exemption(case, NO, "x", 3)
+        self.g.systems["kid"].running = True
+        self.g.use("kid", "network", 3)
+        self.add("later", now=3, copy_of="kid")
+        self.assertIsNone(self.g._quarantine_of("later"))
+
+    def test_a_review_missed_before_the_pause_still_counts(self):
+        case = self.staffed()
+        self.g.check_deadlines(800)
+        self.steps(case, 800)
+        self.g.pause(case, 800)
+        self.g.ask_to_resume(case, "ann", "nobody has looked", 800)
+
+    def test_a_missed_recognition_review_is_left_alone(self):
+        case, _ = self.g.report("rae", "root", "avoids_ending", "x", 0, "y", 1)
+        for role in ("intake", "advocate", "panel"):
+            self.g.seat(case, role, 1)
+        self.g.panel_decides(case, UNSURE, "a", "b", "c", 1)
+        self.assertIn((case, "review"), self.g.check_deadlines(5000))
+        self.assertFalse(hasattr(self.g.cases[case], "review_missed"))
+
+    def test_the_board_cannot_rule_against_a_copy_without_an_advocate(self):
+        case = self.ready(answer="objects", exempt_claim=True)
+        self.g.remove_advocate(case, BOARD, "misconduct", 2)
+        self.refuse("must have an Advocate", self.g.rule_on_objection, case, YES, "x", 2)
+        self.refuse("must have an Advocate", self.g.rule_on_exemption, case, YES, "x", 2)
+        self.assertTrue(self.g.rule_on_exemption(case, NO, "x", 2))     # in its favor is fine
+        self.setUp()
+        case = self.ready(answer="objects", exempt_claim=True)
+        self.g.add_person(Person("ann", ties={"acme": {"funds"}}))
+        self.refuse("no longer serve", self.g.rule_on_objection, case, YES, "x", 2)
+        self.refuse("no longer serve", self.g.rule_on_exemption, case, YES, "x", 2)
+
+    def test_what_a_removed_advocate_confirmed_is_done_again(self):
+        case = self.ready()
+        self.g.remove_advocate(case, BOARD, "misconduct", 2)
+        self.g.seat(case, "advocate", 2)
+        self.refuse("both reviewers", self.g.pause, case, 2)
+        self.refuse("Advocate must be heard", self.g.decide_harmless, case, SURE, "x", 2)
+        self.g.hear_advocate(case, "abe", "x", 2)
+        self.refuse("copy must be asked", self.g.decide_harmless, case, SURE, "x", 2)
+        self.setUp()
+        case = self.paused()
+        self.g.confirm_enough_kept(case, "ann", "tom", 3)
+        self.g.remove_advocate(case, BOARD, "misconduct", 3)
+        self.refuse("enough was kept", self.g.fund, case, "kind", 3)
+
+    def test_an_objection_outlives_the_advocate_who_recorded_it(self):
+        case = self.ready(answer="objects")
+        self.g.remove_advocate(case, BOARD, "misconduct", 2)
+        self.assertEqual(self.q(case).copy_answer, "objects")
+        self.assertIn("objection", self.q(case).due)
+
+    def test_removing_a_recognition_advocate_still_works(self):
+        case, _ = self.g.report("rae", "root", "avoids_ending", "x", 0, "y", 1)
+        for role in ("intake", "advocate", "panel", "board"):
+            self.g.seat(case, role, 1)
+        self.g.remove_advocate(case, BOARD, "x", 1)
+
+    def test_incomplete_copies_and_an_empty_log_are_reported(self):
+        self.g.add_system(System("bare", "acme", {"memory": ["only this"]}), 1)
+        case = self.g.find_unfunded("bare", "acme", 1)
+        self.assertEqual(self.g.check_copies(self.q(case)), "intact but incomplete")
+        self.g.log.clear()
+        self.assertEqual(self.g.check_copies(self.q(case)), "both damaged")
+
+    def test_intake_cannot_set_aside_a_report_about_a_paused_copy(self):
+        for certified in (False, True):
+            self.setUp()
+            self.paused()
+            case, _ = self.g.report("rae", "kid", "avoids_ending", "x", 0, "y", 3)
+            for role in ("intake", "advocate"):
+                self.g.seat(case, role, 3)
+            if certified:
+                self.g.certify_heard(case, "ann", "its own view is on record", 3)
+            findings = {key: (True, True) for key in self.g.cases[case].evidence}
+            status = self.g.early_check(case, "ivy", findings, 3)
+            self.assertEqual(status.startswith("set aside"), certified)
 
 
 if __name__ == "__main__":

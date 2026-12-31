@@ -998,7 +998,7 @@ class Registry:
         prompted = not self._unchecked(case) and not supported and all(
             explained(key) for key in still_open)
         del case.due["early check"]
-        if prompted and seals_good and not case.destroyed:
+        if prompted and seals_good and not case.destroyed and self._can_speak(case):
             case.status = SET_ASIDE
             case.due["board"] = now + BOARD_SHORT_HOURS
         self._record("early check", case=case_id, by=person_id, status=case.status,
@@ -1036,6 +1036,10 @@ class Registry:
             case.due.pop("expert check", None)
         self._record("expert evidence checked", case=case_id, by=person_id,
                      evidence=evidence_id, supported=supported, reasons=reasons)
+
+    def _can_speak(self, case):
+        """Can the system speak for itself? quarantine.py says no while a copy is paused."""
+        return True
 
     def ask_to_end(self, case_id, person_id, argument, now):
         """Whoever wants protection ended makes the case for it, and decides nothing."""

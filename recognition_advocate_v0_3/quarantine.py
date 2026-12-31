@@ -253,7 +253,7 @@ class QuarantineRegistry(Registry):
         self._record("danger checked", case=case_id, still_needed=q.danger, votes=votes,
                      reasons=reasons)
         if q.exempt and not q.danger:
-            self._end(q, "exempt")
+            self._finish_exempt(q)
         return q.danger
 
     # The maker and operator cannot get around the case through the ordinary steps.
@@ -390,15 +390,33 @@ class QuarantineRegistry(Registry):
         self._record("exemption ruled on", case=case_id, exempt=not not_exempt, votes=votes,
                      reasons=reasons)
         if not not_exempt:
-            if q.stage == PAUSED:
-                self._wake(q)
             self._refund(q)
             q.exempt = True
-            if q.danger:
-                q.due = {"danger check": q.due.get("danger check", now + DECISION_HOURS)}
-            else:
-                self._end(q, "exempt")
+            self._finish_exempt(q)
         return not not_exempt
+
+    def _finish_exempt(self, q):
+        """Wake the copy and end the case, unless damage or danger still stands in the way."""
+        if q.stage == PAUSED and self.check_copies(q) == "both damaged":
+            # The bills and the ban are over, but the case stays open and the Board is told.
+            q.due = {"damaged copies": self.now + BOARD_SHORT_HOURS}
+            self._record("exempt copy cannot be resumed", case=q.id, system=q.only)
+            return
+        if q.stage == PAUSED:
+            self._wake(q)
+        if q.danger:
+            q.due = {"danger check": q.due.get("danger check", self.now + DECISION_HOURS)}
+        else:
+            self._end(q, "exempt")
+
+    def resume_exempt(self, case_id, now):
+        """Try again to wake an exempt copy whose saved copies were damaged."""
+        self._at(now)
+        q = self._q(case_id, PAUSED)
+        if not q.exempt:
+            raise Refused("this copy has not been found exempt")
+        self._finish_exempt(q)
+        return q.stage != PAUSED
 
     def record_scripted_objection(self, case_id, deciders, evidence, now):
         """Counts against the maker. The copy's objection stands or falls on its own."""
@@ -564,6 +582,8 @@ class QuarantineRegistry(Registry):
             raise Refused("only a funded copy can be moved")
         if self.systems[q.only].operator == q.funder:
             raise Refused("the copy is already there")
+        if copy_agrees is not None and type(copy_agrees) is not bool:
+            raise Refused("the copy's answer must be True, False or None")
         if type(advocate_agrees) is not bool:
             raise Refused("its Advocate must be heard first")
         if copy_agrees is False:
@@ -616,6 +636,8 @@ class QuarantineRegistry(Registry):
             raise Refused("only one of the two reviewers may do this")
         self._still_free(q, person_id)
         _need(reason, "a reason")
+        if q.exempt:
+            raise Refused("this copy was found exempt")
         self._record("certainty withdrawn", case=case_id, by=person_id, reason=reason)
         if q.stage == PAUSED:
             self._wake(q)
@@ -693,6 +715,7 @@ class QuarantineRegistry(Registry):
             raise Refused("this decision is not due yet")
         if choice not in ("resume", "find a funder", "keep paused"):
             raise Refused("that is not one of the choices")
+        self._with_advocate(q)
         agreed = self._board_votes(q, votes, reasons)
         if choice != "resume":
             if type(until) is not int or not now < until <= now + MOST_EXTENSION:

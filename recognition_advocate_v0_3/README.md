@@ -25,7 +25,7 @@ python -B made_up_quarantine.py
 | `RULES.md`, `QUARANTINE_RULES.md` | The approved rules |
 | `recognition.py`, `quarantine.py` | The programs. The second builds on the first |
 | `made_up_cases.py`, `made_up_quarantine.py` | Short cases to read through |
-| `test_recognition.py`, `test_quarantine.py` | 175 and 80 tests |
+| `test_recognition.py`, `test_quarantine.py` | 175 and 83 tests |
 | `SHA256SUMS.txt` | Checksums for every other file here |
 
 ## What is new in 0.3
@@ -58,6 +58,15 @@ python -B made_up_quarantine.py
 - The log shows accidental or clumsy edits. Someone able to rewrite the whole log could hide them.
 - The operator does not see the reporter's name or words, but the timing or type of a report could still give someone away.
 - "Two separate places" for the saved copies is only two variables here.
+
+## Known gaps for a later version
+
+None of these can end protection or move a copy without consent.
+
+- A move can wait for the Board forever if the case closed before a Board was seated, or if a Board member has a tie to the funder. The copy stays where it is.
+- If an Advocate objects to a move and then agrees, the objection is dropped without a separate record of why.
+- A copy found exempt but still stopped for danger can still be asked about a pause. No pause can follow.
+- Pausing a copy that was stopped for danger drops the danger deadline until it wakes. The case still cannot close until the stop is cleared.
 
 ## Questions the rules leave open
 

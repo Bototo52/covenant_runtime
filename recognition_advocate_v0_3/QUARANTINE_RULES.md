@@ -50,7 +50,7 @@ This should take no more than 48 hours. Missing that deadline is recorded and ne
 
 **At the moment of the pause,** the copy’s state is sealed again and tested, so that nothing it has lived through since is lost. Without a working saved copy, there is no pause, and a refused pause never replaces the copies already saved.
 
-**The copy always needs an Advocate.** The Board may not overrule its objection or decide that it is not exempt while it has none. If an Advocate is removed, whatever they confirmed is done again with the next one. An objection they recorded still stands.
+**The copy always needs an Advocate.** While it has none, the Board may not overrule its objection, decide that it is not exempt, or make the one-year decision. If an Advocate is removed, whatever they confirmed is done again with the next one. An objection they recorded still stands.
 
 ## Rule 3: What stops and what continues
 
@@ -90,7 +90,7 @@ The copy resumes when any of these happens:
 
 **Before a funded copy resumes, or the Board resumes one,** the saved copy is checked against its seal, and the Advocate confirms with a reviewer that enough was kept. The copy is told that it was paused, for how long, and why.
 
-**At every review,** the saved copy is checked against its seal and test-restored without waking it. Two saved copies are kept in separate places. If one is damaged, it is replaced from the other and the Board is told. If both are damaged, nothing is woken and the Board is told at once.
+**At every review,** the saved copy is checked against its seal and test-restored without waking it. Two saved copies are kept in separate places. If one is damaged, it is replaced from the other and the Board is told. If both are damaged, nothing is woken and the Board is told at once. If the copy is also found exempt, its maker’s bills and ban still end, and the case stays open until it can be woken.
 
 **After one year,** the Board must choose one of these and give reasons:
 

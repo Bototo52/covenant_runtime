@@ -508,6 +508,12 @@ class Rule4(Base):
         self.assertEqual(self.host(), "kind")
         self.refuse("already there", self.g.move_host, case, True, True, 3)
 
+    def test_only_a_clear_answer_counts_as_consent(self):
+        case = self.funded()
+        for answer in ("no", "yes", "", 1, 0):
+            self.refuse("True, False or None", self.g.move_host, case, answer, True, 3)
+        self.assertEqual(self.host(), "acme")
+
     def test_the_advocate_agrees_for_a_copy_that_cannot_say(self):
         case = self.funded()
         self.assertTrue(self.g.move_host(case, None, True, 3))
@@ -739,6 +745,16 @@ class Rule5(Base):
         self.assertTrue(self.year(case, "resume", YES, now))
         self.assertTrue(self.g.systems["kid"].running)
 
+    def test_no_one_year_decision_without_an_advocate(self):
+        case = self.paused()
+        self.asked(case, 3)
+        self.g.remove_advocate(case, BOARD, "misconduct", 3)
+        for choice in ("keep paused", "find a funder", "resume"):
+            self.refuse("must have an Advocate", self.year, case, choice, ALL, until=3 + YEAR)
+        self.g.seat(case, "advocate", 2 + YEAR)
+        self.g.add_person(Person("abe", ties={"acme": {"funds"}}))
+        self.refuse("no longer serve", self.year, case, "keep paused", ALL, until=3 + YEAR)
+
     def test_waking_and_pausing_again_does_not_restart_the_year(self):
         case = self.paused()
         self.g.withdraw_certainty(case, "tom", "x", 5000)
@@ -810,6 +826,34 @@ class PeerReview(Base):
             self.assertEqual((self.q(case).status, self.q(case).outcome), (CLOSED, "exempt"))
             self.assertTrue(self.g.systems["kid"].running)
             self.g.use("kid", "paid work", 4)
+
+    def test_an_exempt_copy_with_damaged_saved_copies(self):
+        for danger in (False, True):
+            self.setUp()
+            case = self.ready()
+            if danger:
+                self.stop()
+            self.g.pause(case, 2)
+            self.g.bill(case, 40, "storage", 2)
+            q = self.q(case)
+            good = q.second_copy["memory"]
+            q.seals["kid"]["copy"]["memory"] = q.second_copy["memory"] = "bad"
+            self.refuse("not been found exempt", self.g.resume_exempt, case, 3)
+            self.assertTrue(self.g.rule_on_exemption(case, NO, "it emerged by accident", 3))
+            # The ruling, the refund and the log agree, and the copy is still protected.
+            self.assertEqual((q.exempt, self.g.operators["acme"].debt), (True, 0))
+            self.assertIsNone(self.g.ban_reason("acme", "root"))
+            self.assertEqual(q.due, {"damaged copies": 3 + 240})
+            self.refuse("irreversible", self.g.act, "kid", "acme", "delete", 3)
+            self.refuse("found exempt", self.g.withdraw_certainty, case, "tom", "x", 3)
+            self.assertFalse(self.g.resume_exempt(case, 4))
+            if danger:
+                self.g.check_danger(case, {"pat": False, "tom": False}, "fixed", 4)
+                self.assertNotEqual(q.status, CLOSED)       # still damaged, so still open
+            q.second_copy["memory"] = good                  # a good copy turns up
+            self.assertTrue(self.g.resume_exempt(case, 5))
+            self.assertEqual((q.status, q.outcome), (CLOSED, "exempt"))
+            self.assertTrue(self.g.systems["kid"].running)
 
     def test_an_exempt_copy_has_no_limits_or_banned_family(self):
         case = self.staffed(exempt_claim=True)

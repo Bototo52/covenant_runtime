@@ -1,0 +1,22 @@
+{
+  "computer": "Linux x86_64, 2 processors",
+  "python": "3.13.18",
+  "median_seconds": {
+    "10 MB": {
+      "seal": 0.0136,
+      "copy": 0.0122,
+      "restore_test": 0.013
+    },
+    "1 GB": {
+      "seal": 1.2353,
+      "copy": 0.9961,
+      "restore_test": 1.2525
+    },
+    "5 GB": {
+      "seal": 5.88,
+      "copy": 5.0428,
+      "restore_test": 6.1996
+    }
+  },
+  "gb_per_second": 0.807
+}

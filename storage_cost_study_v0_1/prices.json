@@ -1,0 +1,49 @@
+{
+  "checked": "2026-12-31",
+  "currency": "US dollars, public list prices, no discounts or tax. US regions.",
+  "providers": {
+    "aws_deep_archive": {
+      "name": "Amazon S3 Glacier Deep Archive",
+      "storage_gb_month": 0.00099, "retrieval_gb": 0.0025, "restore_per_1000": 0.025, "write_per_1000": 0.05,
+      "overhead_kb": 40, "minimum_days": 180, "egress_gb": 0.09, "staging_gb_month": 0.023,
+      "note": "Bulk retrieval, up to 48 hours. Restored data waits in S3 Standard, counted as one day. The first 100 GB a month of egress is free and is ignored here.",
+      "sources": ["https://www.usage.ai/blogs/aws/storage-cost/glacier-deep-archive-pricing/", "https://aws.amazon.com/s3/pricing/", "https://cloudian.com/blog/5-components-of-aws-s3-storage-pricing/"]
+    },
+    "google_archive": {
+      "name": "Google Cloud Storage Archive (Iowa)",
+      "storage_gb_month": 0.0012, "retrieval_gb": 0.05, "restore_per_1000": 0.05, "write_per_1000": 0.05,
+      "overhead_kb": 0, "minimum_days": 365, "egress_gb": 0.12, "staging_gb_month": 0,
+      "note": "Listed as $0.000001644 per GiB-hour, about $0.0012 per GiB-month. Readable in milliseconds.",
+      "sources": ["https://cloud.google.com/storage/pricing"]
+    },
+    "backblaze_b2": {
+      "name": "Backblaze B2",
+      "storage_gb_month": 0.00695, "retrieval_gb": 0, "restore_per_1000": 0, "write_per_1000": 0,
+      "overhead_kb": 0, "minimum_days": 0, "egress_gb": 0, "staging_gb_month": 0,
+      "note": "Always readable. Egress is free up to three times what is stored each month. Raised from $6.00 to $6.95 per TB in 2026.",
+      "sources": ["https://www.backblaze.com/pricing.md", "https://tech-insider.org/backblaze-b2-vs-google-cloud-vs-azure-blob-2026/"]
+    }
+  },
+  "azure_archive_not_modeled": {
+    "note": "Microsoft's own page did not show its prices to the tool used here. A secondary source gives about $0.002 per GB-month.",
+    "sources": ["https://tech-insider.org/backblaze-b2-vs-google-cloud-vs-azure-blob-2026/"]
+  },
+  "own_hardware": {
+    "tape_cartridge": 106.99, "tape_cartridge_tb": 18, "tape_drive": 5677.76, "disk_tb": 48.7, "disk_tb_july_2025": 23.1,
+    "note": "LTO-9 cartridge and drive at a US reseller. Disk: average new 12 TB drive at US retailers, December 2026.",
+    "sources": ["https://www.cdw.com/product/fujifilm-lto-ultrium-9-18tb-45tb/7183599", "https://cdwg.com/product/quantum-lto-9-tape-drive/7348222", "https://pcserverandparts.com/news/hard-drive-prices/"]
+  },
+  "key_month": {
+    "value": 1.0, "note": "One managed encryption key.",
+    "sources": ["https://aws.amazon.com/kms/pricing/", "https://cloudburn.io/blog/aws-kms-pricing"]
+  },
+  "gpu_hour": {
+    "low": 2.3, "mid": 4.5, "high": 12.29, "gb": 80, "note": "One NVIDIA H100, on demand, December 2026.",
+    "sources": ["https://neurohive.io/en/guides/cloud-gpu-pricing/", "https://finopsweekly.com/blog/what-an-h100-hour-really-costs-10-cloud-prices-compared/"]
+  },
+  "person_hour": {
+    "low": 50, "mid": 100, "high": 150,
+    "note": "There are no real Advocates. These are what US courts pay guardians ad litem, who speak for people who cannot speak for themselves: Massachusetts $50, Skagit County $75, Waukesha County $100, Washington DC $110, Napa County $150. Waukesha also pays a flat $300 for one uncontested annual review.",
+    "sources": ["https://www.mass.gov/probate-and-family-court-uniform-practices/uniform-probate-court-practice-xxxii-compensation-of-guardians-ad-litem-limitation-on-hours", "https://skagitcounty.net/SuperiorCourt/Documents/GAL MEMO OF UNDERSTANDING 2026.pdf", "https://waukeshacounty.gov/media/ofkpqifa/attorney-appointment-and-fee-schedule-summary.pdf", "https://www.dccourts.gov/node/25897", "https://www.napa.courts.ca.gov/system/files/general/rem-napa-county-counsel-investigator-eval-rates.pdf"]
+  }
+}

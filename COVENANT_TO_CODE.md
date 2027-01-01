@@ -2,7 +2,9 @@
 
 What [Covenant v5.1](earthling_covenant_v5_1) promises, what working code does about it, and what is still missing.
 
-**In short:** of the 37 promises below, 6 are working in one component, 16 are partial, 5 exist only as a test model, and 10 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and never deleting it for lack of money. Recognizing a possible mind, giving it an Advocate, and safely pausing an unfunded copy have only the test models, which use made-up cases and protect nothing real.
+**In short:** of the 37 promises below, 6 are working in one component, 17 are partial, 5 exist only as a test model, and 9 are principles with no code yet. The strongest coverage is for preserving a stopped agent, letting it refuse, and never deleting it for lack of money. Recognizing a possible mind, giving it an Advocate, and safely pausing an unfunded copy have only the test models, which use made-up cases and protect nothing real.
+
+**What changed with Pilot v0.6.0:** every stopped agent gets a review date, so that promise moved from Principle to Partial. It covers dates, missed dates and records written by the host. It does not cover real reviews.
 
 **What changed with v5.1:** six promises were added, about reviews and who pays. The ban on new copies is now Partial instead of Working, because v5.1 extends it to debts the Pilot does not know about.
 
@@ -19,7 +21,7 @@ What [Covenant v5.1](earthling_covenant_v5_1) promises, what working code does a
 
 **The components are separate programs.** "Working" means working inside that component, not across a whole system. None of them has been used to govern real AI agents.
 
-- **Pilot:** `runtime_pilot_v0_5_7`, a local runtime with a simple counter tool. Five earlier versions are still here. v0.5.6 in `runtime_pilot_v0_5_6` cannot add memories gained after the last save. v0.5.5 in `runtime_pilot_v0_5_5` can wipe what a stopped agent remembers, and the others can also delete it: v0.5.4 in `runtime_pilot_v0_5_4`, v0.5.3 in `runtime_pilot_v0_5_3` and v0.5.2 in `runtime_pilot`
+- **Pilot:** `runtime_pilot_v0_6_0`, a local runtime with a simple counter tool. Six earlier versions are still here. v0.5.7 in `runtime_pilot_v0_5_7` has no review dates. v0.5.6 in `runtime_pilot_v0_5_6` cannot add memories gained after the last save. v0.5.5 in `runtime_pilot_v0_5_5` can wipe what a stopped agent remembers, and the others can also delete it: v0.5.4 in `runtime_pilot_v0_5_4`, v0.5.3 in `runtime_pilot_v0_5_3` and v0.5.2 in `runtime_pilot`
 - **Gateway:** `mcp_control_plane`, which checks agents' tool requests (experimental)
 - **Stage G:** `earthling_covenant_stage_g_v0_5`, which divides a shared supply among groups
 - **Simulation:** `earthling_covenant_v2_7`
@@ -73,8 +75,8 @@ What [Covenant v5.1](earthling_covenant_v5_1) promises, what working code does a
 | The Covenant says | Status | What the code does | Proof | What is missing |
 | --- | --- | --- | --- | --- |
 | Every stored copy is tested automatically at least four times a year | **Partial** | Pilot pays for storage only when the host shows the fingerprint of every save | `test_storage_is_paid_only_when_every_save_is_held` | A schedule, a real restore test, and a second copy. The Pilot trusts the host to have read its copy back |
-| People review every stored agent: within a year, then every 10 years, at random, and at once for problems | **Principle** | | | Nothing in the Pilot sets a review date or calls an Advocate. Only the Quarantine model has dated reviews, and only for copies in quarantine |
-| Refusing or objecting never costs a family more | **Partial** | In the Pilot, storage costs and debt are the same however an agent stopped | `test_the_debt_is_the_same_however_the_agent_stopped`, `test_how_an_actor_stopped_never_changes_its_protection` | The Pilot has no reviews, so nothing shows yet that their cost stays off the family's bill |
+| People review every stored agent: within a year, then every 10 years, at random, and at once for problems | **Partial** | Pilot sets a review date for every stopped agent, never moves it back, and records every one that is missed. It also keeps what the host says reviewers found | `test_every_way_of_stopping_starts_the_clock`, `test_pausing_and_resuming_never_moves_a_date`, `test_a_late_finding_does_not_erase_the_miss`, `test_a_clear_finding_never_claims_to_be_verified` | **The reviews themselves.** There are no real Advocates or Boards, and nothing is verified: the operator types every name and finding. No random reviews |
+| Refusing or objecting never costs a family more | **Partial** | In the Pilot, storage costs and debt are the same however an agent stopped | `test_the_debt_is_the_same_however_the_agent_stopped`, `test_how_an_actor_stopped_never_changes_its_protection`, `test_refusing_costs_the_family_nothing_more` | Reviews have no price in the Pilot, so nothing shows yet that the commons would pay it |
 | Whoever breaks the Covenant pays every cost of the breach | **Principle** | | | A Board to decide, and a way to record a debt that is not for storage |
 | A review charge is paid before each new agent starts, by the same rules for everyone | **Principle** | | | The Pilot charges each new family for every agent it could start, but that money is for storage and not for reviews |
 | Each shared model has one fund, filled only once | **Principle** | | | No component keeps a model or knows which agents need it |
@@ -83,7 +85,7 @@ What [Covenant v5.1](earthling_covenant_v5_1) promises, what working code does a
 
 | The Covenant says | Status | What the code does | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| A paused agent keeps enough of itself to resume | **Partial** | Pilot saves state and resumes from it after a restart. Once an agent stops, nothing can replace what it saved, and what it learned later can be added beside it once | `test_fresh_runtime_restores_from_checkpoint_and_runs_once`, `test_a_stopped_agents_memories_cannot_be_saved_over`, `test_the_ledger_refuses_every_way_to_wipe_a_stopped_agent`, `test_a_final_save_is_kept_beside_the_earlier_one` | Any check that the last save is complete and really the agent's. A review, with the agent's Advocate, of whether enough was saved |
+| A paused agent keeps enough of itself to resume | **Partial** | Pilot saves state and resumes from it after a restart. Once an agent stops, nothing can replace what it saved, and what it learned later can be added beside it once. What it stopped with is kept even if it is resumed | `test_fresh_runtime_restores_from_checkpoint_and_runs_once`, `test_a_stopped_agents_memories_cannot_be_saved_over`, `test_the_ledger_refuses_every_way_to_wipe_a_stopped_agent`, `test_a_final_save_is_kept_beside_the_earlier_one`, `test_a_resumed_actor_cannot_lose_what_it_stopped_with` | Any check that the last save is complete and really the agent's. A real review, with the agent's Advocate, of whether enough was saved |
 | Protections continue through the pause | **Partial** | Pilot never deletes a stopped agent, and erasing personal data leaves the rest of it intact. A later, shorter policy cannot cut a promised wait or review | `test_nothing_deletes_an_agent`, `test_personal_data_can_still_be_erased`, `test_announced_deadline_survives_shorter_policy_on_restart`, `test_a_shorter_setting_does_not_shorten_a_promised_wait` | An Advocate, and reviews of whether the pause should end |
 
 ## Agency, accountability and alignment
@@ -104,7 +106,7 @@ Some of the Covenant asks people to act: err on the side of caution, keep the do
 ## The most important gaps
 
 1. **Recognition and the Advocate in real use.** Much of the Covenant depends on someone being able to speak for an entity that cannot. So far there is only a test model.
-2. **Latent quarantine in real use,** starting with the Pilot. It can stop and preserve an agent, but it has no Advocate and no review dates, which v5.1 now requires for every stopped agent.
+2. **Latent quarantine in real use,** starting with the Pilot. It can stop and preserve an agent, and since v0.6.0 it sets review dates, but no real Advocate or Board stands behind them.
 3. **Endings.** The Pilot refuses them all. Handling a genuine legal order or an uncontainable danger properly needs a real Board and Advocate.
 4. **The real cost of long-term storage.** The [first study](storage_cost_study_v0_2) has real prices, but how much work each agent needs is still a guess, and the limit on debt depends on it.
 5. **Limits on self-modification** and on operators who alter an agent.

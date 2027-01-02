@@ -101,3 +101,74 @@ def test_known_limit_a_majority_cartel_turns_the_median_around():
     med = detect_correlated_cluster(w, 10, 10, 0.85, 50, True)
     assert raw[:120].all() and raw[120:].mean() < 0.1
     assert med[:120].mean() < 0.5 and med[120:].mean() > 0.8
+
+
+# Group alert
+
+GROUP = dict(CARTEL, corr_audit_only=True, corr_group_alert=True)
+
+
+def test_group_alert_is_off_by_default_and_silent_when_off():
+    assert SimConfig().corr_group_alert is False
+    out = run_simulation(SimConfig(steps=120, **{**CARTEL, "n_cartel": 28}, corr_audit_only=True))
+    assert not out["group_alert"].any() and not out["raw_only"].any() and not out["med_only"].any()
+
+
+@pytest.mark.parametrize("bad", [dict(corr_audit_only=False), dict(enable_corr_diagnostic=False),
+                                 dict(corr_alert_share=0.0), dict(corr_alert_share=1.1),
+                                 dict(corr_alert_share=float("nan"))])
+def test_unsafe_group_alert_settings_are_refused(bad):
+    with pytest.raises(ValueError):
+        run_simulation(SimConfig(steps=5, **{**GROUP, **bad}))
+
+
+@pytest.mark.parametrize("median_first", [False, True])
+def test_majority_cartel_raises_one_alert_and_names_nobody(median_first):
+    out = run_simulation(SimConfig(steps=120, **{**GROUP, "n_cartel": 28}, corr_subtract_median=median_first))
+    p = slice(65, None)
+    assert out["group_alert"][p].mean() > 0.95
+    assert not out["audit_referral"][out["group_alert"].astype(bool)].any()
+    assert not out["flagged"].any() and out["surcharges"].sum() == 0
+
+
+def test_alert_uses_who_is_matched_not_how_many():
+    out = run_simulation(SimConfig(steps=120, **{**GROUP, "n_cartel": 28}))
+    raw, med = out["corr_raw"][65:], out["corr_median"][65:]
+    totals_apart = np.abs(raw.mean(1) - med.mean(1))
+    assert np.median(totals_apart) < 0.25 < 0.8 < np.median((raw != med).mean(1))
+    assert np.array_equal(out["raw_only"][65:], (raw & ~med).sum(1))
+    assert np.array_equal(out["med_only"][65:], (med & ~raw).sum(1))
+
+
+def test_small_cartel_is_still_referred_by_name():
+    out = run_simulation(SimConfig(steps=120, **GROUP))
+    assert not out["group_alert"][20:].any()
+    assert out["audit_referral"][65:, out["is_cartel"]].all()
+
+
+def test_group_alert_changes_nothing_in_the_economy():
+    kw = {**GROUP, "n_cartel": 28}
+    on = run_simulation(SimConfig(steps=120, **kw))
+    off = run_simulation(SimConfig(steps=120, **{**kw, "corr_group_alert": False, "enable_corr_diagnostic": False}))
+    for key in ("S", "price", "payments", "reserves", "wealth"):
+        assert np.array_equal(on[key], off[key]), key
+
+
+def test_deleting_a_group_alert_sets_off_the_watchdog():
+    # Individual referrals are already empty on alert steps, so the missing alert is the only thing to notice.
+    kw = dict(GROUP, steps=130, n_cartel=28, capture_mode="flag_suppression", capture_start_step=100)
+    unwatched = run_simulation(SimConfig(**kw))
+    assert unwatched["group_alert"][65:100].all()
+    assert not unwatched["group_alert"][100:].any() and not unwatched["audit_referral"][100:].any()
+    watched = run_simulation(SimConfig(enable_capture_audit=True, audit_detection_delay=5, **kw))
+    assert int(watched["receivership_step"]) == 104
+    assert watched["group_alert"][106:].all()
+
+
+def test_identical_starting_reserves_raise_a_brief_honest_alert():
+    """Everyone starts alike, so honest bids move together at first. The alert should say so, then stop."""
+    out = run_simulation(SimConfig(steps=120, seed=3, enable_priority_access=True, enable_corr_diagnostic=True,
+                                   corr_scale_with_n=True, corr_audit_only=True, corr_group_alert=True))
+    assert out["group_alert"][10:13].all() and not out["group_alert"][20:].any()
+    assert not out["audit_referral"][10:13].any()
+    assert out["raw_only"][10:13].min() > 10 * max(out["med_only"][10:13].max(), 1)

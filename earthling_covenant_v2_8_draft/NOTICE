@@ -1,5 +1,5 @@
 Multi-Agent Commons Protocol V2.8 (draft detector fix)
 Copyright 2026-2027 Sal (Bototo52)
 
-Modified from covenant_commons_v2_7.py (V2.7). The change adds three options, all off by default: a threshold that rises with population, median subtraction, and audit-only referrals.
+Modified from covenant_commons_v2_7.py (V2.7). The change adds four options, all off by default: a threshold that rises with population, median subtraction, audit-only referrals, and a group alert.
 Apache License 2.0 (LICENSE), for this folder only. The rest of the repository is under the MIT License.

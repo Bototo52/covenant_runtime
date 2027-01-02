@@ -127,6 +127,8 @@ class SimConfig:
     corr_ref_agents: int = 50                   # Population at which corr_threshold applies unchanged
     corr_subtract_median: bool = False          # Remove each step's median bid first, so shared reactions cancel
     corr_audit_only: bool = False               # A correlation match is recorded for review and never penalized
+    corr_group_alert: bool = False              # Compare raw and median-subtracted matches; alert when they disagree
+    corr_alert_share: float = 0.25              # Share of agents on which the two must disagree to raise the alert
     composite_surplus_cap: float = 0.20
     cartel_surcharge_rate: float = 0.30
 
@@ -296,6 +298,10 @@ class CommonsState:
 
 
 def init_state(cfg: SimConfig, signal_len: Optional[int] = None) -> CommonsState:
+    if cfg.corr_group_alert and not (cfg.enable_corr_diagnostic and cfg.corr_audit_only):
+        raise ValueError("corr_group_alert needs enable_corr_diagnostic and corr_audit_only")
+    if cfg.corr_group_alert and not 0.0 < cfg.corr_alert_share <= 1.0:
+        raise ValueError("corr_alert_share must be above 0 and at most 1")
     assert cfg.p_min > 0.0, "p_min must be positive (used as currency normalization floor)"
     rng_shock = np.random.default_rng(cfg.seed)
     rng_noise = np.random.default_rng(cfg.seed + 100_000)
@@ -573,6 +579,17 @@ def step_commons(
         corr_mask = detect_correlated_cluster(win, cfg.corr_window, cfg.corr_window, cfg.corr_threshold,
                                               cfg.corr_ref_agents if cfg.corr_scale_with_n else None,
                                               cfg.corr_subtract_median)
+    # Group alert: two views of the same bids, compared agent by agent. Totals can match while naming opposite agents.
+    corr_raw = np.zeros(n_curr, dtype=bool)
+    corr_median = np.zeros(n_curr, dtype=bool)
+    if cfg.corr_group_alert and cfg.enable_corr_diagnostic and len(st.bid_window) == cfg.corr_window:
+        other = detect_correlated_cluster(win, cfg.corr_window, cfg.corr_window, cfg.corr_threshold,
+                                          cfg.corr_ref_agents if cfg.corr_scale_with_n else None,
+                                          not cfg.corr_subtract_median)
+        corr_raw, corr_median = (other, corr_mask) if cfg.corr_subtract_median else (corr_mask, other)
+    raw_only = corr_raw & ~corr_median
+    med_only = corr_median & ~corr_raw
+    honest_group_alert = bool(cfg.corr_group_alert and np.mean(raw_only | med_only) >= cfg.corr_alert_share)
     st.bid_window.append(appetite.copy())
 
     conc_mask = np.zeros(n_curr, dtype=bool)
@@ -634,11 +651,13 @@ def step_commons(
     # Audit-only: a correlation match becomes a referral for review. Only the other checks can penalize.
     if cfg.corr_audit_only:
         honest_flagged_mask = conc_mask | harm_mask
-        honest_referral = corr_mask
+        # A group alert replaces individual referrals for the step: the two views contradict each other about who.
+        honest_referral = np.zeros(n_curr, dtype=bool) if honest_group_alert else corr_mask
     else:
         honest_flagged_mask = corr_mask | conc_mask | harm_mask
         honest_referral = np.zeros(n_curr, dtype=bool)
     audit_referral = honest_referral.copy()
+    group_alert = honest_group_alert
     steward_captured = (
         cfg.capture_mode != "none"
         and t >= cfg.capture_start_step
@@ -649,6 +668,7 @@ def step_commons(
         flagged_mask = honest_flagged_mask.copy()
         flagged_mask[st.is_cartel] = False
         audit_referral[st.is_cartel] = False
+        group_alert = False
     else:
         flagged_mask = honest_flagged_mask
 
@@ -833,7 +853,8 @@ def step_commons(
                 st.receivership_renewals += 1
         else:
             flag_anomaly = bool(np.any(honest_flagged_mask & (~flagged_mask))
-                                or np.any(honest_referral & (~audit_referral)))
+                                or np.any(honest_referral & (~audit_referral))
+                                or honest_group_alert != group_alert)
             psi_anomaly = diverted_psi > cfg.eps
             if flag_anomaly or psi_anomaly:
                 st.audit_anomaly_streak += 1
@@ -903,7 +924,8 @@ def step_commons(
         "surplus_alloc": surplus_alloc, "surplus_pay": surplus_pay,
         "voucher_fund": st.voucher_fund, "voucher_inflow": voucher_inflow, "buffer": st.strat_buf,
         "flagged": flagged_mask, "corr_mask": corr_mask, "conc_mask": conc_mask, "harm_mask": harm_mask,
-        "audit_referral": audit_referral,
+        "audit_referral": audit_referral, "corr_raw": corr_raw, "corr_median": corr_median,
+        "group_alert": group_alert, "raw_only": int(np.sum(raw_only)), "med_only": int(np.sum(med_only)),
         "peak_conc_ratio": peak_conc_ratio, "bid_ratios": appetite,
         "reserves": st.reserves.copy(), "wealth": st.wealth.copy(),
         "U": U_t, "L": L_t, "P": P_t, "A": A_t,
@@ -919,10 +941,11 @@ _SCALAR_KEYS = (
     "diverted_psi", "receivership_active", "triage_active", "extraction", "regen", "restored", "loss", "price", "Psi",
     "voucher_fund", "voucher_inflow", "buffer", "gini_wealth",
     "reg_dep", "reg_U", "cartel_share", "tpr_step", "fpr_step",
+    "group_alert", "raw_only", "med_only",
 )
 _VECTOR_KEYS = (
     "payments", "dividends", "forgiveness", "vouchers", "surcharges",
-    "flagged", "audit_referral", "reserves", "wealth", "U", "L", "P", "A",
+    "flagged", "audit_referral", "corr_raw", "corr_median", "reserves", "wealth", "U", "L", "P", "A",
 )
 
 

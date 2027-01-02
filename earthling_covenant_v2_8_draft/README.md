@@ -77,6 +77,8 @@ At 50 agents it also over-refers very steady bidders. When a tenth of the agents
 | Synchronized, 90% | 100% | 0% | 84.4% | 9.8% |
 | Split and phase-lagged, 50% | 11.8% | 4.0% | 2.1% | 12.7% |
 
+**Which matches become referrals:** in steps without an alert, referrals come from the raw matches, or from the median-subtracted ones if `corr_subtract_median=True`. These runs used raw matches. That is why the "No cartel" row shows 4.6% (raw) and not 4.4% (median subtracted). It also means the 86.9% and 99.5% in the median table are what the alert guards against when the median view is used: with raw matches alone, 2.4% and 2.2% of honest agents would have been named.
+
 The quarter was chosen before these runs and not adjusted. Any level from 20% to 30% gives much the same result for synchronized cartels. Alerts also appear for a few steps at the very start, when every agent has the same reserves and bids move together for honest reasons.
 
 **The watchdog covers it.** A captured steward who deletes an alert is caught just like one who deletes a referral.

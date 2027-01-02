@@ -24,7 +24,7 @@ What [Covenant v5.1](earthling_covenant_v5_1) promises, what working code does a
 - **Pilot:** `runtime_pilot_v0_6_0`, a local runtime with a simple counter tool. Six earlier versions are still here. v0.5.7 in `runtime_pilot_v0_5_7` has no review dates. v0.5.6 in `runtime_pilot_v0_5_6` cannot add memories gained after the last save. v0.5.5 in `runtime_pilot_v0_5_5` can wipe what a stopped agent remembers, and the others can also delete it: v0.5.4 in `runtime_pilot_v0_5_4`, v0.5.3 in `runtime_pilot_v0_5_3` and v0.5.2 in `runtime_pilot`
 - **Gateway:** `mcp_control_plane`, which checks agents' tool requests (experimental)
 - **Stage G:** `earthling_covenant_stage_g_v0_5`, which divides a shared supply among groups
-- **Simulation:** `earthling_covenant_v2_7`
+- **Simulation:** `earthling_covenant_v2_7`. In the Covenant's coalition figures, the concentration limit is what catches phase-lagged cartels: the correlation check alone catches about 6% of them, while flagging about 4.5% of honest agents by chance ([details](earthling_covenant_v2_8_draft))
 - **Recognition model** and **Quarantine model:** `recognition_advocate_v0_3`, test versions for made-up cases only. They have no login, keep nothing after they stop, and are not connected to the others
 
 ## Basic protection

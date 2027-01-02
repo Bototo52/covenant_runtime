@@ -1,0 +1,41 @@
+# Checks the draft detector fix: files, unchanged default results, and its tests.
+name: Verify detector draft
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  detector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    defaults:
+      run:
+        shell: bash
+        working-directory: earthling_covenant_v2_8_draft
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check files
+        run: sha256sum --strict -c SHA256SUMS.txt
+      - name: Install dependencies
+        run: python -m pip install "numpy>=1.26,<3" "pytest>=8,<9"
+      - name: Default output matches the published v2.7 results
+        run: python -B covenant_commons_v2_8_draft.py | diff - ../earthling_covenant_v2_7/canonical_output_v2_7.txt
+      - name: Tests
+        run: python -B -m pytest -q -p no:cacheprovider test_corr_scaling.py

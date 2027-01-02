@@ -1,0 +1,23 @@
+1. N=2000, 10 seeds: false flags 4.57% (95% CI 4.50 to 4.63)
+2. Five-agent cartel, private noise sd -> % caught: N=50 | N=2000 old 0.85 | N=2000 new
+   0.004: 100.0 | 100.0 | 100.0
+   0.010:  99.7 | 100.0 |  94.3
+   0.015:  99.0 |  99.0 |  75.3
+   0.020:  91.7 |  99.7 |  38.3
+   0.030:  57.0 |  93.0 |  15.3
+   0.050:  22.7 |  90.0 |   5.3
+   0.080:   9.3 |  89.0 |   3.7
+3a. Model's own compound shocks, honest only: before | 29 steps after | worst step
+   N=50 income=10.0:   4.8% |   6.0% |  18.2%
+   N=50 income=2.0:   4.5% |   4.2% |  13.4%
+   N=50 income=0.5:   4.1% |   4.2% |  13.4%
+   N=2000 income=10.0:   5.2% |   6.4% |  12.7%
+   N=2000 income=2.0:   4.6% |   4.5% |   5.8%
+   N=2000 income=0.5:   4.4% |   4.5% |   5.8%
+3b. Added common factor: rho -> false flags at N=50 | N=2000 | N=2000 minus median (equal reactions) | minus median (unequal reactions)
+   0.0:   3.6% |   4.7% |   4.6% |   4.4%
+   0.1:   7.8% |  11.3% |   4.6% |   4.2%
+   0.2:  14.9% |  22.3% |   4.6% |   4.3%
+   0.3:  25.9% |  37.0% |   4.6% |   4.6%
+   0.5:  56.0% |  69.5% |   4.6% |   6.1%
+   0.7:  86.4% |  91.1% |   4.6% |  11.2%

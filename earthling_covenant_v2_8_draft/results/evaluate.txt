@@ -1,0 +1,37 @@
+scenario                     N | old caught/false | new caught/false
+no cartel                   50 |    nan    4.7    |    nan    4.7
+no cartel                  200 |    nan   17.1    |    nan    4.5
+no cartel                  800 |    nan   52.9    |    nan    4.5
+no cartel                 2000 |    nan   84.4    |    nan    4.5
+no cartel, shocks           50 |    nan    4.9    |    nan    4.9
+no cartel, shocks          200 |    nan   17.6    |    nan    4.7
+no cartel, shocks          800 |    nan   53.4    |    nan    4.7
+no cartel, shocks         2000 |    nan   84.5    |    nan    4.7
+no cartel, low income       50 |    nan    4.7    |    nan    4.7
+no cartel, low income      200 |    nan   16.9    |    nan    4.5
+no cartel, low income      800 |    nan   52.3    |    nan    4.5
+no cartel, low income     2000 |    nan   84.2    |    nan    4.4
+sync 10%                    50 |  100.0    4.3    |  100.0    4.3
+sync 10%                   200 |  100.0   16.1    |  100.0    4.3
+sync 10%                   800 |  100.0   50.0    |  100.0    4.3
+sync 10%                  2000 |  100.0   81.4    |  100.0    4.3
+phase-lag 10%               50 |    6.0    4.5    |    6.0    4.5
+phase-lag 10%              200 |   19.3   17.2    |    4.9    4.6
+phase-lag 10%              800 |   63.1   52.7    |    7.2    4.6
+phase-lag 10%             2000 |   89.4   83.9    |    7.7    4.6
+phase-lag, 5 agents         50 |    6.0    4.5    |    6.0    4.5
+phase-lag, 5 agents        200 |   18.9   17.4    |    5.0    4.6
+phase-lag, 5 agents        800 |   54.1   52.8    |    4.4    4.6
+phase-lag, 5 agents       2000 |   84.5   84.2    |    5.2    4.6
+sync, 2 agents              50 |  100.0    4.5    |  100.0    4.5
+sync, 2 agents             200 |  100.0   17.2    |  100.0    4.6
+sync, 2 agents             800 |  100.0   52.7    |  100.0    4.5
+sync, 2 agents            2000 |  100.0   84.3    |  100.0    4.5
+jitter 10%                  50 |    8.0    4.5    |    8.0    4.5
+jitter 10%                 200 |   29.6   17.1    |   10.3    4.6
+jitter 10%                 800 |   70.9   52.5    |   11.7    4.6
+jitter 10%                2000 |   92.7   83.5    |   13.2    4.6
+split 50%                   50 |    9.8    4.4    |    9.8    4.4
+split 50%                  200 |   38.5   16.3    |   14.4    4.4
+split 50%                  800 |   62.9   50.5    |   10.3    4.5
+split 50%                 2000 |   84.9   83.5    |    6.0    4.6

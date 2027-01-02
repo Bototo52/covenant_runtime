@@ -125,6 +125,8 @@ class SimConfig:
     corr_threshold: float = 0.85
     corr_scale_with_n: bool = False             # Raise the threshold as the population grows (off by default)
     corr_ref_agents: int = 50                   # Population at which corr_threshold applies unchanged
+    corr_subtract_median: bool = False          # Remove each step's median bid first, so shared reactions cancel
+    corr_audit_only: bool = False               # A correlation match is recorded for review and never penalized
     composite_surplus_cap: float = 0.20
     cartel_surcharge_rate: float = 0.30
 
@@ -216,6 +218,7 @@ def detect_correlated_cluster(
     window: int,
     threshold: float,
     n_ref: Optional[int] = None,
+    subtract_median: bool = False,
 ) -> np.ndarray:
     """Secondary diagnostic: flags any agent with >= 1 highly correlated peer (r >= threshold)."""
     n_agents = bid_ratio_history.shape[1]
@@ -231,7 +234,16 @@ def detect_correlated_cluster(
 
     if n_ref is not None:
         threshold = population_threshold(threshold, window, int(np.sum(active)), n_ref)
-    corr_mat = np.corrcoef(sub[:, active], rowvar=False)
+    bids = sub[:, active]                       # agents with constant bids stay out: subtracting would make them match
+    if subtract_median:
+        bids = bids - np.median(bids, axis=1, keepdims=True)
+        # An agent that bids exactly the median every step has nothing left to compare.
+        keep = np.std(bids, axis=0) > 1e-9
+        active[np.where(active)[0][~keep]] = False
+        bids = bids[:, keep]
+        if bids.shape[1] < 2:
+            return flagged
+    corr_mat = np.corrcoef(bids, rowvar=False)
     np.fill_diagonal(corr_mat, 0.0)
     peer_counts = np.sum(corr_mat >= threshold, axis=1)
     for idx, count in zip(np.where(active)[0], peer_counts):
@@ -559,7 +571,8 @@ def step_commons(
     if cfg.enable_corr_diagnostic and len(st.bid_window) == cfg.corr_window:
         win = np.asarray(st.bid_window)
         corr_mask = detect_correlated_cluster(win, cfg.corr_window, cfg.corr_window, cfg.corr_threshold,
-                                              cfg.corr_ref_agents if cfg.corr_scale_with_n else None)
+                                              cfg.corr_ref_agents if cfg.corr_scale_with_n else None,
+                                              cfg.corr_subtract_median)
     st.bid_window.append(appetite.copy())
 
     conc_mask = np.zeros(n_curr, dtype=bool)
@@ -618,7 +631,14 @@ def step_commons(
         if cfg.harm_exempt_below_href:
             harm_mask &= st.reserves >= cfg.h_ref
 
-    honest_flagged_mask = corr_mask | conc_mask | harm_mask
+    # Audit-only: a correlation match becomes a referral for review. Only the other checks can penalize.
+    if cfg.corr_audit_only:
+        honest_flagged_mask = conc_mask | harm_mask
+        honest_referral = corr_mask
+    else:
+        honest_flagged_mask = corr_mask | conc_mask | harm_mask
+        honest_referral = np.zeros(n_curr, dtype=bool)
+    audit_referral = honest_referral.copy()
     steward_captured = (
         cfg.capture_mode != "none"
         and t >= cfg.capture_start_step
@@ -628,6 +648,7 @@ def step_commons(
     if flag_suppression_active and np.any(st.is_cartel):
         flagged_mask = honest_flagged_mask.copy()
         flagged_mask[st.is_cartel] = False
+        audit_referral[st.is_cartel] = False
     else:
         flagged_mask = honest_flagged_mask
 
@@ -811,7 +832,8 @@ def step_commons(
             if cfg.receivership_sunset_steps > 0 and (t - st.receivership_step) > 0 and ((t - st.receivership_step) % cfg.receivership_sunset_steps == 0):
                 st.receivership_renewals += 1
         else:
-            flag_anomaly = bool(np.any(honest_flagged_mask & (~flagged_mask)))
+            flag_anomaly = bool(np.any(honest_flagged_mask & (~flagged_mask))
+                                or np.any(honest_referral & (~audit_referral)))
             psi_anomaly = diverted_psi > cfg.eps
             if flag_anomaly or psi_anomaly:
                 st.audit_anomaly_streak += 1
@@ -881,6 +903,7 @@ def step_commons(
         "surplus_alloc": surplus_alloc, "surplus_pay": surplus_pay,
         "voucher_fund": st.voucher_fund, "voucher_inflow": voucher_inflow, "buffer": st.strat_buf,
         "flagged": flagged_mask, "corr_mask": corr_mask, "conc_mask": conc_mask, "harm_mask": harm_mask,
+        "audit_referral": audit_referral,
         "peak_conc_ratio": peak_conc_ratio, "bid_ratios": appetite,
         "reserves": st.reserves.copy(), "wealth": st.wealth.copy(),
         "U": U_t, "L": L_t, "P": P_t, "A": A_t,
@@ -899,7 +922,7 @@ _SCALAR_KEYS = (
 )
 _VECTOR_KEYS = (
     "payments", "dividends", "forgiveness", "vouchers", "surcharges",
-    "flagged", "reserves", "wealth", "U", "L", "P", "A",
+    "flagged", "audit_referral", "reserves", "wealth", "U", "L", "P", "A",
 )
 
 
